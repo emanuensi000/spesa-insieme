@@ -4,16 +4,20 @@ import csv
 import hashlib
 import json
 import re
+import time
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "public/data/offers.json"
 GROUP = "Casal Bertone - Fonte Nuova - Guidonia"
+TARGET_STORE = "Casal Bertone - Via di Portonaccio, 72"
+TARGET_STORE_PATH = "/punti-vendita/17-casal-bertone-via-di-portonaccio-72"
 SOURCE = "https://www.ipertriscount.it/volantini"
 COLUMNS = ["flyer_url", "store_group", "page", "name", "brand", "size", "price", "unit_price", "category", "valid_from", "valid_until", "conditions"]
 
@@ -73,13 +77,22 @@ class Tree(HTMLParser):
         self.current.children.append(data)
 
 
-def flyer_links(html, base=SOURCE):
-    """L'etichetta deve coincidere integralmente, non basta contenere una delle città."""
+def flyer_cards(html, base=SOURCE):
+    """La sede ufficiale 17 identifica la card anche quando cambiano le altre città."""
     tree = Tree(html)
-    links = set()
-    for node in tree.root.walk():
-        if node.tag not in {"div", "p", "span"} or node.text() != GROUP:
-            continue
+    links = {}
+    anchors = [node for node in tree.root.walk() if node.tag == "a" and
+               re.fullmatch(r"/punti-vendita/17(?:-[^/]*)?/?", urlparse(urljoin(base, node.attrs.get("href", ""))).path)]
+    if anchors:
+        for node in anchors:
+            source_url(urljoin(base, node.attrs["href"]))
+    else:
+        if any(node.tag == "a" and urlparse(urljoin(base, node.attrs.get("href", ""))).path.startswith('/punti-vendita/') for node in tree.root.walk()):
+            raise ValueError("La pagina elenca le sedi ma non conferma Casal Bertone (sede 17).")
+        # Compatibilità con le vecchie pagine che riportavano soltanto il gruppo esatto.
+        # Non usare la semplice presenza del nome di una città nel testo globale.
+        anchors = [node for node in tree.root.walk() if node.tag in {"div", "p", "span"} and node.text() == GROUP]
+    for node in anchors:
         cursor = node
         while cursor.parent:
             candidates = {
@@ -91,12 +104,20 @@ def flyer_links(html, base=SOURCE):
                 # Una card può avere più link allo stesso dettaglio, mai a sedi diverse.
                 if len(candidates) != 1:
                     raise ValueError("Struttura delle sedi ambigua: importazione interrotta.")
-                links.update(candidates)
+                labels = [child.text() for child in cursor.walk() if isinstance(child, Node) and
+                          "text-evidence" in child.attrs.get("class", "").split()]
+                label = labels[0] if len(labels) == 1 else (GROUP if not node.tag == "a" else TARGET_STORE)
+                for candidate in candidates:
+                    links[candidate] = label
                 break
             cursor = cursor.parent
     if not links:
-        raise ValueError("Nessun volantino trovato per il gruppo esatto. Nessun altro negozio verrà usato.")
-    return sorted(links)
+        raise ValueError("Nessun volantino verificato per Casal Bertone (sede 17). Nessun altro negozio verrà usato.")
+    return links
+
+
+def flyer_links(html, base=SOURCE):
+    return sorted(flyer_cards(html, base))
 
 
 def parse_flyer(html, url, *, group_confirmed=False):
@@ -126,14 +147,27 @@ def parse_flyer(html, url, *, group_confirmed=False):
     return {"id": identifier, "title": titles[-1] if titles else "Volantino", "store_group": GROUP, "url": url, "pdf_url": pdf, "pages": [pages[n] for n in sorted(pages)]}
 
 
+def fetch_bytes(url, *, limit=5_000_000, accept="text/html"):
+    request = Request(source_url(url), headers={"User-Agent": "OrganAIzer/0.3 (personal shopping list; daily flyer download)", "Accept": accept})
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=35) as response:
+                source_url(response.url)
+                data = response.read(limit + 1)
+                if len(data) > limit:
+                    raise ValueError("Risorsa troppo grande: " + url)
+                return data
+        except HTTPError as error:
+            if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
+                raise
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
 def fetch(url):
-    request = Request(source_url(url), headers={"User-Agent": "OrganAIzer/0.1 (personal shopping list; daily flyer discovery)", "Accept": "text/html"})
-    with urlopen(request, timeout=35) as response:
-        source_url(response.url)
-        data = response.read(5_000_001)
-        if len(data) > 5_000_000:
-            raise ValueError("Pagina troppo grande.")
-        return data.decode("utf-8")
+    return fetch_bytes(url).decode("utf-8")
 
 
 def read_catalog(path=CATALOG):
@@ -151,12 +185,15 @@ def write_catalog(catalog, path=CATALOG):
 
 def discover(args):
     listing = Path(args.listing_html).read_text(encoding="utf-8") if args.listing_html else fetch(SOURCE)
-    links = flyer_links(listing)
+    cards = flyer_cards(listing)
+    links = sorted(cards)
     if args.detail_html and len(links) != 1:
         raise ValueError("Il file dettaglio locale richiede esattamente un volantino.")
     # La nuova pagina dettaglio non ripete le sedi: la card esatta nell'elenco
     # ufficiale conferma il gruppo per questo URL, senza ripieghi su altre sedi.
     flyers = [parse_flyer(Path(args.detail_html).read_text(encoding="utf-8") if args.detail_html else fetch(url), url, group_confirmed=True) for url in links]
+    for flyer in flyers:
+        flyer["store_group"] = cards[flyer["url"]]
     catalog = read_catalog(args.output)
     source_fields = ["id", "store_group", "url", "pdf_url", "pages"]
     signature = lambda values: [{key: flyer.get(key) for key in source_fields} for flyer in values]
@@ -169,9 +206,9 @@ def discover(args):
             for key in ["local_pages", "local_pdf", "valid_from", "valid_until"]:
                 if key in previous[flyer["url"]]:
                     flyer[key] = previous[flyer["url"]][key]
-    catalog.update(schema_version=1, store_group=GROUP, discovered_at=now(), flyers=flyers)
+    catalog.update(schema_version=1, store_group=flyers[0]["store_group"] if len(flyers) == 1 else TARGET_STORE, target_store=TARGET_STORE, discovered_at=now(), flyers=flyers)
     write_catalog(catalog, args.output)
-    print(f"Scoperti {len(flyers)} volantini, {sum(len(f['pages']) for f in flyers)} pagine. Sede: {GROUP}")
+    print(f"Scoperti {len(flyers)} volantini, {sum(len(f['pages']) for f in flyers)} pagine. Sede: {TARGET_STORE}")
 
 
 def parse_pages(value, total):
@@ -195,7 +232,7 @@ def parse_pages(value, total):
 
 
 def validate_row(row, flyer, line):
-    if row["store_group"] != GROUP or row["flyer_url"] != flyer["url"]:
+    if row["store_group"] != flyer.get("store_group", GROUP) or row["flyer_url"] != flyer["url"]:
         raise ValueError(f"Riga {line}: sede o volantino non corrispondenti.")
     page = int(row["page"])
     if not 1 <= page <= len(flyer["pages"]):
@@ -219,7 +256,7 @@ def validate_row(row, flyer, line):
     if start > end or (end - start).days > 366:
         raise ValueError(f"Riga {line}: intervallo di validità non coerente.")
     identity = "|".join(row[key] for key in ["flyer_url", "page", "name", "brand", "size", "valid_from", "valid_until", "conditions", "price"])
-    return {"id": hashlib.sha256(identity.encode()).hexdigest()[:24], "source_url": flyer["pages"][page - 1], "flyer_url": flyer["url"], "store_group": GROUP, "page": page,
+    return {"id": hashlib.sha256(identity.encode()).hexdigest()[:24], "source_url": flyer["pages"][page - 1], "flyer_url": flyer["url"], "store_group": flyer.get("store_group", GROUP), "page": page,
             **{key: row[key] for key in ["name", "brand", "size", "unit_price", "category", "valid_from", "valid_until", "conditions"]}, "price": float(price) if price is not None else None,
             "discount_percent": int(discount) if discount else None}
 
@@ -261,6 +298,12 @@ def main():
     discovery.add_argument("--detail-html", help="HTML dettaglio locale per verifica offline")
     discovery.add_argument("--output", type=Path, default=CATALOG)
     discovery.set_defaults(run=discover)
+    downloader = sub.add_parser("download", help="Scarica pagine e PDF di Casal Bertone in un archivio separato dal catalogo pubblicato")
+    downloader.add_argument("--output", type=Path, default=ROOT / ".cache/flyers-casal-bertone")
+    def download(args):
+        from flyer_download import download_flyers
+        download_flyers(args.output)
+    downloader.set_defaults(run=download)
     importer = sub.add_parser("import")
     importer.add_argument("csv", type=Path)
     importer.add_argument("--reviewed-pages", default="", help="Pagine trascritte e controllate, es. 1-20 oppure 1,2,5-8")
@@ -270,7 +313,7 @@ def main():
     try:
         args.run(args)
     except (ValueError, OSError, KeyError) as error:
-        parser.exit(1, f"Importazione interrotta: {error}\nIl catalogo precedente non è stato sovrascritto.\n")
+        parser.exit(1, f"Operazione interrotta: {error}\nIl catalogo precedente non è stato sovrascritto.\n")
 
 
 if __name__ == "__main__":

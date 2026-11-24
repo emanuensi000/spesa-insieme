@@ -1,5 +1,11 @@
 # OrganAIzer — test, regressioni e collaudo UI/UX
 
+## Scarico volantini Casal Bertone — 25 novembre 2026
+
+La suite Python passa da 7 a **17 test**: il nuovo `tests/test_flyer_download.py` copre riconoscimento della sede ufficiale 17 con etichetta cambiata, esclusione di altre sedi e card ambigue, origine dei link, archivio con checksum, PDF di ripiego, riuso dell'ID per edizioni diverse, risposte HTML al posto delle immagini, conservazione dell'archivio precedente, rifiuto di destinazioni pubbliche, JPEG troncati, retry HTTP transitori e raggruppamento CSV effettivo.
+
+Il workflow `flyers.yml` esegue i test Python prima del download reale. L'accessibilità e il formato effettivo del sito esterno restano verificati dalla successiva richiesta di rete, non dalle sole fixture. Il risultato è l'artifact `volantini-casal-bertone`, non un nuovo catalogo prodotti pubblicato automaticamente. Il download reale locale dell'edizione `946-gran-risparmio` ha prodotto 20 pagine e il PDF ufficiale. La generazione del PDF dalle immagini JPEG è verificata con una risposta HTML simulata al posto del PDF remoto.
+
 Data: 20 novembre 2026. Base esaminata: 0.3.0, commit `ac2a76f`. Catalogo associato: [1.000 requisiti](REQUISITI_1000.md).
 
 ## Aggiornamento 0.3.2

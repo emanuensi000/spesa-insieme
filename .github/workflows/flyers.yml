@@ -1,23 +1,39 @@
-name: Controlla nuovo volantino
+name: Scarica volantini Casal Bertone
 on:
   schedule:
     - cron: '25 6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: flyers-casal-bertone
+  cancel-in-progress: false
 jobs:
   discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/offers.py discover
+      - name: Verifica parser e archivio
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Scarica solo i volantini della sede Casal Bertone
+        run: python scripts/offers.py download --output .cache/flyers-casal-bertone
       - uses: actions/upload-artifact@v4
         with:
-          name: volantino-da-revisionare
-          path: public/data/offers.json
+          name: volantini-casal-bertone
+          path: .cache/flyers-casal-bertone/
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 30
       - name: Istruzioni
-        run: echo 'Il catalogo rilevato è disponibile negli artifact. Scaricarlo, trascrivere le offerte nel CSV e importarle prima di pubblicare. Nessuna API a pagamento.' >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo 'Volantini della sede Casal Bertone (Via di Portonaccio 72) scaricati: aprire Artifacts → volantini-casal-bertone. Sono inclusi pagine, PDF quando disponibile e manifest con fonti/checksum. Il catalogo prodotti del sito non è stato sostituito: la trascrizione resta manuale.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Scarico non completato. Consultare il passo fallito: non viene usato un volantino di un’altra sede e il catalogo pubblicato resta invariato.' >> "$GITHUB_STEP_SUMMARY"
+          fi

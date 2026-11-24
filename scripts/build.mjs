@@ -37,9 +37,9 @@ await writeFile(new URL('config.js', output), `export default ${JSON.stringify(c
 
 // Un solo SVG per header, favicon, icone installate e icona Apple.
 const brandSvg = await readFile(new URL('icons/icon.svg',output));
-for (const size of [192,512]) await sharp(brandSvg).resize(size,size).png().toFile(new URL(`icons/icon-${size}.png`,output).pathname);
-await sharp(brandSvg).resize(512,512).flatten({background:'#244b3b'}).png().toFile(new URL('icons/icon-maskable-512.png',output).pathname);
-await sharp(brandSvg).resize(180,180).flatten({background:'#244b3b'}).png().toFile(new URL('icons/apple-touch-icon.png',output).pathname);
+for (const size of [192,512]) await sharp(brandSvg).resize(size,size).png().toFile(fileURLToPath(new URL(`icons/icon-${size}.png`,output)));
+await sharp(brandSvg).resize(512,512).flatten({background:'#244b3b'}).png().toFile(fileURLToPath(new URL('icons/icon-maskable-512.png',output)));
+await sharp(brandSvg).resize(180,180).flatten({background:'#244b3b'}).png().toFile(fileURLToPath(new URL('icons/apple-touch-icon.png',output)));
 const inputs = await Promise.all(['sw.js','pwa-update.js','app.js','core.js','shopping-history.js','shopping-groups.js','styles.css','index.html','shopping.html','organizer.js','organizer-core.js','backup.js','organizer.css','navigation.css','auth.js','auth-client.js','login.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','docs/RELEASE_NOTES.md','docs/DEPLOY_GITHUB.md','docs/REQUISITI.md','docs/IMPLEMENTAZIONE.md','docs/LOGIN.md','docs/001_organaizer.sql','docs/002_shopping_history.sql','config.js','data/offers.json','data/archived-offers.json'].map(name => readFile(new URL(name, output))));
 const digest = createHash('sha256').update(version).update(Buffer.concat(inputs)).digest('hex').slice(0,12);
 // Il footer identifica la stessa build della cache offline, senza richieste di rete.

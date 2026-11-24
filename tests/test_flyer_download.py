@@ -1,0 +1,134 @@
+import importlib
+import json
+import hashlib
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+download = importlib.import_module('flyer_download')
+offers = download.offers
+URL = 'https://www.ipertriscount.it/volantini/946-gran-risparmio'
+LABEL = 'Casal Bertone - Fonte Nuova - Guidonia - Viterbo'
+
+
+def card(identifier=946, label=LABEL, store=17):
+    return (f'<div><a href="/volantini/{identifier}-gran-risparmio">Volantino</a>'
+            f'<div class="text-evidence">{label}</div><span>'
+            f'<a href="/punti-vendita/{store}-negozio">Sede ufficiale</a></span></div>')
+
+
+def detail(stamp='20261121091818'):
+    return '<h1>Gran Risparmio!</h1>' + ''.join(
+        f'<img src="/media/com_myegojwt/contents/flyers/946/{stamp}-page_{n:02d}.jpg?mcb=1">' for n in [1, 1, 2]
+    ) + '<a href="/index.php?id=946&amp;pdf=1">PDF</a>'
+
+
+class FlyerDownloadTests(unittest.TestCase):
+    def test_store_id_survives_changed_group_label_and_excludes_other_cards(self):
+        html = card(935, 'Ponte di Nona - Romanina', 5) + card() + card(947, 'Altre sedi', 16)
+        self.assertEqual(offers.flyer_cards(html), {URL: LABEL})
+        self.assertEqual(offers.flyer_links(html), [URL])
+        self.assertEqual(offers.flyer_cards(card(label='Nuovo raggruppamento commerciale')), {URL: 'Nuovo raggruppamento commerciale'})
+
+    def test_store_name_in_unrelated_text_does_not_authorize_another_card(self):
+        with self.assertRaises(ValueError):
+            offers.flyer_links('<p>Offerte anche per Casal Bertone</p>' + card(935, offers.GROUP, 5))
+        with self.assertRaises(ValueError):
+            offers.flyer_links(card(store=18))
+
+    def test_ambiguous_card_and_foreign_store_origin_are_rejected(self):
+        with self.assertRaises(ValueError):
+            offers.flyer_links(card().replace('</span>', '</span><a href="/volantini/947-altro">Altro</a>'))
+        with self.assertRaises(ValueError):
+            offers.flyer_links(card().replace('href="/punti-vendita/', 'href="https://evil.test/punti-vendita/'))
+
+    def test_download_archives_pages_checksums_and_pdf_without_changing_catalog(self):
+        jpeg = (ROOT / 'public/flyers/20001-20261112/page-01.jpg').read_bytes()
+        original = (ROOT / 'public/data/offers.json').read_bytes()
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'archive'
+            def fetch(url):
+                return card() if url == offers.SOURCE else detail()
+            def binary(url, **kwargs):
+                return b'<html>PDF non disponibile</html>' if 'pdf=1' in url else jpeg
+            with patch.object(offers, 'fetch', side_effect=fetch), patch.object(offers, 'fetch_bytes', side_effect=binary):
+                manifest = download.download_flyers(output)
+                repeated = download.download_flyers(output)
+            flyer = manifest['flyers'][0]
+            self.assertEqual(flyer['store_group'], LABEL)
+            self.assertEqual(len(flyer['pages']), 2)
+            self.assertEqual(flyer['archive_folder'], repeated['flyers'][0]['archive_folder'])
+            self.assertIn('assemblato', flyer['pdf_note'])
+            for item in flyer['files']:
+                data = (output / flyer['archive_folder'] / item['path']).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), item['sha256'])
+            pdf = (output / flyer['archive_folder'] / 'volantino.pdf').read_bytes()
+            self.assertTrue(pdf.startswith(b'%PDF-'))
+            self.assertIn(b'/Count 2', pdf)
+            self.assertEqual(json.loads((output / 'manifest.json').read_text())['target_store'], offers.TARGET_STORE)
+        self.assertEqual((ROOT / 'public/data/offers.json').read_bytes(), original)
+
+    def test_reused_source_id_with_changed_images_creates_distinct_editions(self):
+        jpeg = (ROOT / 'public/flyers/20001-20261112/page-01.jpg').read_bytes()
+        with tempfile.TemporaryDirectory() as temporary:
+            manifests = []
+            for stamp in ['20261121091818', '20261201091818']:
+                with patch.object(offers, 'fetch', side_effect=lambda url: card() if url == offers.SOURCE else detail(stamp)), patch.object(offers, 'fetch_bytes', return_value=jpeg):
+                    manifests.append(download.download_flyers(Path(temporary) / 'archive'))
+            first, second = [m['flyers'][0]['archive_folder'] for m in manifests]
+            self.assertNotEqual(first, second)
+            self.assertTrue((Path(temporary) / 'archive' / first / 'page-01.jpg').is_file())
+
+    def test_invalid_image_does_not_replace_a_previous_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'archive'
+            output.mkdir()
+            manifest = output / 'manifest.json'
+            manifest.write_text('previous archive', encoding='utf-8')
+            with patch.object(offers, 'fetch', side_effect=lambda url: card() if url == offers.SOURCE else detail()), patch.object(offers, 'fetch_bytes', return_value=b'<html>unavailable</html>'):
+                with self.assertRaises(ValueError):
+                    download.download_flyers(output)
+            self.assertEqual(manifest.read_text(), 'previous archive')
+
+    def test_public_output_is_rejected_before_any_network_request(self):
+        with patch.object(offers, 'fetch') as fetch:
+            for output in [ROOT, ROOT / 'public', ROOT / 'public/flyers/new']:
+                with self.assertRaises(ValueError):
+                    download.download_flyers(output)
+            fetch.assert_not_called()
+
+    def test_truncated_jpeg_does_not_produce_a_pdf(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'invalid.jpg'
+            path.write_bytes(b'\xff\xd8\xff\xd9')
+            with self.assertRaises(ValueError):
+                download.image_pdf([path])
+
+    def test_transient_http_error_is_retried_but_forbidden_is_not(self):
+        class Response:
+            url = offers.SOURCE
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, limit): return b'OK'
+        error = HTTPError(offers.SOURCE, 503, 'Temporary', {}, None)
+        with patch.object(offers, 'urlopen', side_effect=[error, Response()]) as request, patch.object(offers.time, 'sleep'):
+            self.assertEqual(offers.fetch_bytes(offers.SOURCE), b'OK')
+            self.assertEqual(request.call_count, 2)
+        with patch.object(offers, 'urlopen', side_effect=HTTPError(offers.SOURCE, 403, 'Forbidden', {}, None)) as request:
+            with self.assertRaises(HTTPError): offers.fetch_bytes(offers.SOURCE)
+            self.assertEqual(request.call_count, 1)
+
+    def test_changed_group_csv_validation_uses_the_discovered_card(self):
+        flyer = {'url': URL, 'pages': [URL], 'store_group': LABEL}
+        row = dict(zip(offers.COLUMNS, [URL, LABEL, '1', 'Pane', '', '1 kg', '1.50', '', 'Pane', '2026-11-24', '2026-12-01', '']))
+        self.assertEqual(offers.validate_row(row, flyer, 2)['store_group'], LABEL)
+        with self.assertRaises(ValueError): offers.validate_row({**row, 'store_group': offers.GROUP}, flyer, 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

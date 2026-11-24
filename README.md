@@ -152,7 +152,17 @@ Il flag è una dichiarazione di revisione umana, non un riconoscimento automatic
 
 Fare commit e push di `public/data/offers.json` per aggiornare il sito.
 
-Il workflow **Controlla nuovo volantino** controlla la fonte ogni giorno alle 06:25 UTC e salva il risultato come artifact da scaricare. Non trascrive i prodotti e non modifica il sito automaticamente: il nuovo catalogo va revisionato, importato e pubblicato. GitHub può ritardare i job pianificati.
+Il workflow **Scarica volantini Casal Bertone** controlla la fonte ogni giorno alle **06:25 UTC** e scarica le pagine della card associata alla sede ufficiale **Casal Bertone, Via di Portonaccio 72 (ID 17)**. Le altre città nel nome del gruppo possono cambiare senza interrompere lo scarico. Non vengono scelte le card delle altre sedi.
+
+Per scaricare il risultato: **Actions → Scarica volantini Casal Bertone → esecuzione riuscita → Artifacts → volantini-casal-bertone**. Lo ZIP contiene immagini, `volantino.pdf` quando disponibile e `manifest.json` con fonti, raggruppamento effettivo e checksum. Se il PDF remoto è una pagina HTML o non è disponibile, viene assemblato dalle immagini JPEG ufficiali senza ricompressione; il manifest lo dichiara. Gli ID del sito possono essere riutilizzati: le cartelle hanno un suffisso derivato dai contenuti per separare le edizioni. Gli artifact restano disponibili per 30 giorni.
+
+Lo stesso controllo può essere avviato con **Run workflow** oppure in locale:
+
+```powershell
+npm.cmd run offers:download
+```
+
+La destinazione locale è `.cache/flyers-casal-bertone/`. Lo scarico non trascrive i prodotti e non sostituisce `public/data/offers.json`: il catalogo con articoli cliccabili richiede ancora revisione e importazione manuale, senza API a pagamento. Nel CSV `store_group` deve corrispondere al raggruppamento della card dell'edizione scoperta, non a un'etichetta storica fissa. GitHub può ritardare i job pianificati; l'orario cron non garantisce l'avvio puntuale.
 
 ## Dati e accesso
 
