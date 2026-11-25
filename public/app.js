@@ -438,7 +438,7 @@ function renderPageProducts() {
     const price = document.createElement('strong'); price.textContent = offerPrice(offer);
     label.append(input,text,price); return label;
   }));
-  if (!products.length) { const note = document.createElement('p'); note.textContent = 'Questa pagina contiene iniziative e condizioni del punto vendita, senza altri prodotti da aggiungere.'; $('#page-products').append(note); }
+  if (!products.length) { const note = document.createElement('p'); note.textContent = catalog.completeness === 'reviewed' ? 'Questa pagina contiene iniziative e condizioni del punto vendita, senza altri prodotti da aggiungere.' : 'Le offerte di questa edizione sono in preparazione. Consulta prezzi e condizioni nell’immagine originale.'; $('#page-products').append(note); }
 
 }
 async function loadCatalog() {

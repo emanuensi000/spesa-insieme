@@ -2,9 +2,14 @@ name: Verifica e pubblica PWA
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Scarica volantini Casal Bertone]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -12,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +38,20 @@ jobs:
           name: browser-failures
           path: test-results/
           retention-days: 7
+      - name: Recupera il volantino della schedule
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: volantini-casal-bertone
+          path: .cache/flyers-casal-bertone
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Scarica il volantino corrente per le altre pubblicazioni
+        if: github.event_name != 'workflow_run'
+        run: python scripts/offers.py download --output .cache/flyers-casal-bertone
       - run: npm run build
         env:
+          FLYER_ARCHIVE: .cache/flyers-casal-bertone
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5

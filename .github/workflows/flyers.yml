@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           if [ "${{ job.status }}" = "success" ]; then
-            echo 'Volantini della sede Casal Bertone (Via di Portonaccio 72) scaricati: aprire Artifacts → volantini-casal-bertone. Sono inclusi pagine, PDF quando disponibile e manifest con fonti/checksum. Il catalogo prodotti del sito non è stato sostituito: la trascrizione resta manuale.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Volantini della sede Casal Bertone (Via di Portonaccio 72) scaricati: aprire Artifacts → volantini-casal-bertone. Sono inclusi pagine, PDF quando disponibile e manifest con fonti/checksum. Il workflow Pages pubblicherà automaticamente il volantino nell’app; la trascrizione dei prodotti resta manuale.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Scarico non completato. Consultare il passo fallito: non viene usato un volantino di un’altra sede e il catalogo pubblicato resta invariato.' >> "$GITHUB_STEP_SUMMARY"
           fi

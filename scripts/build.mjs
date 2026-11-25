@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -11,6 +12,7 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Versi
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(new URL('../public/', import.meta.url), output, { recursive: true });
+if (process.env.FLYER_ARCHIVE) execFileSync('python', [root + 'scripts/publish_flyer.py', '--archive', process.env.FLYER_ARCHIVE, '--public', fileURLToPath(output)], {stdio:'inherit'});
 await mkdir(new URL('docs/', output), {recursive:true});
 for (const [source,target] of [['RELEASE_NOTES.md','RELEASE_NOTES.md'],['DEPLOY_GITHUB.md','DEPLOY_GITHUB.md'],['REQUISITI.md','REQUISITI.md'],['docs/IMPLEMENTAZIONE.md','IMPLEMENTAZIONE.md'],['docs/LOGIN.md','LOGIN.md'],['supabase/migrations/001_organaizer.sql','001_organaizer.sql'],['supabase/migrations/002_shopping_history.sql','002_shopping_history.sql']]) await cp(new URL('../'+source,import.meta.url),new URL('docs/'+target,output));
 const implementationPath=new URL('docs/IMPLEMENTAZIONE.md',output);

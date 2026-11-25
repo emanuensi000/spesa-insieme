@@ -162,7 +162,7 @@ Lo stesso controllo può essere avviato con **Run workflow** oppure in locale:
 npm.cmd run offers:download
 ```
 
-La destinazione locale è `.cache/flyers-casal-bertone/`. Lo scarico non trascrive i prodotti e non sostituisce `public/data/offers.json`: il catalogo con articoli cliccabili richiede ancora revisione e importazione manuale, senza API a pagamento. Nel CSV `store_group` deve corrispondere al raggruppamento della card dell'edizione scoperta, non a un'etichetta storica fissa. GitHub può ritardare i job pianificati; l'orario cron non garantisce l'avvio puntuale.
+La destinazione locale è `.cache/flyers-casal-bertone/`. Dopo ogni scarico pianificato riuscito, il workflow Pages pubblica automaticamente le nuove pagine e il PDF nell’app. Anche le pubblicazioni da push scaricano l’edizione corrente. La build verifica i checksum e aggiorna il catalogo distribuito: se l’edizione cambia, conserva le vecchie offerte nello storico e mostra il nuovo volantino senza applicargli i vecchi prodotti cliccabili. La trascrizione delle nuove offerte richiede ancora revisione e importazione manuale, senza API a pagamento. Le sorgenti revisionate in `public/data/offers.json` restano conservate; la build integra l’archivio tramite `FLYER_ARCHIVE`. Nel CSV `store_group` deve corrispondere al raggruppamento della card dell'edizione scoperta, non a un'etichetta storica fissa. GitHub può ritardare i job pianificati; l'orario cron non garantisce l'avvio puntuale.
 
 ## Dati e accesso
 
