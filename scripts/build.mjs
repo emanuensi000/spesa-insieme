@@ -12,6 +12,7 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Versi
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(new URL('../public/', import.meta.url), output, { recursive: true });
+if (process.env.CATALOG_UPDATES) execFileSync('python', [root + 'scripts/apply_catalog_updates.py', process.env.CATALOG_UPDATES, fileURLToPath(output)], {stdio:'inherit'});
 if (process.env.FLYER_ARCHIVE) execFileSync('python', [root + 'scripts/publish_flyer.py', '--archive', process.env.FLYER_ARCHIVE, '--public', fileURLToPath(output)], {stdio:'inherit'});
 await mkdir(new URL('docs/', output), {recursive:true});
 for (const [source,target] of [['RELEASE_NOTES.md','RELEASE_NOTES.md'],['DEPLOY_GITHUB.md','DEPLOY_GITHUB.md'],['REQUISITI.md','REQUISITI.md'],['docs/IMPLEMENTAZIONE.md','IMPLEMENTAZIONE.md'],['docs/LOGIN.md','LOGIN.md'],['supabase/migrations/001_organaizer.sql','001_organaizer.sql'],['supabase/migrations/002_shopping_history.sql','002_shopping_history.sql']]) await cp(new URL('../'+source,import.meta.url),new URL('docs/'+target,output));
@@ -43,6 +44,7 @@ for (const size of [192,512]) await sharp(brandSvg).resize(size,size).png().toFi
 await sharp(brandSvg).resize(512,512).flatten({background:'#244b3b'}).png().toFile(fileURLToPath(new URL('icons/icon-maskable-512.png',output)));
 await sharp(brandSvg).resize(180,180).flatten({background:'#244b3b'}).png().toFile(fileURLToPath(new URL('icons/apple-touch-icon.png',output)));
 const inputs = await Promise.all(['sw.js','pwa-update.js','app.js','core.js','shopping-history.js','shopping-groups.js','styles.css','index.html','shopping.html','organizer.js','organizer-core.js','backup.js','organizer.css','navigation.css','auth.js','auth-client.js','login.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','docs/RELEASE_NOTES.md','docs/DEPLOY_GITHUB.md','docs/REQUISITI.md','docs/IMPLEMENTAZIONE.md','docs/LOGIN.md','docs/001_organaizer.sql','docs/002_shopping_history.sql','config.js','data/offers.json','data/archived-offers.json'].map(name => readFile(new URL(name, output))));
+inputs.push(await readFile(new URL('data/conad-offers.json',output)));
 const digest = createHash('sha256').update(version).update(Buffer.concat(inputs)).digest('hex').slice(0,12);
 // Il footer identifica la stessa build della cache offline, senza richieste di rete.
 for (const name of ['index.html','shopping.html']) {
@@ -53,7 +55,8 @@ for (const name of ['index.html','shopping.html']) {
 const worker = await readFile(new URL('sw.js',output),'utf8');
 const catalog = JSON.parse(await readFile(new URL('data/offers.json', output),'utf8'));
 const archivedPhotos=JSON.parse(await readFile(new URL('data/archived-offers.json',output),'utf8'));
-const offlineAssets = [...new Set([...(catalog.flyers || []).flatMap(flyer => [...(flyer.local_pages || []), ...(flyer.local_pdf ? [flyer.local_pdf] : [])]),...archivedPhotos.local_pages])];
+const conad=JSON.parse(await readFile(new URL('data/conad-offers.json',output),'utf8'));
+const offlineAssets = [...new Set([...[...(catalog.flyers || []),...(conad.flyers||[])].flatMap(flyer => [...(flyer.local_pages || []), ...(flyer.local_pdf ? [flyer.local_pdf] : [])]),...archivedPhotos.local_pages])];
 if (offlineAssets.some(path => !/^\.\/flyers\/[a-z0-9-]+\/(?:page-\d{2}\.jpg|volantino\.pdf)$/.test(path))) throw new Error('Percorso del volantino locale non valido.');
 await Promise.all(offlineAssets.map(path => readFile(new URL(path,output))));
 await writeFile(new URL('sw.js',output),worker.replace('__BUILD_ID__',digest).replace('__FLYER_ASSETS__',JSON.stringify(offlineAssets)));

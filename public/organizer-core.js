@@ -1,5 +1,5 @@
 export const modules = {
- shopping: {title:'Spesa',icon:'basket',hint:'Le cose buone, senza dimenticare nulla',color:'peach'},
+ shopping: {title:'Spesa',icon:'basket',hint:'',color:'peach'},
  expense: {title:'Casa e pagamenti',icon:'wallet',hint:'Scadenze sotto controllo, pensieri in meno',color:'lavender'},
  task: {title:'Attività e turni',icon:'check',hint:'Un piccolo passo, fatto insieme',color:'sage'},
  event: {title:'Agenda e salute',icon:'calendar',hint:'Il tempo per ciò che conta',color:'butter'}

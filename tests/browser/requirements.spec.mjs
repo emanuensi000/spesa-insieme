@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 const group='11111111-1111-4111-8111-111111111111',item='22222222-2222-4222-8222-222222222222';
 const backup=()=>({groups:[{id:group,name:'Casa dal backup'}],snapshots:{[group]:{items:[{id:item,group_id:group,kind:'task',data:{title:'Attività ripristinata',status:'open'}}]}},profile:{name:'Anna'},prefs:{period:'month',completed:true,quiet:false},active:group});
 async function local(page){
+ await page.route('https://fonts.googleapis.com/**',route=>route.abort());
  await page.route('**/config.js',route=>route.fulfill({contentType:'text/javascript',body:'export default {};'}));
  await page.clock.install({time:new Date('2026-11-20T12:00:00Z')});
  await page.goto('/');await page.getByRole('button',{name:'Continua senza account'}).click();
@@ -22,7 +23,8 @@ test('FUN-401 — slider liste: selezione, persistenza, tastiera, overflow e tes
   await page.getByLabel('Nome della lista').fill(names[i]);await page.getByRole('button',{name:'Crea la lista'}).click();
  }
  const slider=page.getByRole('group',{name:'Scegli la lista della spesa'}),chips=slider.getByRole('button');
- await expect(chips).toHaveCount(names.length);
+ await expect(chips).toHaveCount(names.length+1);
+ await expect(chips.last()).toHaveAttribute('id','another-list');
  await expect(page.locator('select#shopping-lists')).toHaveCount(0);
  await expect(slider.getByRole('button',{name:names.at(-1),exact:true})).toHaveAttribute('aria-pressed','true');
  expect(await slider.evaluate(node=>node.scrollWidth>node.clientWidth)).toBe(true);

@@ -53,6 +53,11 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/flyer-sync-output
+          key: flyers-v1-${{ github.run_id }}
+          restore-keys: flyers-v1-
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -64,19 +69,19 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: volantini-casal-bertone
-          path: .cache/flyers-casal-bertone
+          path: .cache/flyer-sync-output
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
       - run: npm run build
         env:
-          # Le release da push usano il catalogo revisionato nel repository.
-          # Solo la schedule riuscita fornisce un nuovo archivio verificato.
-          FLYER_ARCHIVE: ${{ github.event_name == 'workflow_run' && '.cache/flyers-casal-bertone' || '' }}
+          CATALOG_UPDATES: .cache/flyer-sync-output
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5
       - name: Verifica che il volantino pubblicato sia touch
-        run: python scripts/verify_interactive_catalog.py dist/data/offers.json
+        run: |
+          python scripts/verify_interactive_catalog.py dist/data/offers.json
+          python scripts/verify_interactive_catalog.py dist/data/conad-offers.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

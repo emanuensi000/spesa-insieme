@@ -54,7 +54,7 @@ export function money(value) { return new Intl.NumberFormat('it-IT', { style: 'c
 export function safeSourceUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && ['ipertriscount.it', 'www.ipertriscount.it'].includes(url.hostname) && !url.username && !url.password ? url.href : null;
+    return url.protocol === 'https:' && ['ipertriscount.it', 'www.ipertriscount.it', 'www.conad.it'].includes(url.hostname) && !url.username && !url.password ? url.href : null;
   } catch { return null; }
 }
 

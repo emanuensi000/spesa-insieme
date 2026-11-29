@@ -1,5 +1,13 @@
 # OrganAIzer — cronologia delle versioni
 
+## 0.3.6 — 29 novembre 2026
+
+- Spazio Conad di Via Alberto Pollio 50 (010154): PDF ufficiale, 40 pagine e 348 prodotti estratti dal testo. Selezione del negozio nelle offerte; aggiunta touch e foto mantenute passando da un negozio all'altro.
+- Modulo Spesa semplificato: senza sottotitolo e filtri, riquadri delle liste cliccabili, senza cerchio e pulsante Apri lista. Le azioni Modifica, Elimina e Condividi conservano i rispettivi permessi.
+- Nella singola lista: gruppo e rinomina nascosti; Nuova lista diventa l'ultima scheda dello slider, con sfumatura distinta e navigazione da tastiera.
+- Controllo quotidiano alle 08:00 Europe/Rome (ora legale inclusa). Identificazione delle nuove edizioni delle due sedi, estrazione locale senza API a pagamento, cache persistente e pubblicazione tramite artefatti con checksum, senza push automatici su main.
+- Le letture automatiche sono parziali e dichiarate come tali. Se non vengono riconosciuti prodotti o date, oppure la fonte richiede una verifica umana, il catalogo pubblicato non viene sostituito con dati privi di associazioni touch. Il catalogo Triscount revisionato resta prioritario se le immagini sono le stesse.
+
 ## 0.3.5 — 29 novembre 2026
 
 - Catalogo Gran Risparmio del 24 novembre–1 dicembre: 578 offerte trascritte e aree touch su tutte le 20 pagine; 19 voci Black Friday del 27–29 novembre e una voce valida solo il 1° dicembre.

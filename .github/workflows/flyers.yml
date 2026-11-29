@@ -1,7 +1,8 @@
 name: Scarica volantini Casal Bertone
 on:
   schedule:
-    - cron: '25 6 * * *'
+    - cron: '0 8 * * *'
+      timezone: Europe/Rome
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,16 +18,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: .cache/flyer-sync-output
+          key: flyers-v1-${{ github.run_id }}
+          restore-keys: flyers-v1-
+      - run: python -m pip install -r scripts/requirements-flyers.txt
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ita
       - name: Verifica parser e archivio
         run: python -m unittest discover -s tests -p 'test_*.py'
-      - name: Scarica solo i volantini della sede Casal Bertone
+      - name: Controlla Ipertriscount Casal Bertone e Conad Via Alberto Pollio
         id: download
-        run: python scripts/scheduled_flyers.py
+        run: python scripts/sync_flyers.py
+        env:
+          TESSDATA_PREFIX: /usr/share/tesseract-ocr/5/tessdata
       - uses: actions/upload-artifact@v4
         if: steps.download.outputs.downloaded == 'true'
         with:
           name: volantini-casal-bertone
-          path: .cache/flyers-casal-bertone/
+          path: .cache/flyer-sync-output/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -35,7 +45,7 @@ jobs:
         shell: bash
         run: |
           if [ "${{ job.status }}" = "success" ]; then
-            echo 'Volantini della sede Casal Bertone (Via di Portonaccio 72) scaricati: aprire Artifacts → volantini-casal-bertone. Sono inclusi pagine, PDF quando disponibile e manifest con fonti/checksum. Il workflow Pages pubblicherà automaticamente il volantino nell’app; la trascrizione dei prodotti resta manuale.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Cataloghi aggiornati per le due sedi configurate. Prodotti estratti automaticamente, da verificare sulle pagine originali.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Scarico non completato. Consultare il passo fallito: non viene usato un volantino di un’altra sede e il catalogo pubblicato resta invariato.' >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -44,7 +54,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostica-volantini-casal-bertone
-          path: .cache/flyer-diagnostics/
+          path: |
+            .cache/flyer-diagnostics/
+            .cache/flyer-sync-report/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

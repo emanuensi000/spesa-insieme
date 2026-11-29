@@ -1,0 +1,115 @@
+"""Solo i volantini ufficiali della sede Conad 010154, Via Alberto Pollio 50."""
+import hashlib
+import json
+import re
+import shutil
+from datetime import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import urlparse, parse_qs
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+import offers
+from automatic_products import extract_pdf
+
+STORE='Spazio Conad · Via Alberto Pollio 50, Roma'
+STORE_URL='https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154'
+REQUESTED='Spazio-Conad-Fascia3-Bis'
+
+
+def get(url, accept='text/html', limit=50_000_000):
+    parsed=urlparse(url)
+    if parsed.scheme!='https' or parsed.hostname!='www.conad.it' or parsed.username or parsed.password:
+        raise ValueError('Fonte Conad non consentita.')
+    request=Request(url,headers={'Accept':accept,'User-Agent':'OrganAIzer/0.3 (+https://github.com/emanuensi000/spesa-insieme)'})
+    with urlopen(request,timeout=60) as response:
+        if urlparse(response.url).hostname!='www.conad.it':
+            raise ValueError('Reindirizzamento Conad fuori dominio.')
+        data=response.read(limit+1)
+    if len(data)>limit:
+        raise ValueError('Risorsa Conad troppo grande.')
+    return data
+
+
+def date_at(value):
+    return datetime.fromtimestamp(value/1000,ZoneInfo('Europe/Rome')).date().isoformat()
+
+
+def store_flyers(html, today=None):
+    offers.require_accessible_page(html)
+    today=today or datetime.now(ZoneInfo('Europe/Rome')).date().isoformat()
+    tree=offers.Tree(html);candidates=[]
+    for node in tree.root.walk():
+        if 'data-flyers' not in node.attrs:
+            continue
+        for flyer in json.loads(node.attrs['data-flyers']):
+            url=flyer.get('link',{}).get('href','');parsed=urlparse(url)
+            if parsed.hostname!='www.conad.it' or parsed.scheme!='https' or parse_qs(parsed.query).get('anacanId')!=['010154']:
+                continue
+            if flyer.get('promotions')!='promozioni-nazionali' or flyer.get('flyerFormat')!='pdf':
+                continue
+            start,end=date_at(flyer['validFrom']),date_at(flyer['validTo'])
+            if end < today:
+                continue
+            candidates.append({**flyer,'valid_from':start,'valid_until':end,'url':url})
+    if not candidates:
+        raise offers.FlyerNotFound('Nessun volantino nazionale corrente o in arrivo per Conad 010154.')
+    # Prima quello corrente; in caso di sovrapposizione conserva quello richiesto.
+    candidates.sort(key=lambda f:(f['valid_from']>today,f['slug']!=REQUESTED,f['valid_from']))
+    return candidates[0]
+
+
+def sync(public, *, html=None, pdf=None, today=None):
+    public=Path(public);path=public/'data/conad-offers.json'
+    data=store_flyers(html if html is not None else get(STORE_URL).decode('utf-8'),today)
+    previous=offers.read_catalog(path)
+    revision=hashlib.sha256((data['pdfUrl']+str(data.get('lastModified'))).encode()).hexdigest()
+    if previous.get('source_revision')==revision:
+        print('Conad 010154: edizione già acquisita; nessun PDF riscaricato.')
+        return False
+    binary=pdf if pdf is not None else get(data['pdfUrl'],'application/pdf')
+    if not binary.startswith(b'%PDF-'):
+        offers.require_accessible_page(binary.decode('utf-8',errors='replace'))
+        raise ValueError('Conad non ha restituito un PDF valido.')
+    import fitz
+    digest=hashlib.sha256(binary).hexdigest()[:16]
+    folder='conad-010154-'+digest
+    with fitz.open(stream=binary,filetype='pdf') as document:
+        if not 1<=len(document)<=99:
+            raise ValueError('Numero di pagine Conad non previsto.')
+        prefix='./flyers/'+folder
+        pages=[f"{data['url']}#pagina-{n}" for n in range(1,len(document)+1)]
+        flyer={'id':folder,'title':data['title'],'url':data['url'],'store_group':STORE,'store_id':'conad-010154',
+            'valid_from':data['valid_from'],'valid_until':data['valid_until'],'pages':pages,
+            'local_pages':[f'{prefix}/page-{n:02d}.jpg' for n in range(1,len(document)+1)],'local_pdf':prefix+'/volantino.pdf'}
+        products=extract_pdf(document,flyer)
+        if not products:
+            raise ValueError('Nessun prodotto Conad riconosciuto: catalogo precedente conservato.')
+        with TemporaryDirectory() as temp:
+            staging=Path(temp)/folder;staging.mkdir()
+            (staging/'volantino.pdf').write_bytes(binary)
+            for index,page in enumerate(document):
+                page.get_pixmap(matrix=fitz.Matrix(1200/page.rect.width,1200/page.rect.width),alpha=False).save(staging/f'page-{index+1:02d}.jpg',jpg_quality=85)
+            destination=public/'flyers'/folder
+            shutil.copytree(staging,destination,dirs_exist_ok=True)
+        catalog={'schema_version':1,'target_store':STORE,'store_group':STORE,'source_revision':revision,'discovered_at':offers.now(),
+            'flyers':[flyer],'offers':products,'completeness':'automatic','reviewed_pages':[], 'promotions':[]}
+        archive_previous(previous,public)
+        offers.write_catalog(catalog,path)
+    print(f'Conad 010154: {len(products)} prodotti letti automaticamente, {len(pages)} pagine.')
+    return True
+
+
+def archive_previous(previous,public):
+    path=Path(public)/'data/archived-offers.json'
+    history=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'offers':[],'local_pages':[]}
+    signature=lambda p:json.dumps(p,sort_keys=True)
+    seen={signature(p) for p in history['offers']}
+    history['offers'].extend(p for p in previous.get('offers',[]) if signature(p) not in seen)
+    history['local_pages']=sorted(set(history['local_pages'])|{p['local_page'] for p in previous.get('offers',[]) if p.get('local_page')})
+    offers.write_catalog(history,path)
+
+
+if __name__=='__main__':
+    sync(offers.ROOT/'public')

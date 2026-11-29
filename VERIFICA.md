@@ -184,3 +184,10 @@ Evidenze, ambiente, limiti e matrice ID → prova in [ACCETTAZIONE_0.3.2.md](doc
 
 37 test Python superati. La risposta reale ricevuta da GitHub riportava il titolo «One moment, please…» e nessun link a volantini/sedi. Aggiunti test che assicurano: arresto senza aggiramenti, stato rinviato senza falso download, pubblicazione solo con archivio presente e propagazione degli errori reali. Build locale con archivio dalla pagina ufficiale della sede: 578 offerte cliccabili su 20 pagine conservate. La gestione del blocco non certifica la disponibilità futura dello scaricamento automatico.
 
+# Verifica v0.3.6 — due negozi e liste semplificate
+
+- 155 test JavaScript, 43 test Python e 60 esecuzioni browser desktop/mobile superati localmente.
+- PDF ufficiale Conad della sede 010154: 40 pagine, 348 offerte automatiche/parziali con prezzo, descrizione, fonte e area touch. Conservate le 578 offerte Triscount revisionate.
+- Verificato con i siti reali il caso «edizione invariata»: nessun nuovo download di immagini/PDF per entrambi i negozi.
+- Nuovi controlli browser: apertura dal corpo del riquadro, Modifica indipendente dalla navigazione, assenza dei filtri, nuova lista come ultima scheda, cambio negozio e prezzo/foto Conad conservati nella lista.
+- La schedule resta soggetta alla disponibilità delle fonti. L'OCR di future edizioni non è certificato: senza prodotti e date riconoscibili non viene pubblicato uno snapshot vuoto. Le sezioni successive documentano anche le verifiche storiche delle precedenti versioni.

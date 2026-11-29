@@ -395,3 +395,6 @@ Il documento va aggiornato insieme a test e workflow. Non cambiare una casella n
 
 `tests/test_scheduled_flyers.py` verifica successo, blocco umano esplicito, propagazione errori e risposta reale «One moment, please…». La suite Python comprende 37 test. Un controllo rinviato non genera un archivio; Pages verifica l'esistenza dell'artefatto prima di avviare build/deploy. Nessun catalogo viene cancellato quando la fonte è bloccata.
 
+# Estensione v0.3.6
+
+La suite Python arriva a 43 test con `tests/test_multi_store_flyers.py`: selezione della sede Conad 010154, passaggio di edizione, prezzi ambigui/al kg esclusi, date, nessun riscaricamento di immagini già acquisite, integrità e percorsi dello snapshot, priorità alle mappe revisionate. `shopping-refresh.spec.mjs` aggiunge quattro esecuzioni browser (desktop e mobile) per modulo Spesa e Conad; totale suite browser: 60 esecuzioni. Le descrizioni precedenti restano come cronologia; il funzionamento corrente è in [VOLANTINI_AUTOMATICI.md](VOLANTINI_AUTOMATICI.md).

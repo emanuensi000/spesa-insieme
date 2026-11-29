@@ -1,6 +1,6 @@
 # OrganAIzer
 
-**Release 0.3.5 (29 novembre 2026).** Ripristinato il volantino touch **Gran Risparmio!**, valido dal 24 novembre al 1° dicembre: 578 offerte mappate sulle 20 pagine. Guida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+**Release 0.3.6 (29 novembre 2026).** Due negozi: Ipertriscount Casal Bertone (578 offerte revisionate, 20 pagine) e Spazio Conad Via Alberto Pollio 50 (348 offerte lette automaticamente, 40 pagine). Liste semplificate e controllo quotidiano alle 08:00 italiane. Guida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 Checklist di prodotto: [1.000 requisiti spuntabili](docs/REQUISITI_1000.md), divisi in funzionalità, UX/UI e robustezza. Verifiche e copertura effettiva: [piano test, regressioni e collaudo grafico](docs/PIANO_TEST_APP.md). La checklist comprende anche sviluppi futuri; il piano distingue i test già automatici dai collaudi browser ancora manuali.
 
@@ -154,7 +154,7 @@ Il flag è una dichiarazione di revisione umana, non un riconoscimento automatic
 
 Fare commit e push di `public/data/offers.json` per aggiornare il sito.
 
-Il workflow **Scarica volantini Casal Bertone** controlla la fonte ogni giorno alle **06:25 UTC** e scarica le pagine della card associata alla sede ufficiale **Casal Bertone, Via di Portonaccio 72 (ID 17)**. Le altre città nel nome del gruppo possono cambiare senza interrompere lo scarico. Non vengono scelte le card delle altre sedi.
+Il workflow **Scarica volantini Casal Bertone** controlla ogni giorno alle **08:00 Europe/Rome** Ipertriscount **Casal Bertone, Via di Portonaccio 72 (ID 17)** e **Spazio Conad, Via Alberto Pollio 50 (010154)**. Le altre città nel nome del gruppo Triscount possono cambiare; non vengono scelte card di altre sedi. L'avvio GitHub può subire ritardi.
 
 Per scaricare il risultato: **Actions → Scarica volantini Casal Bertone → esecuzione riuscita → Artifacts → volantini-casal-bertone**. Lo ZIP contiene immagini, `volantino.pdf` quando disponibile e `manifest.json` con fonti, raggruppamento effettivo e checksum. Se il PDF remoto è una pagina HTML o non è disponibile, viene assemblato dalle immagini JPEG ufficiali senza ricompressione; il manifest lo dichiara. Gli ID del sito possono essere riutilizzati: le cartelle hanno un suffisso derivato dai contenuti per separare le edizioni. Gli artifact restano disponibili per 30 giorni.
 
@@ -170,7 +170,7 @@ Lo stesso controllo può essere avviato con **Run workflow** oppure in locale:
 npm.cmd run offers:download
 ```
 
-La destinazione locale è `.cache/flyers-casal-bertone/`. Dopo ogni scarico pianificato riuscito, il workflow Pages pubblica automaticamente le nuove pagine e il PDF nell’app. Anche le pubblicazioni da push scaricano l’edizione corrente. La build verifica i checksum e aggiorna il catalogo distribuito: se l’edizione cambia, conserva le vecchie offerte nello storico e mostra il nuovo volantino senza applicargli i vecchi prodotti cliccabili. La trascrizione delle nuove offerte richiede ancora revisione e importazione manuale, senza API a pagamento. Le sorgenti revisionate in `public/data/offers.json` restano conservate; la build integra l’archivio tramite `FLYER_ARCHIVE`. Nel CSV `store_group` deve corrispondere al raggruppamento della card dell'edizione scoperta, non a un'etichetta storica fissa. GitHub può ritardare i job pianificati; l'orario cron non garantisce l'avvio puntuale.
+Il comando archivio locale mantiene la destinazione `.cache/flyers-casal-bertone/`. La schedule usa `scripts/sync_flyers.py`: riconosce le edizioni già presenti, prepara quelle nuove con lettura locale parziale dei prodotti e conserva lo snapshot in `.cache/flyer-sync-output/`, cache e artefatti GitHub. Pages pubblica soltanto snapshot con checksum e associazioni touch validi; conserva le vecchie foto per lo storico. I push dell'app non interrogano i siti dei supermercati. Il CSV rimane disponibile per le revisioni manuali. Dettagli e limiti: [Volantini automatici](docs/VOLANTINI_AUTOMATICI.md).
 
 ## Dati e accesso
 
@@ -205,6 +205,8 @@ Nome visibile, manifest, pacchetto, condivisione e cache usano OrganAIzer. L’i
 
 102 ulteriori requisiti del catalogo verificati, più lo slider liste FUN-401. [Verbale e matrice](docs/ACCETTAZIONE_0.3.2.md) · [Nuovi requisiti](docs/REQUISITI_SUCCESSIVI.md). Il verbale distingue implementazioni nuove e verifiche dell'esistente.
 # Controllo pianificato e disponibilità della fonte
+
+Aggiornamento v0.3.6: la schedule controlla ora anche Spazio Conad di Via Alberto Pollio 50, ogni giorno alle 08:00 italiane. Vedere [Volantini automatici](docs/VOLANTINI_AUTOMATICI.md) per funzionamento, estrazione parziale dei prodotti, persistenza e limiti delle fonti. Questa sezione sostituisce il precedente orario e il solo flusso di trascrizione manuale.
 
 La diagnostica di GitHub ha confermato risposte Ipertriscount «One moment, please…» al posto del sito. Questo blocco viene riconosciuto e non viene aggirato: il workflow segnala **controllo rinviato**, senza dichiarare scaricati nuovi volantini. Conserva il catalogo pubblicato e riprova alla prossima esecuzione giornaliera. Pages pubblica dalla schedule solo se esiste l'artefatto di un download completato. Errori di parser, sede o rete continuano a fallire. L'accesso automatico dipende dalla disponibilità consentita dal sito; non è garantito.
 

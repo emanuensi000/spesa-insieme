@@ -14,11 +14,13 @@ let busy = false, catalog = { offers: [], flyers: [] }, currentTab = 'list', ins
 let toastTimer, blocked = false;
 let offerLimit = 24, openPage = null;
 let archivedOffers = [], closing = false;
+const storeCatalogs=new Map();
+let selectedStore='ipertriscount';
 const expandedItems = new Set();
 function itemsNow() { return state ? projectItems(state.base, state.pending) : []; }
 function offerItems(offer) { return itemsNow().filter(item => matchesOffer(item, offer)); }
 function isSelected(offer) { return offerItems(offer).length > 0; }
-function itemOffer(item) { return [...(catalog.offers||[]),...archivedOffers].find(o => matchesOffer(item, o)); }
+function itemOffer(item) { return [...Array.from(storeCatalogs.values()).flatMap(c=>c.offers||[]),...(catalog.offers||[]),...archivedOffers].find(o => matchesOffer(item, o)); }
 function photoFor(item) { const offer=itemOffer(item);return validPhoto(item.photo)||validPhoto(offer&&{path:offer.local_page,region:offer.region}); }
 function toggleOffer(offer) {
   const existing = offerItems(offer);
@@ -75,7 +77,7 @@ function renderListPicker(){
   const focused=document.activeElement?.dataset?.listId;
   if(slider.dataset.signature!==signature){
     slider.dataset.signature=signature;
-    slider.replaceChildren(...choices.map(choice=>{
+    const create=$('#another-list');slider.replaceChildren(...choices.map(choice=>{
       const button=document.createElement('button');button.type='button';button.className='list-chip';
       button.dataset.listId=choice.id;button.textContent=choice.name;
       button.onclick=()=>chooseList(choice.id);
@@ -85,10 +87,10 @@ function renderListPicker(){
         const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,index+(event.key==='ArrowRight'?1:-1)));
         buttons[next]?.focus();buttons[next]?.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
       };return button;
-    }));
+    }),create);
     if(focused)Array.from(slider.children).find(button=>button.dataset.listId===focused)?.focus();
   }
-  for(const button of slider.children){
+  for(const button of Array.from(slider.children).filter(button=>button.dataset.listId)){
     const selected=!draftList&&button.dataset.listId===link?.id;
     button.setAttribute('aria-pressed',String(selected));button.setAttribute('aria-disabled',String(busy||closing||groupLoading||creating));
     if(selected&&slider.dataset.active!==link.id)button.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -97,13 +99,19 @@ function renderListPicker(){
   $('#lists-empty').hidden=choices.length>0;
   $('#another-list').disabled=busy||closing||groupLoading||creating;
   $('#create-submit').disabled=busy||closing||groupLoading||creating;
-  $('#cancel-create').hidden=!link;$('#shopping-group-label').hidden=!availableGroups.length;
+  $('#cancel-create').hidden=!link;$('#shopping-group-label').hidden=true;
   $('#shopping-group').disabled=busy||closing||groupLoading||creating;
   $('#share-with-group').hidden=!sharedGroup||!link||groupRows.some(ref=>ref.id===link.id)||!!state?.groupPublication;
   $('#share-with-group').disabled=busy||closing||groupLoading||creating;
-  $('#rename-shopping').hidden=!sharedGroup||!link||!groupRows.some(ref=>ref.id===link.id)||!!state?.closure;
+  $('#rename-shopping').hidden=true;
   $('#rename-shopping').disabled=busy||closing||groupLoading||creating;
 }
+$('#shopping-lists').addEventListener('keydown',event=>{
+ if(event.target.id!=='another-list'||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+ event.preventDefault();const buttons=Array.from(event.currentTarget.children);
+ const next=event.key==='Home'?buttons[0]:event.key==='ArrowLeft'?buttons.at(-2):buttons.at(-1);
+ next?.focus();next?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+});
 function clearActiveList(){link=null;state=null;database.active=null;blocked=false;const url=new URL(location.href);url.hash='';history.replaceState(null,'',url.pathname+url.search);persist();}
 async function groupLists(){
   if(groupPromise)return groupPromise;
@@ -402,7 +410,7 @@ function renderOffers() {
 
   const total = catalog.offers?.length || 0;
   const upcoming = (catalog.offers ?? []).filter(o => o.valid_from > romeDate()).length;
-  $('#catalog-status').textContent = total ? `${total} offerte trascritte · ${todayOffers.length} valide oggi${upcoming ? ` · ${upcoming} in arrivo` : ''}. ${catalog.completeness === 'reviewed' ? 'Lette tutte le 20 pagine; varianti della stessa offerta raggruppate.' : 'Catalogo parziale: consulta anche il volantino.'} Le condizioni e i prezzi originali restano verificabili aprendo la pagina.` : 'Il catalogo prodotti è ancora da compilare. Le pagine originali sono disponibili qui sotto; i prodotti verranno mostrati dopo l’importazione del CSV.';
+  $('#catalog-status').textContent = total ? `${total} offerte · ${todayOffers.length} valide oggi${upcoming ? ` · ${upcoming} in arrivo` : ''}. ${catalog.completeness === 'reviewed' ? 'Catalogo revisionato; varianti della stessa offerta raggruppate.' : 'Lettura automatica parziale: verifica nomi, prezzi, date e condizioni sulla pagina originale. Alcuni prodotti possono mancare.'}` : 'Nessun prodotto acquisito per questa edizione. Consulta il volantino originale.';
 }
 
 function showPage(page) {
@@ -444,8 +452,21 @@ function renderPageProducts() {
 async function loadCatalog() {
   try {
     const response = await fetch('./data/offers.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error(); catalog = await response.json();
+    if (!response.ok) throw new Error(); catalog = await response.json();storeCatalogs.set('ipertriscount',catalog);
+    try{const conad=await fetch('./data/conad-offers.json',{cache:'no-cache'});if(conad.ok)storeCatalogs.set('conad',await conad.json());}catch{}
     try{const archive=await fetch('./data/archived-offers.json');if(archive.ok)archivedOffers=(await archive.json()).offers||[];}catch{}
+    configureCatalog();
+  } catch { $('#catalog-status').textContent = 'Impossibile caricare le offerte. Riprova quando torna la connessione.'; $('#flyer-note').textContent = 'Il volantino è disponibile sul sito ufficiale.'; }
+}
+function configureCatalog(){
+    catalog=storeCatalogs.get(selectedStore)||{offers:[],flyers:[]};offerLimit=24;openPage=null;
+    if($('#page-dialog').open)$('#page-dialog').close();
+    $('#offer-search').value='';
+    $('#offer-category').replaceChildren(new Option('Tutti i reparti',''));
+    $('#offer-page').replaceChildren(new Option('Tutte le pagine',''));$('#page-jump').replaceChildren();
+    $('#flyer-pages').replaceChildren();$('#promotions').replaceChildren();$('#pdf-link').hidden=true;$('#flyer-link').hidden=true;$('#open-flyer').disabled=true;
+    const banner=$('.offer-banner');banner.querySelector('p').textContent=selectedStore==='conad'?'Spazio Conad · Via Alberto Pollio 50, Roma':'Ipertriscount · Casal Bertone, Via di Portonaccio 72';
+    banner.querySelector('a').href=selectedStore==='conad'?'https://www.conad.it/volantini/Spazio-Conad-Fascia3-Bis?anacanId=010154':'https://www.ipertriscount.it/volantini';
     const categories = [...new Set((catalog.offers ?? []).map(o => o.category))].sort();
     for (const category of categories) { const option = document.createElement('option'); option.value = category; option.textContent = category; $('#offer-category').append(option); }
     renderOffers(); render();
@@ -470,8 +491,8 @@ async function loadCatalog() {
       const button = document.createElement('button'); button.className = 'source-button'; button.textContent = `Leggi le condizioni · pagina ${promotion.page}`; button.onclick = () => showPage(promotion.page);
       article.append(title,text,button); return article;
     }));
-  } catch { $('#catalog-status').textContent = 'Impossibile caricare le offerte. Riprova quando torna la connessione.'; $('#flyer-note').textContent = 'Il volantino è disponibile sul sito ufficiale.'; }
 }
+$('#offer-store').onchange=event=>{selectedStore=event.target.value;configureCatalog();};
 
 $('#create-form').onsubmit=async event=>{
   event.preventDefault();const name=$('#list-name').value.trim();if(!name||creating||busy||closing||groupLoading)return;
