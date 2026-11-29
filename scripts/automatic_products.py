@@ -9,6 +9,10 @@ PRICE = re.compile(r'(?<!\d)(\d{1,4})[,.](\d{2})(?!\d)')
 NOISE = re.compile(r'pezzi disponibili|solo titolari|consumo familiare|max \d|prezzi incredibili|sottocosto|offerte valide|www\.|pagina|dal .* al ', re.I)
 
 
+class ReviewRequired(ValueError):
+    """L'edizione esiste, ma i dati non sono abbastanza leggibili per pubblicarla."""
+
+
 def extract_blocks(blocks, width, height, flyer, number):
     """Associa un prezzo esplicito a un unico blocco descrittivo vicino."""
     prices, descriptions = [], []

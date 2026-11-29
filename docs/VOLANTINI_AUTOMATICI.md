@@ -21,7 +21,7 @@ La cache può essere rimossa da GitHub: in quel caso il controllo riparte dai ca
 
 ## Fonte non disponibile
 
-Una verifica umana esplicita o un rifiuto HTTP 403/406/429 rinvia il controllo di quella fonte, conservando il catalogo. L'altra sede viene comunque controllata. I blocchi non vengono aggirati. Errori di parser, integrità, date o estrazione rimangono errori visibili: il riepilogo distingue aggiornato, invariato, rinviato ed errore.
+Una verifica umana esplicita o un rifiuto HTTP 403/406/429 rinvia il controllo di quella fonte, conservando il catalogo. Date o prodotti non leggibili producono lo stato **da revisionare**: l'altra sede può comunque essere aggiornata. I blocchi non vengono aggirati. Errori inattesi di parser, integrità o rete rimangono errori visibili: il riepilogo distingue aggiornato, invariato, rinviato, da revisionare ed errore.
 
 ## Verifiche
 

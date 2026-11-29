@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 import offers
-from automatic_products import extract_pdf
+from automatic_products import extract_pdf,ReviewRequired
 
 STORE='Spazio Conad · Via Alberto Pollio 50, Roma'
 STORE_URL='https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154'
@@ -85,7 +85,7 @@ def sync(public, *, html=None, pdf=None, today=None):
             'local_pages':[f'{prefix}/page-{n:02d}.jpg' for n in range(1,len(document)+1)],'local_pdf':prefix+'/volantino.pdf'}
         products=extract_pdf(document,flyer)
         if not products:
-            raise ValueError('Nessun prodotto Conad riconosciuto: catalogo precedente conservato.')
+            raise ReviewRequired('Nessun prodotto Conad riconosciuto: catalogo precedente conservato.')
         with TemporaryDirectory() as temp:
             staging=Path(temp)/folder;staging.mkdir()
             (staging/'volantino.pdf').write_bytes(binary)

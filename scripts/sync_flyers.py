@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import offers
 import conad_flyers
-from automatic_products import extract_pdf,page_blocks
+from automatic_products import extract_pdf,page_blocks,ReviewRequired
 from flyer_download import download_flyers
 from publish_flyer import publish
 from scheduled_flyers import append_env
@@ -24,7 +24,7 @@ def validity(text, year=None):
     found=re.findall(r'\b(\d{1,2})\s+('+'|'.join(months)+r')(?:\s+(20\d{2}))?\b',text.casefold())
     dates=sorted({date(int(y or year),months.index(m)+1,int(d)).isoformat() for d,m,y in found})
     if len(dates)<2 or (date.fromisoformat(dates[-1])-date.fromisoformat(dates[0])).days>62:
-        raise ValueError('Date della nuova edizione non riconosciute o ambigue: verificare prima di pubblicare.')
+        raise ReviewRequired('Date della nuova edizione non riconosciute o ambigue: verificare prima di pubblicare.')
     return dates[0],dates[-1]
 
 
@@ -48,6 +48,7 @@ def sync_ipertriscount(public):
             first=' '.join(b[4] for b in page_blocks(document[0],ocr=True))
             flyer['valid_from'],flyer['valid_until']=validity(first)
             products=extract_pdf(document,flyer,ocr=True)
+            if not products:raise ReviewRequired('Prodotti Triscount non leggibili: nuova edizione da revisionare.')
         catalog.update(offers=products,completeness='automatic',reviewed_pages=[])
         offers.write_catalog(catalog,staging/'data/offers.json');verify(staging/'data/offers.json')
         shutil.copytree(staging/'flyers',public/'flyers',dirs_exist_ok=True)
@@ -66,6 +67,9 @@ def main():
             try:
                 changed=sync(public)
                 report.append({'store':key,'status':'updated' if changed else 'unchanged'})
+            except ReviewRequired as error:
+                report.append({'store':key,'status':'needs_review','reason':str(error)})
+                print(f'::warning::{key}: nuova edizione da revisionare; catalogo precedente conservato.')
             except offers.ProviderVerificationRequired as error:
                 report.append({'store':key,'status':'deferred','reason':str(error)})
                 print(f'::warning::{key}: verifica richiesta dalla fonte; controllo rinviato.')
@@ -87,7 +91,7 @@ def main():
     directory=offers.ROOT/'.cache/flyer-sync-report';directory.mkdir(parents=True,exist_ok=True)
     offers.write_catalog({'checked_at':offers.now(),'stores':report},directory/'report.json')
     append_env('GITHUB_OUTPUT','downloaded='+str(changed and not failed).lower())
-    labels={'updated':'Nuova edizione acquisita e prodotti aggiornati','unchanged':'Edizione già acquisita; nessun riscaricamento','deferred':'Controllo rinviato dalla fonte; catalogo conservato','error':'Errore: nessun nuovo snapshot pubblicato'}
+    labels={'updated':'Nuova edizione acquisita e prodotti aggiornati','unchanged':'Edizione già acquisita; nessun riscaricamento','needs_review':'Nuova edizione non leggibile: revisione manuale necessaria; catalogo conservato','deferred':'Controllo rinviato dalla fonte; catalogo conservato','error':'Errore: nessun nuovo snapshot pubblicato'}
     append_env('GITHUB_STEP_SUMMARY','## Controllo volantini · ore 08:00 Europe/Rome\n'+'\n'.join(f"- **{r['store']}**: {labels[r['status']]}" for r in report)+'\n\nEstrazioni automatiche parziali: verificare i dati sulla pagina originale. GitHub può avviare la schedule con ritardo. Snapshot persistente in cache e artefatti, senza push su main.')
     if failed:raise SystemExit(1)
 
