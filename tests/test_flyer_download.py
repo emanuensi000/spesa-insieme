@@ -29,6 +29,42 @@ def detail(stamp='20261121091818'):
 
 
 class FlyerDownloadTests(unittest.TestCase):
+    def test_card_label_confirms_store_when_listing_omits_store_links(self):
+        target=card().replace('<a href="/punti-vendita/17-negozio">Sede ufficiale</a>','')
+        html=card(935,'Ponte di Nona - Romanina',5)+target+card(947,'Altre sedi',16)
+        self.assertEqual(offers.flyer_cards(html),{URL:LABEL})
+        self.assertEqual(offers.flyer_cards(target.replace(LABEL,'CASAL  BERTONE – Fonte Nuova – Viterbo')),{URL:'CASAL BERTONE – Fonte Nuova – Viterbo'})
+
+    def test_label_does_not_accept_partial_names_or_an_unrelated_global_heading(self):
+        for label in ['Non Casal Bertone','Casal Bertone Sud','Casal Bertone Centro','Altre sedi']:
+            html=card(label=label).replace('<a href="/punti-vendita/17-negozio">Sede ufficiale</a>','')
+            with self.assertRaises(offers.FlyerNotFound):offers.flyer_cards('<h1>Casal Bertone</h1>'+html)
+
+    def test_item_style_store_url_is_supported(self):
+        self.assertEqual(offers.flyer_links(card().replace('/punti-vendita/17-','/punti-vendita/item/17-')),[URL])
+
+    def test_incomplete_listing_is_retried_and_diagnostics_are_kept(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch.object(offers,'fetch',side_effect=['<html><title>Elenco in aggiornamento</title></html>',card()]) as fetch,patch.object(offers.time,'sleep') as delay:
+                self.assertEqual(offers.current_flyer_cards(Path(temporary)),{URL:LABEL})
+                self.assertEqual(fetch.call_count,2);delay.assert_called_once_with(5)
+            record=json.loads((Path(temporary)/'listing-diagnostics.json').read_text(encoding='utf-8'))['attempts'][0]
+            self.assertEqual(record['titles'],['Elenco in aggiornamento'])
+            self.assertEqual(record['store_paths'],[])
+
+    def test_permanently_missing_store_still_fails_without_fallback_to_other_store(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch.object(offers,'fetch',return_value=card(935,'Ponte di Nona',5)) as fetch,patch.object(offers.time,'sleep'):
+                with self.assertRaises(offers.FlyerNotFound):offers.current_flyer_cards(Path(temporary))
+                self.assertEqual(fetch.call_count,3)
+            self.assertEqual(len(json.loads((Path(temporary)/'listing-diagnostics.json').read_text())['attempts']),3)
+
+    def test_human_verification_page_is_reported_without_retry_or_bypass(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch.object(offers,'fetch',return_value='<title>Just a moment</title><script src="/cf-chl-test"></script>') as fetch,patch.object(offers.time,'sleep') as delay:
+                with self.assertRaisesRegex(ValueError,'verifica del visitatore'):offers.current_flyer_cards(Path(temporary))
+                self.assertEqual(fetch.call_count,1);delay.assert_not_called()
+
     def test_store_id_survives_changed_group_label_and_excludes_other_cards(self):
         html = card(935, 'Ponte di Nona - Romanina', 5) + card() + card(947, 'Altre sedi', 16)
         self.assertEqual(offers.flyer_cards(html), {URL: LABEL})

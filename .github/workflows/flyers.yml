@@ -37,3 +37,12 @@ jobs:
           else
             echo 'Scarico non completato. Consultare il passo fallito: non viene usato un volantino di un’altra sede e il catalogo pubblicato resta invariato.' >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Diagnostica elenco non riconosciuto
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostica-volantini-casal-bertone
+          path: .cache/flyer-diagnostics/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

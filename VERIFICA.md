@@ -1,5 +1,12 @@
 # Verifica della prima versione
 
+## Elenco volantini non riconosciuto dalla schedule — 29 novembre 2026
+
+- Il job `46280186488` ha superato i test ma si è fermato allo scarico: «Nessun volantino verificato per Casal Bertone (sede 17)». Non era un errore del motore touch o della generazione delle pagine. Lo scarico contemporaneo locale riesce; il vecchio job non conservava i dettagli dell'elenco ricevuto, quindi non si attribuisce con certezza la causa a una modifica HTML o a una risposta temporanea.
+- Aggiunti riconoscimento controllato dell'etichetta della singola card senza collegamenti alle sedi, supporto ai percorsi `/punti-vendita/item/17-...`, confronto dei nomi completi e rifiuto delle card discordanti. Niente ricerca generica del nome nel testo globale.
+- Tre tentativi per elenchi senza una card verificabile; diagnostica strutturata dei titoli, delle etichette e dei percorsi. Un blocco con verifica del visitatore viene segnalato senza tentativi di aggiramento. Gli errori persistenti restano errori reali e non producono un falso download riuscito.
+- Suite Python: 27 test passati, inclusi recupero al secondo tentativo, sede mancante permanente, esclusione dei nomi parziali e conservazione della diagnostica. Nessun dato delle liste o configurazione Supabase modificato.
+
 ## Volantino touch Gran Risparmio — 29 novembre 2026
 
 - Riprodotto il problema nel catalogo effettivamente pubblicato: immagini del nuovo volantino presenti, ma `offers` vuoto e `completeness: partial`; i test della precedente edizione non lo intercettavano.

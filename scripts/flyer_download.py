@@ -24,7 +24,7 @@ def download_flyers(output):
     public = (offers.ROOT / 'public').resolve()
     if output == public or public in output.parents or output in public.parents:
         raise ValueError('Usa una cartella archivio separata dalla directory pubblica.')
-    cards = offers.flyer_cards(offers.fetch(offers.SOURCE))
+    cards = offers.current_flyer_cards(output.parent / 'flyer-diagnostics')
     if len(cards) > 5:
         raise ValueError('Troppi volantini nella card della sede: verifica manuale richiesta.')
     output.parent.mkdir(parents=True, exist_ok=True)

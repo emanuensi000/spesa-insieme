@@ -1,5 +1,9 @@
 # OrganAIzer — test, regressioni e collaudo UI/UX
 
+## Resilienza della schedule — 29 novembre 2026
+
+La suite Python comprende ora **27 test**. I nuovi casi coprono card con etichetta di Casal Bertone ma senza link alle sedi, dash e maiuscole, nomi parziali non autorizzati, percorsi `/item/17`, recupero di un elenco inizialmente incompleto, persistenza della diagnostica e blocchi con verifica del visitatore. Il workflow scarica il volantino solo dopo il successo dei test e conserva una diagnostica in caso di errore: una risposta del sito non riconoscibile non equivale a un download riuscito.
+
 ## Volantino touch 0.3.5 — 29 novembre 2026
 
 - `tests/current-catalog.test.mjs`: 578 offerte correnti sulle 20 pagine, mappe, provenienza, date speciali, prezzi campione, checksum e conservazione delle foto storiche.

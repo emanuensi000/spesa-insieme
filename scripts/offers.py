@@ -77,21 +77,37 @@ class Tree(HTMLParser):
         self.current.children.append(data)
 
 
+class FlyerNotFound(ValueError):
+    """Elenco ricevuto, ma nessuna card verificabile per la sede richiesta."""
+
+
+def store_id(value, base=SOURCE):
+    path = urlparse(urljoin(base, value)).path
+    match = re.fullmatch(r'/punti-vendita/(?:item/)?(\d+)(?:-[^/]*)?/?', path)
+    return match[1] if match else None
+
+
+def target_label(node):
+    if node.tag not in {'div', 'p', 'span'}:
+        return False
+    # Solo un nome completo nel campo sede della card, non parole nel testo globale.
+    return 'text-evidence' in node.attrs.get('class', '').split() and any(
+        ' '.join(part.casefold().split()) == 'casal bertone'
+        for part in re.split(r'\s*[-–—]\s*', node.text()))
+
+
 def flyer_cards(html, base=SOURCE):
     """La sede ufficiale 17 identifica la card anche quando cambiano le altre città."""
     tree = Tree(html)
     links = {}
-    anchors = [node for node in tree.root.walk() if node.tag == "a" and
-               re.fullmatch(r"/punti-vendita/17(?:-[^/]*)?/?", urlparse(urljoin(base, node.attrs.get("href", ""))).path)]
+    anchors = [node for node in tree.root.walk() if node.tag == "a" and store_id(node.attrs.get('href', ''), base) == '17']
     if anchors:
         for node in anchors:
             source_url(urljoin(base, node.attrs["href"]))
     else:
-        if any(node.tag == "a" and urlparse(urljoin(base, node.attrs.get("href", ""))).path.startswith('/punti-vendita/') for node in tree.root.walk()):
-            raise ValueError("La pagina elenca le sedi ma non conferma Casal Bertone (sede 17).")
         # Compatibilità con le vecchie pagine che riportavano soltanto il gruppo esatto.
         # Non usare la semplice presenza del nome di una città nel testo globale.
-        anchors = [node for node in tree.root.walk() if node.tag in {"div", "p", "span"} and node.text() == GROUP]
+        anchors = [node for node in tree.root.walk() if target_label(node) or (node.tag in {'div', 'p', 'span'} and node.text() == GROUP)]
     for node in anchors:
         cursor = node
         while cursor.parent:
@@ -104,6 +120,10 @@ def flyer_cards(html, base=SOURCE):
                 # Una card può avere più link allo stesso dettaglio, mai a sedi diverse.
                 if len(candidates) != 1:
                     raise ValueError("Struttura delle sedi ambigua: importazione interrotta.")
+                stores = {store_id(child.attrs.get('href', ''), base) for child in cursor.walk() if child.tag == 'a'} - {None}
+                if stores and '17' not in stores:
+                    # Etichetta e collegamenti discordanti: non scegliere una sede alternativa.
+                    break
                 labels = [child.text() for child in cursor.walk() if isinstance(child, Node) and
                           "text-evidence" in child.attrs.get("class", "").split()]
                 label = labels[0] if len(labels) == 1 else (GROUP if not node.tag == "a" else TARGET_STORE)
@@ -112,7 +132,7 @@ def flyer_cards(html, base=SOURCE):
                 break
             cursor = cursor.parent
     if not links:
-        raise ValueError("Nessun volantino verificato per Casal Bertone (sede 17). Nessun altro negozio verrà usato.")
+        raise FlyerNotFound("Nessun volantino verificato per Casal Bertone (sede 17). Nessun altro negozio verrà usato.")
     return links
 
 
@@ -170,6 +190,40 @@ def fetch(url):
     return fetch_bytes(url).decode("utf-8")
 
 
+def current_flyer_cards(diagnostics=None, attempts=3):
+    """Riprova un elenco incompleto, senza aggirare blocchi o scegliere altre sedi."""
+    records = []
+    def record(html, error):
+        tree = Tree(html)
+        nodes = list(tree.root.walk())
+        records.append({'attempt': len(records)+1, 'source': SOURCE, 'captured_at': now(),
+                        'error': str(error), 'http_status': getattr(error, 'code', None),
+                        'html_sha256': hashlib.sha256(html.encode()).hexdigest(),
+                        'titles': [node.text()[:200] for node in nodes if node.tag in {'title','h1'}][:8],
+                        'store_labels': [node.text()[:300] for node in nodes if 'text-evidence' in node.attrs.get('class','').split()][:40],
+                        'store_paths': sorted({urlparse(urljoin(SOURCE,node.attrs.get('href',''))).path for node in nodes if node.tag=='a' and '/punti-vendita/' in node.attrs.get('href','')})[:100],
+                        'flyer_paths': sorted({urlparse(urljoin(SOURCE,node.attrs.get('href',''))).path for node in nodes if node.tag=='a' and '/volantini/' in node.attrs.get('href','')})[:100]})
+        if diagnostics:
+            write_catalog({'attempts':records},Path(diagnostics)/'listing-diagnostics.json')
+    for attempt in range(attempts):
+        html = ''
+        try:
+            html = fetch(SOURCE)
+            return flyer_cards(html)
+        except FlyerNotFound as error:
+            record(html,error)
+            lower = html.casefold()
+            if any(marker in lower for marker in ['cf-chl-', '<title>just a moment', '<title>access denied', 'verifica di essere umano']):
+                raise ValueError('Il sito richiede una verifica del visitatore: scarico interrotto, senza aggirare il blocco.') from error
+            if attempt == attempts-1:
+                raise
+            print(f'Elenco senza una card verificabile di Casal Bertone: nuovo tentativo {attempt+2}/{attempts}.')
+            time.sleep(5*(attempt+1))
+        except (ValueError,OSError) as error:
+            record(html,error)
+            raise
+
+
 def read_catalog(path=CATALOG):
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -184,8 +238,7 @@ def write_catalog(catalog, path=CATALOG):
 
 
 def discover(args):
-    listing = Path(args.listing_html).read_text(encoding="utf-8") if args.listing_html else fetch(SOURCE)
-    cards = flyer_cards(listing)
+    cards = flyer_cards(Path(args.listing_html).read_text(encoding="utf-8")) if args.listing_html else current_flyer_cards(ROOT/'.cache/flyer-diagnostics')
     links = sorted(cards)
     if args.detail_html and len(links) != 1:
         raise ValueError("Il file dettaglio locale richiede esattamente un volantino.")

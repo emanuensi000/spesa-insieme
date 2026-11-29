@@ -158,6 +158,8 @@ Il workflow **Scarica volantini Casal Bertone** controlla la fonte ogni giorno a
 
 Per scaricare il risultato: **Actions → Scarica volantini Casal Bertone → esecuzione riuscita → Artifacts → volantini-casal-bertone**. Lo ZIP contiene immagini, `volantino.pdf` quando disponibile e `manifest.json` con fonti, raggruppamento effettivo e checksum. Se il PDF remoto è una pagina HTML o non è disponibile, viene assemblato dalle immagini JPEG ufficiali senza ricompressione; il manifest lo dichiara. Gli ID del sito possono essere riutilizzati: le cartelle hanno un suffisso derivato dai contenuti per separare le edizioni. Gli artifact restano disponibili per 30 giorni.
 
+Il riconoscimento usa l'ID sede 17 oppure il nome completo **Casal Bertone nel campo sede della singola card**, quando il sito omette i collegamenti ai negozi. Non basta trovare le parole nel testo della pagina e i collegamenti discordanti vengono rifiutati. Un elenco incompleto viene richiesto fino a tre volte, con attese di 5 e 10 secondi. In caso di errore viene conservato per 7 giorni l'artifact **diagnostica-volantini-casal-bertone**, con titoli, etichette e percorsi rilevati. Non vengono mascherati gli errori persistenti né aggirate eventuali verifiche del sito; il volantino interattivo già pubblicato resta disponibile.
+
 Lo stesso controllo può essere avviato con **Run workflow** oppure in locale:
 
 ```powershell
