@@ -64,7 +64,9 @@ test('ogni prodotto ha un ritaglio locale e una zona selezionabile dentro la pag
 test('le foto delle offerte scadute restano consultabili senza rientrare nel catalogo attivo',async()=>{
   const archive=JSON.parse(await readFile(new URL('../public/data/archived-offers.json',import.meta.url),'utf8'));
   assert.equal(archive.offers.filter(o=>o.valid_until==='2026-11-12').length,577);
-  assert.ok(archive.offers.every(o=>o.valid_until<='2026-11-23'));
+  assert.ok(archive.offers.filter(o=>o.flyer_url?.includes('ipertriscount.it')).every(o=>o.valid_until<='2026-11-23'));
+  const aliases=archive.offers.filter(o=>o.flyer_url?.includes('conad.it'));
+  assert.ok(aliases.every(o=>o.photo_path?.startsWith('./flyers/conad-photo-')));
   assert.ok(catalog.offers.every(o=>o.flyer_url.includes('/20001-')));
   for(const source of archive.sources)for(const file of source.files){
     const bytes=await readFile(new URL('../public/'+source.folder.slice(2)+'/'+file.name,import.meta.url));

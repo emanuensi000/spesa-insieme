@@ -398,3 +398,6 @@ Il documento va aggiornato insieme a test e workflow. Non cambiare una casella n
 # Estensione v0.3.6
 
 La suite Python arriva a 43 test con `tests/test_multi_store_flyers.py`: selezione della sede Conad 010154, passaggio di edizione, prezzi ambigui/al kg esclusi, date, nessun riscaricamento di immagini già acquisite, integrità e percorsi dello snapshot, priorità alle mappe revisionate. `shopping-refresh.spec.mjs` aggiunge quattro esecuzioni browser (desktop e mobile) per modulo Spesa e Conad; totale suite browser: 60 esecuzioni. Le descrizioni precedenti restano come cronologia; il funzionamento corrente è in [VOLANTINI_AUTOMATICI.md](VOLANTINI_AUTOMATICI.md).
+# Foto e touch Conad 0.3.8
+
+`tests/test_conad_geometry.py` verifica il checksum del PDF, le geometrie e le 348 foto, punti indipendenti sulle confezioni, frammenti grafici, rifiuto dei ritagli coincidenti con il prezzo e rimozione del testo da una copia del PDF senza alterare l'originale. `tests/browser/conad-touch-geometry.spec.mjs` verifica tocchi su foto e prezzo, foto nella lista e più punti di tutte le offerte sulle 40 pagine, su desktop e mobile emulato. Risultati locali e limiti in `VERIFICA.md`.

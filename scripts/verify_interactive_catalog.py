@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 
@@ -30,6 +31,16 @@ def verify(path):
         if not (0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 and 0 < h <= 1 and x+w <= 1.000001 and y+h <= 1.000001):
             raise ValueError('Area touch fuori dalla pagina.')
         seen.add(product['id'])
+        if flyer.get('store_id')=='conad-010154':
+            def valid(r):
+                return isinstance(r,list) and len(r)==4 and all(isinstance(v,(int,float)) and math.isfinite(v) for v in r) and 0<=r[0]<1 and 0<=r[1]<1 and r[2]>0 and r[3]>0 and r[0]+r[2]<=1.000001 and r[1]+r[3]<=1.000001
+            photo,price,zones=product.get('photo_region'),product.get('price_region'),product.get('touch_regions',[])
+            if not valid(photo) or not valid(price) or len(zones)<2 or not all(valid(z) for z in zones):raise ValueError('Conad richiede foto e zone touch separate per prodotto e prezzo.')
+            if photo==price:raise ValueError('Foto e prezzo Conad coincidono: ritaglio non valido.')
+            def covers(r,p):return r[0]<=p[0]<=r[0]+r[2] and r[1]<=p[1]<=r[1]+r[3]
+            if not all(any(covers(z,(r[0]+r[2]/2,r[1]+r[3]/2)) for z in zones) for r in [photo,price]):raise ValueError('Area touch Conad non copre prodotto e prezzo.')
+            asset=product.get('photo_path','')
+            if not re.fullmatch(r'\./flyers/conad-photo-[a-f0-9-]+/page-01\.jpg',asset) or not (Path(path).parent.parent/asset).is_file():raise ValueError('Foto separata Conad mancante.')
     print(f'Catalogo interattivo verificato: {len(products)} offerte, {len(pages)} pagine.')
     return len(products)
 

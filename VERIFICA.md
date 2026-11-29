@@ -1,5 +1,14 @@
 # Verifica della prima versione
 
+## Foto e touch Conad 0.3.8 — 29 novembre 2026
+
+- Build e validazione dei due cataloghi riuscite: 578 offerte Triscount e 348 Conad.
+- 161 test JavaScript e 48 test Python passati.
+- Browser: 64/68 passati alla prima esecuzione; i quattro casi falliti sono passati alla ripetizione isolata. Tre avevano timeout, uno un errore transitorio di decodifica immagine.
+- Verificati più punti di ogni foto e prezzo sulle 40 pagine Conad, su desktop e Chromium mobile emulato. Tocchi reali su confezione e prezzo di caffè, pasta e latte; controllo della foto dedicata nella lista.
+- Nessuna prova su telefono fisico è dedotta dall'emulazione. I test browser isolano Supabase per non modificare liste reali.
+
+
 ## Elenco volantini non riconosciuto dalla schedule — 29 novembre 2026
 
 - Individuato anche un secondo download indipendente nella pipeline Pages: il job dei volantini `46285687269` riusciva mentre lo scarico duplicato nel job Pages falliva. Eliminata questa dipendenza: push e pubblicazioni manuali usano il catalogo revisionato; `workflow_run` usa l'artifact già scaricato con successo.

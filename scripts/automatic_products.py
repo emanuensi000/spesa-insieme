@@ -55,6 +55,9 @@ def extract_blocks(blocks, width, height, flyer, number):
             'page':number,'flyer_url':flyer['url'],'store_group':flyer['store_group'],
             'source_url':flyer['pages'][number-1],'local_page':flyer['local_pages'][number-1],
             'region':[round(x0/width,6),round(y0/height,6),round((x1-x0)/width,6),round((y1-y0)/height,6)],
+            'text_region':[x0/width,y0/height,(x1-x0)/width,(y1-y0)/height],
+            'price_region':[price[0]/width,price[1]/height,(price[2]-price[0])/width,(price[3]-price[1])/height],
+            'description_region':[description[0]/width,description[1]/height,(description[2]-description[0])/width,(description[3]-description[1])/height],
             'extraction':'automatic'})
     return result
 
@@ -70,5 +73,13 @@ def page_blocks(page, *, ocr=False):
 def extract_pdf(document, flyer, *, ocr=False):
     result=[]
     for index,page in enumerate(document):
-        result.extend(extract_blocks(page_blocks(page,ocr=ocr),page.rect.width,page.rect.height,flyer,index+1))
+        products=extract_blocks(page_blocks(page,ocr=ocr),page.rect.width,page.rect.height,flyer,index+1)
+        if flyer.get('store_id')=='conad-010154':
+            from conad_geometry import map_page,refine_prices
+            refine_prices(page,products)
+            map_page(page,products)
+        result.extend(products)
+    if flyer.get('store_id')=='conad-010154':
+        from conad_geometry import apply_reviewed
+        apply_reviewed(flyer,result)
     return result

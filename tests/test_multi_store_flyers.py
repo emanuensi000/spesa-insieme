@@ -48,7 +48,7 @@ class MultiStoreFlyerTests(unittest.TestCase):
         data=conad.store_flyers(listing(),'2026-11-29')
         data.update(pdfUrl='https://www.conad.it/assets/flyer.pdf',lastModified=123)
         revision=hashlib.sha256((data['pdfUrl']+'123').encode()).hexdigest()
-        with patch.object(conad,'store_flyers',return_value=data),patch.object(offers,'read_catalog',return_value={'source_revision':revision}),patch.object(conad,'get') as fetch:
+        with patch.object(conad,'store_flyers',return_value=data),patch.object(offers,'read_catalog',return_value={'source_revision':revision,'geometry_version':conad.GEOMETRY_VERSION}),patch.object(conad,'get') as fetch:
             self.assertFalse(conad.sync('unused',html='fixture'))
             fetch.assert_not_called()
 

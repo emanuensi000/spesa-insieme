@@ -41,6 +41,6 @@ test('Conad Pollio: cambio negozio, prodotto touch e conservazione passando a Tr
  await page.screenshot({path:info.outputPath('conad-touch.png')});
  await page.locator('#page-dialog .close').click();await page.locator('#offer-store').selectOption('ipertriscount');
  await page.locator('[data-tab=list]').click();await expect(page.locator('#items .item-name')).toContainText('LAVAZZA');
- await expect(page.locator('#items .product-photo img')).toHaveAttribute('src',/conad-010154/);
+ await expect(page.locator('#items .product-photo img')).toHaveAttribute('src',/conad-photo-/);
  await expect(page.locator('#estimate-total')).toContainText('11,29');
 });

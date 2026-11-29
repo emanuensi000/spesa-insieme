@@ -22,19 +22,24 @@ function itemsNow() { return state ? projectItems(state.base, state.pending) : [
 function offerItems(offer) { return itemsNow().filter(item => matchesOffer(item, offer)); }
 function isSelected(offer) { return offerItems(offer).length > 0; }
 function itemOffer(item) { return [...Array.from(storeCatalogs.values()).flatMap(c=>c.offers||[]),...(catalog.offers||[]),...archivedOffers].find(o => matchesOffer(item, o)); }
-function photoFor(item) { const offer=itemOffer(item);return validPhoto(item.photo)||validPhoto(offer&&{path:offer.local_page,region:offer.region}); }
+function photoFor(item) { const offer=itemOffer(item);return validPhoto(offer?.photo_path&&{path:offer.photo_path,region:[0,0,1,1]})||validPhoto(offer?.photo_region&&{path:offer.local_page,region:offer.photo_region})||validPhoto(item.photo)||validPhoto(offer&&{path:offer.local_page,region:offer.region}); }
 function toggleOffer(offer) {
   const existing = offerItems(offer);
   if (existing.length) { enqueueMany(existing.map(item => ({kind:'delete', item_id:item.id, data:{}}))); }
   else if (!addItem(offer.name,offer.size,offer)) return;
 }
 function productPhoto(offer) {
-  if (!offer?.region) return null;
-  const source = safeLocalFlyer(offer.local_page) || safeLocalFlyer(catalog.flyers?.[0]?.local_pages?.[offer.page-1]);
+  if (!offer?.region&&!offer?.photo_region) return null;
+  const photoSource=safeLocalFlyer(offer.photo_path);
+  const source = photoSource || safeLocalFlyer(offer.local_page) || safeLocalFlyer(catalog.flyers?.[0]?.local_pages?.[offer.page-1]);
   if (!source) return null;
   const frame = document.createElement('span'); frame.className = 'product-photo';
   const img = document.createElement('img'); img.src = source; img.alt = `${offer.brand} ${offer.name}`; img.loading = 'lazy';
-  const [x,y,w,h] = offer.region;
+  if(source.includes('/conad-photo-')){
+    frame.style.aspectRatio='1';Object.assign(img.style,{width:'100%',height:'100%',left:'0',top:'0',objectFit:'contain'});
+    frame.append(img);return frame;
+  }
+  const [x,y,w,h] = photoSource?[0,0,1,1]:offer.photo_region||offer.region;
   frame.style.aspectRatio = `${w} / ${h}`;
   img.style.width = `${100/w}%`; img.style.left = `${-x/w*100}%`; img.style.top = `${-y/h*100}%`; img.style.height = `${100/h}%`;
   frame.append(img); return frame;
@@ -474,19 +479,24 @@ function showPage(page) {
   const source = safeLocalFlyer(flyer?.local_pages?.[page-1]) || safeSourceUrl(flyer?.pages?.[page-1]);
   if (!source) return;
   $('#page-title').textContent = `Volantino · pagina ${page}`;
+  $('#page-hotspots').hidden=true;
+  $('#page-image').onload=()=>{$('#page-hotspots').hidden=false;};
+  $('#page-image').onerror=()=>{$('#page-hotspots').hidden=true;};
   $('#page-image').src = source; $('#page-image').alt = `Pagina originale ${page}`;
+  if($('#page-image').complete&&$('#page-image').naturalWidth)$('#page-hotspots').hidden=false;
   renderPageProducts();
   $('#page-dialog').scrollTop = 0;
   if (!$('#page-dialog').open) $('#page-dialog').showModal();
 }
 function renderPageProducts() {
   const products = (catalog.offers ?? []).filter(o => o.page === openPage);
-  $('#page-hotspots').replaceChildren(...products.filter(o => o.region).map(offer => {
+  $('#page-hotspots').replaceChildren(...products.filter(o => o.region).sort((a,b)=>(a.touch_priority||0)-(b.touch_priority||0)).flatMap(offer => (offer.touch_regions||[offer.region]).map((region,index) => {
     const button = document.createElement('button'); button.className = `product-hotspot${isSelected(offer) ? ' selected' : ''}`;
-    const [x,y,w,h] = offer.region; Object.assign(button.style,{left:`${x*100}%`,top:`${y*100}%`,width:`${w*100}%`,height:`${h*100}%`});
-    button.setAttribute('aria-label',`${isSelected(offer) ? 'Rimuovi' : 'Aggiungi'} ${offer.brand} ${offer.name} · ${offerPrice(offer)}`); button.setAttribute('aria-pressed',String(isSelected(offer)));
+    const [x,y,w,h] = region; Object.assign(button.style,{left:`${x*100}%`,top:`${y*100}%`,width:`${w*100}%`,height:`${h*100}%`});
+    button.dataset.offerId=offer.id;button.dataset.zone=String(index);
+    button.setAttribute('aria-label',`${isSelected(offer) ? 'Rimuovi' : 'Aggiungi'} ${offer.brand} ${offer.name} · ${offerPrice(offer)}${offer.touch_regions?index?' · prezzo':' · prodotto':''}`); button.setAttribute('aria-pressed',String(isSelected(offer)));
     button.title = `${offer.brand} ${offer.name} · ${offerPrice(offer)}`; button.textContent = isSelected(offer) ? '✓' : '+'; button.onclick = () => toggleOffer(offer); return button;
-  }));
+  })));
   $('#page-products').replaceChildren(...products.map(offer => {
     const label = document.createElement('label'); label.className = 'page-product';
     const input = document.createElement('input'); input.type = 'checkbox'; input.checked = isSelected(offer);

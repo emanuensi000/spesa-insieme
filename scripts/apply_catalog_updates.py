@@ -33,6 +33,7 @@ def apply(snapshot,public):
     for name in DATA-{'data/archived-offers.json'}:
         if name not in files:continue
         new=offers.read_catalog(snapshot/name);old=offers.read_catalog(public/name)
+        if name=='data/conad-offers.json' and new.get('geometry_version',0)<old.get('geometry_version',0):continue
         same=[f.get('pages') for f in new.get('flyers',[])]==[f.get('pages') for f in old.get('flyers',[])]
         if same and old.get('completeness')=='reviewed':continue
         if old.get('discovered_at','')>new.get('discovered_at',''):continue
@@ -40,6 +41,8 @@ def apply(snapshot,public):
             for asset in [*flyer.get('local_pages',[]),*([flyer['local_pdf']] if flyer.get('local_pdf') else [])]:
                 if asset.removeprefix('./') not in files:
                     raise ValueError('Snapshot privo di una risorsa del catalogo.')
+        if any(p.get('photo_path') and p['photo_path'].removeprefix('./') not in files for p in new.get('offers',[])):
+            raise ValueError('Snapshot privo di una foto prodotto.')
         offers.write_catalog(new,public/name)
     history='data/archived-offers.json'
     if history in files:

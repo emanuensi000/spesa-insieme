@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 import offers
 from automatic_products import extract_pdf,ReviewRequired
+from conad_geometry import VERSION as GEOMETRY_VERSION
 
 STORE='Spazio Conad · Via Alberto Pollio 50, Roma'
 STORE_URL='https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154'
@@ -65,27 +66,34 @@ def sync(public, *, html=None, pdf=None, today=None):
     data=store_flyers(html if html is not None else get(STORE_URL).decode('utf-8'),today)
     previous=offers.read_catalog(path)
     revision=hashlib.sha256((data['pdfUrl']+str(data.get('lastModified'))).encode()).hexdigest()
-    if previous.get('source_revision')==revision:
+    same_edition=previous.get('source_revision')==revision
+    if same_edition and previous.get('geometry_version')==GEOMETRY_VERSION:
         print('Conad 010154: edizione già acquisita; nessun PDF riscaricato.')
         return False
-    binary=pdf if pdf is not None else get(data['pdfUrl'],'application/pdf')
+    stored_pdf=previous.get('flyers',[{}])[0].get('local_pdf','')
+    reusable=public/stored_pdf if re.fullmatch(r'\./flyers/[a-z0-9-]+/volantino\.pdf',stored_pdf) else None
+    binary=pdf if pdf is not None else reusable.read_bytes() if same_edition and reusable and reusable.exists() else get(data['pdfUrl'],'application/pdf')
     if not binary.startswith(b'%PDF-'):
         offers.require_accessible_page(binary.decode('utf-8',errors='replace'))
         raise ValueError('Conad non ha restituito un PDF valido.')
     import fitz
-    digest=hashlib.sha256(binary).hexdigest()[:16]
+    pdf_sha256=hashlib.sha256(binary).hexdigest();digest=pdf_sha256[:16]
     folder='conad-010154-'+digest
     with fitz.open(stream=binary,filetype='pdf') as document:
         if not 1<=len(document)<=99:
             raise ValueError('Numero di pagine Conad non previsto.')
         prefix='./flyers/'+folder
         pages=[f"{data['url']}#pagina-{n}" for n in range(1,len(document)+1)]
-        flyer={'id':folder,'title':data['title'],'url':data['url'],'store_group':STORE,'store_id':'conad-010154',
+        flyer={'id':folder,'title':data['title'],'url':data['url'],'store_group':STORE,'store_id':'conad-010154','pdf_sha256':pdf_sha256,
             'valid_from':data['valid_from'],'valid_until':data['valid_until'],'pages':pages,
             'local_pages':[f'{prefix}/page-{n:02d}.jpg' for n in range(1,len(document)+1)],'local_pdf':prefix+'/volantino.pdf'}
         products=extract_pdf(document,flyer)
         if not products:
             raise ReviewRequired('Nessun prodotto Conad riconosciuto: catalogo precedente conservato.')
+        if any(not p.get('photo_region') or not p.get('touch_regions') for p in products):
+            raise ReviewRequired('Immagini Conad non tutte associate ai prodotti: nuova edizione da revisionare, senza ritagli dei soli prezzi.')
+        from conad_geometry import write_product_photos
+        write_product_photos(document,products,public,pdf_sha256)
         with TemporaryDirectory() as temp:
             staging=Path(temp)/folder;staging.mkdir()
             (staging/'volantino.pdf').write_bytes(binary)
@@ -93,21 +101,37 @@ def sync(public, *, html=None, pdf=None, today=None):
                 page.get_pixmap(matrix=fitz.Matrix(1200/page.rect.width,1200/page.rect.width),alpha=False).save(staging/f'page-{index+1:02d}.jpg',jpg_quality=85)
             destination=public/'flyers'/folder
             shutil.copytree(staging,destination,dirs_exist_ok=True)
-        catalog={'schema_version':1,'target_store':STORE,'store_group':STORE,'source_revision':revision,'discovered_at':offers.now(),
+        catalog={'schema_version':1,'target_store':STORE,'store_group':STORE,'source_revision':revision,'geometry_version':GEOMETRY_VERSION,'discovered_at':offers.now(),
             'flyers':[flyer],'offers':products,'completeness':'automatic','reviewed_pages':[], 'promotions':[]}
-        archive_previous(previous,public)
+        archive_previous(previous,public,products if same_edition else None)
         offers.write_catalog(catalog,path)
     print(f'Conad 010154: {len(products)} prodotti letti automaticamente, {len(pages)} pagine.')
     return True
 
 
-def archive_previous(previous,public):
+def archive_previous(previous,public,geometry=None):
     path=Path(public)/'data/archived-offers.json'
     history=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'offers':[],'local_pages':[]}
     signature=lambda p:json.dumps(p,sort_keys=True)
     seen={signature(p) for p in history['offers']}
     history['offers'].extend(p for p in previous.get('offers',[]) if signature(p) not in seen)
-    history['local_pages']=sorted(set(history['local_pages'])|{p['local_page'] for p in previous.get('offers',[]) if p.get('local_page')})
+    corrected={p['id']:p for p in geometry or []}
+    for product in history['offers']:
+        new=corrected.get(product.get('id'))
+        if new and product.get('local_page')==new.get('local_page'):
+            for key in ['photo_path','photo_region']:product[key]=new[key]
+    if geometry:
+        def identity(p):return tuple(json.dumps(p.get(k),sort_keys=True) for k in ['id','name','brand','size','price','valid_from','valid_until','conditions','local_page'])
+        live={identity(p) for p in geometry};unique=set();kept=[]
+        for product in history['offers']:
+            new=corrected.get(product.get('id'))
+            if new and product.get('local_page')==new.get('local_page'):
+                key=identity(product)
+                if key in live or key in unique:continue
+                unique.add(key)
+            kept.append(product)
+        history['offers']=kept
+    history['local_pages']=sorted(set(history['local_pages'])|{p['local_page'] for p in previous.get('offers',[]) if p.get('local_page')}|{p['photo_path'] for p in history['offers'] if p.get('photo_path')})
     offers.write_catalog(history,path)
 
 

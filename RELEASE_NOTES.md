@@ -1,5 +1,13 @@
 # OrganAIzer — cronologia delle versioni
 
+## 0.3.8 — 29 novembre 2026
+
+- Conad: le 348 offerte hanno foto dedicate del prodotto, senza il testo PDF dei prezzi. Le pagine originali restano inalterate. Le foto conservano le proporzioni nelle offerte, nei consigli, nella lista e nelle nuove chiusure.
+- Zone touch distinte su confezione e prezzo, con ordine coerente per le vaschette sovrapposte. Le aree vengono abilitate dopo il caricamento dell'immagine.
+- Corretti 122 riquadri compositi o associazioni della specifica edizione tramite mappe verificate visivamente e vincolate al checksum del PDF. Rettificati nomi e prezzi finali dove l'estrazione precedente aveva letto un prezzo barrato o il testo dell'offerta vicina.
+- La schedule non pubblica più nuove edizioni Conad con foto mancanti o aree limitate ai prezzi. Le mappe della vecchia edizione non si applicano a un PDF differente; gli snapshot precedenti non possono ripristinare il vecchio formato geometrico.
+- Conservati metadati e importi delle voci storiche; i relativi alias possono usare le foto corrette senza riscrivere gli scontrini.
+
 ## 0.3.7 — 29 novembre 2026
 
 - Rimossi banner introduttivo delle offerte e relativa copia; la scheda si chiama Offerte.
