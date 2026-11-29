@@ -16,8 +16,29 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  build:
+  source:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/github-script@v7
+        id: check
+        with:
+          script: |
+            if (context.eventName !== 'workflow_run') {
+              core.setOutput('ready', 'true');
+              return;
+            }
+            const {data} = await github.rest.actions.listWorkflowRunArtifacts({
+              ...context.repo, run_id: context.payload.workflow_run.id, per_page: 100
+            });
+            const ready = data.artifacts.some(a => a.name === 'volantini-casal-bertone' && !a.expired);
+            core.setOutput('ready', String(ready));
+            if (!ready) await core.summary.addRaw('Controllo volantini rinviato: nessun nuovo archivio. App pubblicata invariata.').write();
+  build:
+    needs: source
+    if: needs.source.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -204,3 +204,7 @@ Nome visibile, manifest, pacchetto, condivisione e cache usano OrganAIzer. L’i
 ### Accettazione 0.3.2
 
 102 ulteriori requisiti del catalogo verificati, più lo slider liste FUN-401. [Verbale e matrice](docs/ACCETTAZIONE_0.3.2.md) · [Nuovi requisiti](docs/REQUISITI_SUCCESSIVI.md). Il verbale distingue implementazioni nuove e verifiche dell'esistente.
+# Controllo pianificato e disponibilità della fonte
+
+La diagnostica di GitHub ha confermato risposte Ipertriscount «One moment, please…» al posto del sito. Questo blocco viene riconosciuto e non viene aggirato: il workflow segnala **controllo rinviato**, senza dichiarare scaricati nuovi volantini. Conserva il catalogo pubblicato e riprova alla prossima esecuzione giornaliera. Pages pubblica dalla schedule solo se esiste l'artefatto di un download completato. Errori di parser, sede o rete continuano a fallire. L'accesso automatico dipende dalla disponibilità consentita dal sito; non è garantito.
+

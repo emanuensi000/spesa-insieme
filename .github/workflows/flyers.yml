@@ -20,8 +20,10 @@ jobs:
       - name: Verifica parser e archivio
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Scarica solo i volantini della sede Casal Bertone
-        run: python scripts/offers.py download --output .cache/flyers-casal-bertone
+        id: download
+        run: python scripts/scheduled_flyers.py
       - uses: actions/upload-artifact@v4
+        if: steps.download.outputs.downloaded == 'true'
         with:
           name: volantini-casal-bertone
           path: .cache/flyers-casal-bertone/
@@ -29,7 +31,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Istruzioni
-        if: always()
+        if: failure()
         shell: bash
         run: |
           if [ "${{ job.status }}" = "success" ]; then
@@ -38,7 +40,7 @@ jobs:
             echo 'Scarico non completato. Consultare il passo fallito: non viene usato un volantino di un’altra sede e il catalogo pubblicato resta invariato.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Diagnostica elenco non riconosciuto
-        if: failure()
+        if: failure() || steps.download.outputs.downloaded == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: diagnostica-volantini-casal-bertone

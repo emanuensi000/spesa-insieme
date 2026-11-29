@@ -391,3 +391,7 @@ Esito: accettata / da correggere / verifica incompleta.
 ```
 
 Il documento va aggiornato insieme a test e workflow. Non cambiare una casella nel catalogo requisiti sulla sola base della descrizione di una funzione o di un vecchio collaudo riferito a un'altra build.
+# Disponibilità fonte nella schedule
+
+`tests/test_scheduled_flyers.py` verifica successo, blocco umano esplicito, propagazione errori e risposta reale «One moment, please…». La suite Python comprende 37 test. Un controllo rinviato non genera un archivio; Pages verifica l'esistenza dell'artefatto prima di avviare build/deploy. Nessun catalogo viene cancellato quando la fonte è bloccata.
+

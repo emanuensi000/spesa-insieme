@@ -175,6 +175,7 @@ def store_flyer_cards(html):
 
 
 def parse_flyer(html, url, *, group_confirmed=False):
+    require_accessible_page(html)
     tree = Tree(html)
     if not group_confirmed and not any(node.text() == GROUP for node in tree.root.walk() if node.tag in {"div", "p", "span"}):
         raise ValueError("La pagina del volantino non conferma il gruppo richiesto.")
@@ -225,6 +226,16 @@ def fetch(url):
     return fetch_bytes(url).decode("utf-8")
 
 
+class ProviderVerificationRequired(ValueError):
+    """La fonte richiede una verifica umana; non tentare aggiramenti."""
+
+
+def require_accessible_page(html):
+    lower = html.casefold()
+    if any(marker in lower for marker in ['cf-chl-', '<title>just a moment', '<title>one moment, please', '<title>access denied', 'verifica di essere umano']):
+        raise ProviderVerificationRequired('Ipertriscount richiede una verifica del visitatore. Controllo rinviato; catalogo precedente conservato.')
+
+
 def current_flyer_cards(diagnostics=None, attempts=3):
     """Riprova un elenco incompleto, senza aggirare blocchi o scegliere altre sedi."""
     records = []
@@ -244,12 +255,10 @@ def current_flyer_cards(diagnostics=None, attempts=3):
         html = ''
         try:
             html = fetch(SOURCE)
+            require_accessible_page(html)
             return flyer_cards(html)
         except FlyerNotFound as error:
             record(html,error)
-            lower = html.casefold()
-            if any(marker in lower for marker in ['cf-chl-', '<title>just a moment', '<title>access denied', 'verifica di essere umano']):
-                raise ValueError('Il sito richiede una verifica del visitatore: scarico interrotto, senza aggirare il blocco.') from error
             if attempt == attempts-1:
                 break
             print(f'Elenco senza una card verificabile di Casal Bertone: nuovo tentativo {attempt+2}/{attempts}.')
@@ -262,6 +271,7 @@ def current_flyer_cards(diagnostics=None, attempts=3):
     html = ''
     try:
         html = fetch(store_url)
+        require_accessible_page(html)
         cards = store_flyer_cards(html)
         print('Elenco generale incompleto: volantini verificati nella pagina ufficiale di Casal Bertone.')
         return cards

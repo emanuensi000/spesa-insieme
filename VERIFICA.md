@@ -180,3 +180,7 @@ Le prove Chromium usano un database di test separato, non attestano l’attivazi
 ## 0.3.2 — blocco requisiti e slider liste
 
 Evidenze, ambiente, limiti e matrice ID → prova in [ACCETTAZIONE_0.3.2.md](docs/ACCETTAZIONE_0.3.2.md). Suite dedicata: 85 casi. Suite browser: 54 esecuzioni desktop/mobile. Nuovi comportamenti: slider liste, anteprima backup, reset preferenze, validazione rafforzata, gruppo attivo locale corretto e avviso prezzi visibile. Nessuna scrittura su dati remoti o migrazione SQL.
+# Verifica gestione disponibilità Ipertriscount
+
+37 test Python superati. La risposta reale ricevuta da GitHub riportava il titolo «One moment, please…» e nessun link a volantini/sedi. Aggiunti test che assicurano: arresto senza aggiramenti, stato rinviato senza falso download, pubblicazione solo con archivio presente e propagazione degli errori reali. Build locale con archivio dalla pagina ufficiale della sede: 578 offerte cliccabili su 20 pagine conservate. La gestione del blocco non certifica la disponibilità futura dello scaricamento automatico.
+
