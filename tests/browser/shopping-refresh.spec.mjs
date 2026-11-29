@@ -32,7 +32,7 @@ test('Spesa: tutte le liste, apertura dal riquadro e azioni indipendenti',async(
 test('Conad Pollio: cambio negozio, prodotto touch e conservazione passando a Triscount',async({page},info)=>{
  await local(page);await page.goto('/shopping.html');await page.getByRole('button',{name:'Crea la lista'}).click();
  await page.locator('[data-tab=offers]').click();await page.locator('#offer-store').selectOption('conad');
- await expect(page.locator('.offer-banner')).toContainText('Via Alberto Pollio 50');
+ await expect(page.locator('.offer-banner')).toHaveCount(0);await expect(page.locator('#offer-store')).toHaveValue('conad');
  await expect(page.locator('#catalog-status')).toContainText('automatica parziale');
  await page.locator('#open-flyer').click();await expect(page.locator('#page-position')).toHaveText('1 / 40');
  const product=page.locator('.product-hotspot').first();await expect(product).toHaveAccessibleName(/LAVAZZA.*11,29/);

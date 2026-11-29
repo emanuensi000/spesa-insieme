@@ -1,6 +1,6 @@
 # OrganAIzer
 
-**Release 0.3.6 (29 novembre 2026).** Due negozi: Ipertriscount Casal Bertone (578 offerte revisionate, 20 pagine) e Spazio Conad Via Alberto Pollio 50 (348 offerte lette automaticamente, 40 pagine). Liste semplificate e controllo quotidiano alle 08:00 italiane. Guida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+**Release 0.3.7 (29 novembre 2026).** Offerte in righe cliccabili e [prodotti consigliati](docs/PRODOTTI_CONSIGLIATI.md) dallo storico delle spese. Due negozi: Ipertriscount Casal Bertone (578 offerte revisionate, 20 pagine) e Spazio Conad Via Alberto Pollio 50 (348 offerte lette automaticamente, 40 pagine). Controllo quotidiano alle 08:00 italiane. Guida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 Checklist di prodotto: [1.000 requisiti spuntabili](docs/REQUISITI_1000.md), divisi in funzionalità, UX/UI e robustezza. Verifiche e copertura effettiva: [piano test, regressioni e collaudo grafico](docs/PIANO_TEST_APP.md). La checklist comprende anche sviluppi futuri; il piano distingue i test già automatici dai collaudi browser ancora manuali.
 

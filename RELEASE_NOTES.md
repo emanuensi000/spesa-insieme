@@ -1,5 +1,12 @@
 # OrganAIzer — cronologia delle versioni
 
+## 0.3.7 — 29 novembre 2026
+
+- Rimossi banner introduttivo delle offerte e relativa copia; la scheda si chiama Offerte.
+- Offerte in righe compatte come i prodotti della lista: foto, nome, dettagli e prezzo, senza checkbox. Ogni tocco o attivazione da tastiera aggiunge un'unità; la quantità presente resta visibile.
+- Prodotti consigliati sotto Sfoglia il volantino: acquisti ricorrenti su almeno due spese concluse negli ultimi 180 giorni, abbinati alle offerte attive oggi nei due negozi. Esclusi prodotti non acquistati, scaduti/futuri e già presenti nella lista. Stesse righe cliccabili per aggiungerli.
+- Consigli calcolati nel browser sui dati del gruppo corrente o sullo storico locale. I riferimenti delle liste condivise autorizzano il recupero degli scontrini tramite le RPC esistenti; nessuna nuova migrazione Supabase. Abbinamento testuale prudente, senza inferire preferenze sanitarie o profili esterni.
+
 ## 0.3.6 — 29 novembre 2026
 
 - Spazio Conad di Via Alberto Pollio 50 (010154): PDF ufficiale, 40 pagine e 348 prodotti estratti dal testo. Selezione del negozio nelle offerte; aggiunta touch e foto mantenute passando da un negozio all'altro.

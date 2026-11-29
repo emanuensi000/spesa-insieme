@@ -2,7 +2,8 @@ import config from './config.js';
 import {auth} from './auth.js';
 import {groupShoppingReferences,publishGroupList} from './shopping-groups.js';
 import { createSecret, parseLink, projectItems, activeOffers, availableOffers, romeDate, money, offerPrice, safeSourceUrl, safeLocalFlyer, groupItems, matchesOffer, cartEstimate } from './core.js';
-import {shoppingOwner, validPhoto, shoppingFingerprint, createReceipt} from './shopping-history.js';
+import {shoppingOwner, shoppingReceipts, validPhoto, shoppingFingerprint, createReceipt} from './shopping-history.js';
+import {recurringOffers} from './shopping-recommendations.js';
 
 const $ = selector => document.querySelector(selector);
 const configured = Boolean(config.supabaseUrl && config.supabasePublishableKey);
@@ -158,6 +159,7 @@ async function refreshLists(){
       if(id!==link?.id&&list.historyOwner===accountOwner&&(list.pending.length||list.groupPublication||list.closure?.pending||list.creating))await sync({id,token:list.token});
     }
     if(discoveryError)notice(discoveryError.message||'Non è stato possibile aggiornare le liste del gruppo.',true);
+    if(currentTab==='offers')void hydrateRecommendationHistory();
   })().finally(()=>{cyclePromise=null;});
   return cyclePromise;
 }
@@ -381,6 +383,66 @@ function receiveSnapshot(snapshot,list=state){
   list.base=snapshot.items;list.name=list.groupTitle||snapshot.name;
   if(snapshot.receipt){if(list.pending.length)list.rejected=[...(list.rejected||[]),...list.pending];list.pending=[];list.closure={receipt:snapshot.receipt,pending:false};}
 }
+function offerRow(offer,reason=''){
+  const card=document.createElement('button');card.type='button';card.className=`item offer-card offer-row${isSelected(offer)?' is-selected':''}`;
+  card.dataset.offerId=offer.id;card.setAttribute('aria-label',`Aggiungi ${[offer.brand,offer.name].filter(Boolean).join(' ')} · ${offerPrice(offer)}`);
+  card.disabled=!!state?.closure;
+  const photo=productPhoto(offer);
+  if(photo)card.append(photo);else{const placeholder=document.createElement('span');placeholder.className='item-placeholder';placeholder.textContent='✳';placeholder.setAttribute('aria-hidden','true');card.append(placeholder);}
+  const info=document.createElement('span');info.className='item-info';
+  const name=document.createElement('span');name.className='item-name';name.textContent=[offer.brand,offer.name].filter(Boolean).join(' ');
+  const detail=document.createElement('span');detail.className='item-detail';
+  const today=romeDate(),validity=offer.valid_from>today?`Dal ${offer.valid_from.split('-').reverse().join('/')}`:offer.valid_until<today?'Offerta scaduta':`Fino al ${offer.valid_until.split('-').reverse().join('/')}`;
+  detail.textContent=[offer.size,offer.unit_price,validity,`pag. ${offer.page}`,offer.conditions].filter(Boolean).join(' · ');
+  info.append(name,detail);
+  const meta=document.createElement('span');meta.className='item-meta';
+  const note=document.createElement('span');note.className='offer-row-note';
+  const count=offerItems(offer).length;note.textContent=[reason,count?`Nella lista: ${count}`:''].filter(Boolean).join(' · ');
+  card.setAttribute('aria-description',[detail.textContent,note.textContent].filter(Boolean).join(' · '));card.title=detail.textContent;
+  const price=document.createElement('span');price.className='price-tag';price.textContent=offerPrice(offer);meta.append(note,price);
+  card.append(info,meta);card.onclick=()=>{if(addItem(offer.name,offer.size,offer))toast('Aggiunto alla lista: '+offer.name);};return card;
+}
+function recommendationReceipts(){
+  if(configured&&!groupReady)return[];
+  if(sharedGroup){
+    const allowed=new Set(groupRows.map(ref=>ref.id));
+    return shoppingReceipts({lists:Object.fromEntries(Object.entries(database.lists).filter(([id])=>allowed.has(id)))},{owner:accountOwner,listIds:[...allowed]});
+  }
+  return accountUser?[]:shoppingReceipts(database,{owner:accountOwner});
+}
+function renderRecommendations(){
+  const receipts=recommendationReceipts();
+  const suggestions=recurringOffers(receipts,[...storeCatalogs.values()].flatMap(c=>c.offers||[]),{items:itemsNow()});
+  const container=$('#recommendations'),focused=document.activeElement?.closest?.('#recommendations .offer-row')?.dataset.offerId;
+  container.replaceChildren(...suggestions.map(({offer,count})=>offerRow(offer,`${count} spese · ${offer.store_group?.startsWith('Spazio Conad')?'Spazio Conad · Pollio':'Ipertriscount · Casal Bertone'}`)));
+  $('#recommendations-note').textContent=suggestions.length?'Acquistati in almeno due spese negli ultimi 180 giorni e oggi in offerta. Tocca per aggiungere alla lista.':receipts.length<2?'I consigli arriveranno dopo almeno due spese concluse: contano solo i prodotti segnati come acquistati.':'Nessun prodotto ricorrente oggi in offerta da aggiungere. I prodotti già in lista sono esclusi.';
+  if(recommendationHistoryIncomplete)$('#recommendations-note').textContent+=' Storico disponibile parziale.';
+  if(focused){const replacement=Array.from(container.children).find(row=>row.dataset.offerId===focused);if(replacement)replacement.focus({preventScroll:true});else $('#recommendations-title').focus({preventScroll:true});}
+}
+let recommendationHistoryPromise=null,recommendationHistoryStamp='',recommendationHistoryChecked=0,recommendationHistoryIncomplete=false;
+async function hydrateRecommendationHistory(){
+  if(!configured||!accountUser||!sharedGroup||!navigator.onLine)return;
+  if(recommendationHistoryPromise)return recommendationHistoryPromise;
+  const owner=accountOwner,groupId=sharedGroup.id,stamp=groupId+':'+groupRows.map(ref=>ref.id).sort().join(',');
+  if(stamp===recommendationHistoryStamp&&Date.now()-recommendationHistoryChecked<300000)return;
+  recommendationHistoryStamp=stamp;recommendationHistoryChecked=Date.now();recommendationHistoryIncomplete=false;
+  const refs=groupRows.filter(ref=>!database.lists[ref.id]?.closure?.receipt&&!database.lists[ref.id]?.pending?.length);let cursor=0;
+  const current=()=>owner===accountOwner&&groupId===sharedGroup?.id;
+  recommendationHistoryPromise=(async()=>{
+    await Promise.all(Array.from({length:Math.min(2,refs.length)},async()=>{
+      while(cursor<refs.length&&current()){
+        const ref=refs[cursor++];
+        try{
+          const result=await rpc('read_shared_list',{p_list_id:ref.id,p_token:ref.token});
+          const list=database.lists[ref.id];
+          if(current()&&groupRows.some(r=>r.id===ref.id&&r.token===ref.token)&&list?.token===ref.token&&!list.pending.length&&result.receipt?.id===ref.id&&Array.isArray(result.receipt.items))list.closure={receipt:result.receipt,pending:false};
+        }catch{if(current())recommendationHistoryIncomplete=true;}
+      }
+    }));
+    if(current()){persist();renderRecommendations();}
+  })().catch(()=>{if(current())recommendationHistoryIncomplete=true;}).finally(()=>{recommendationHistoryPromise=null;});
+  return recommendationHistoryPromise;
+}
 function renderOffers() {
   const todayOffers = activeOffers(catalog.offers ?? []);
   const pool = availableOffers(catalog.offers ?? [], $('#offer-validity').value);
@@ -388,22 +450,10 @@ function renderOffers() {
   const category = $('#offer-category').value;
   const page = $('#offer-page').value;
   const filtered = pool.filter(o => (!category || o.category === category) && (!page || o.page === Number(page)) && `${o.name} ${o.brand} ${o.size}`.toLocaleLowerCase('it').includes(query));
-  $('#offers').replaceChildren(...filtered.slice(0,offerLimit).map(offer => {
-    const card = document.createElement('article'); card.className = `offer-card${isSelected(offer) ? ' is-selected' : ''}`;
-    const photo = productPhoto(offer); if (photo) card.append(photo);
-    const today = romeDate();
-    const validity = offer.valid_from > today ? `Dal ${offer.valid_from.split('-').reverse().join('/')}` : offer.valid_until < today ? 'Offerta scaduta' : 'In corso';
-    const badge = document.createElement('span'); badge.className = `validity-badge${offer.valid_from > today ? ' upcoming' : offer.valid_until < today ? ' expired' : ''}`; badge.textContent = validity; card.append(badge);
-    for (const [tag, value, cls] of [['span', offer.category, 'eyebrow'], ['h3', offer.name, ''], ['p', [offer.brand, offer.size].filter(Boolean).join(' · '), ''], ['strong', offerPrice(offer), ''], ['p', `${offer.unit_price || ''}${offer.unit_price ? ' · ' : ''}Fino al ${offer.valid_until.split('-').reverse().join('/')}`, '']]) {
-      const element = document.createElement(tag); element.textContent = value; element.className = cls; card.append(element);
-    }
-    if (offer.conditions) { const conditions = document.createElement('p'); conditions.textContent = offer.conditions; card.append(conditions); }
-    const source = document.createElement('button'); source.className = 'source-button'; source.textContent = `Vedi sul volantino · pag. ${offer.page}`; source.onclick = () => showPage(offer.page); card.append(source);
-    const button = document.createElement('button'); button.className = 'secondary'; button.textContent = isSelected(offer) ? '✓ Nella lista · rimuovi' : '+ Aggiungi alla lista'; button.setAttribute('aria-pressed',String(isSelected(offer))); button.onclick = () => toggleOffer(offer);
-    button.disabled=!!state?.closure;
-    card.onclick = event => { if (!event.target.closest('button')) toggleOffer(offer); }; card.append(button);
-    return card;
-  }));
+  const focused=document.activeElement?.closest?.('#offers .offer-row')?.dataset.offerId;
+  $('#offers').replaceChildren(...filtered.slice(0,offerLimit).map(offer=>offerRow(offer)));
+  if(focused)Array.from($('#offers').children).find(row=>row.dataset.offerId===focused)?.focus({preventScroll:true});
+  renderRecommendations();
   $('#no-offers').hidden = filtered.length > 0;
   $('#offer-results').textContent = `${filtered.length} offerte trovate · ${Math.min(offerLimit,filtered.length)} mostrate`;
   $('#more-offers').hidden = filtered.length <= offerLimit;
@@ -465,8 +515,6 @@ function configureCatalog(){
     $('#offer-category').replaceChildren(new Option('Tutti i reparti',''));
     $('#offer-page').replaceChildren(new Option('Tutte le pagine',''));$('#page-jump').replaceChildren();
     $('#flyer-pages').replaceChildren();$('#promotions').replaceChildren();$('#pdf-link').hidden=true;$('#flyer-link').hidden=true;$('#open-flyer').disabled=true;
-    const banner=$('.offer-banner');banner.querySelector('p').textContent=selectedStore==='conad'?'Spazio Conad · Via Alberto Pollio 50, Roma':'Ipertriscount · Casal Bertone, Via di Portonaccio 72';
-    banner.querySelector('a').href=selectedStore==='conad'?'https://www.conad.it/volantini/Spazio-Conad-Fascia3-Bis?anacanId=010154':'https://www.ipertriscount.it/volantini';
     const categories = [...new Set((catalog.offers ?? []).map(o => o.category))].sort();
     for (const category of categories) { const option = document.createElement('option'); option.value = category; option.textContent = category; $('#offer-category').append(option); }
     renderOffers(); render();
@@ -534,6 +582,7 @@ for (const tab of document.querySelectorAll('[data-tab]')) tab.onclick = () => {
   currentTab = tab.dataset.tab;
   for (const other of document.querySelectorAll('[data-tab]')) { const selected = other === tab; other.classList.toggle('selected', selected); other.setAttribute('aria-pressed', String(selected)); }
   $('#list-panel').hidden = currentTab !== 'list'; $('#offers-panel').hidden = currentTab !== 'offers';
+  if(currentTab==='offers'){renderRecommendations();void hydrateRecommendationHistory();}
 };
 $('#offer-search').oninput = () => { offerLimit = 24; renderOffers(); };
 for (const id of ['#offer-category','#offer-validity','#offer-page']) $(id).onchange = () => { offerLimit = 24; renderOffers(); };

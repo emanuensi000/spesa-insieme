@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 import * as core from '../public/core.js';
 import * as shoppingHistory from '../public/shopping-history.js';
+import * as recommendations from '../public/shopping-recommendations.js';
 
 // Exercise real event handlers and offline persistence with a minimal DOM adapter.
 class Element {
@@ -33,7 +34,7 @@ async function startApp({legacy=false, both=false, full=false}={}) {
   const memory=new Map([[legacy ? 'spesa-insieme:v1' : 'organaizer:v1',original]]);
   if(both) memory.set('spesa-insieme:v1',JSON.stringify({...stored,active:null,lists:{}}));
   let failStorage=full;
-  const context=vm.createContext({...core,...shoppingHistory,config:{},crypto:webcrypto,URLSearchParams,Intl,AbortSignal,
+  const context=vm.createContext({...core,...shoppingHistory,...recommendations,config:{},crypto:webcrypto,URLSearchParams,Intl,AbortSignal,
     document:{querySelector:selector=>nodes.get(selector),querySelectorAll:()=>[],createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text}),addEventListener(){}},
     navigator:{onLine:false},location:{hash:'',protocol:'http:',hostname:'test'},window:{addEventListener(){},visualViewport:{scale:1,addEventListener(){}}},
     localStorage:{getItem:key=>memory.get(key) ?? null,setItem:(key,value)=>{if(failStorage) throw Error('Full');memory.set(key,value);}},
@@ -78,6 +79,15 @@ test('tap sul volantino, quantità, acquisto, rimozione e riaggiunta mantengono 
   nodes.get('#next-page').onclick();
   assert.equal(nodes.get('#page-position').textContent,'2 / 20');
   assert.equal(nodes.get('#page-hotspots').children.length,42);
+});
+
+test('i consigli condivisi leggono solo gli scontrini delle liste autorizzate del gruppo aperto',async()=>{
+ const {run}=await startApp();
+ run(`accountOwner='organaizer:user:alice';accountUser={id:'alice'};sharedGroup={id:'family-a'};groupRows=[{id:'allowed'}];
+ database.lists.allowed={historyOwner:'organaizer:user:bob',closure:{receipt:{id:'allowed',date:'2026-11-20',closed_at:'now',items:[]}}};
+ database.lists.private={historyOwner:'organaizer:user:alice',groupId:'family-b',closure:{receipt:{id:'private',date:'2026-11-20',closed_at:'now',items:[]}}};`);
+ assert.equal(run('JSON.stringify(recommendationReceipts().map(r=>r.id))'),'["allowed"]');
+ run('sharedGroup=null');assert.equal(run('recommendationReceipts().length'),0);
 });
 
 test('solo un tap breve seleziona il prodotto: trascinamenti, pressione lunga, pinch e annullamento non modificano la lista',async()=>{
@@ -198,7 +208,7 @@ test('chiusura salva totale scontrino e foto, blocca le modifiche e permette una
   nodes.get('#new-shopping').onclick();assert.equal(run('draftList'),true);
   assert.equal(nodes.get('#welcome').hidden,false);assert.equal(app.snapshot().closure.receipt.amount_cents,70);
   nodes.get('#list-name').value='Nuova spesa';await nodes.get('#create-form').onsubmit({preventDefault(){}});
-  assert.equal(nodes.get('#offers').children[0].children.at(-1).disabled,false);
+  assert.equal(nodes.get('#offers').children[0].disabled,false);
   assert.notEqual(run('link.id'),receipt.id);
 });
 
