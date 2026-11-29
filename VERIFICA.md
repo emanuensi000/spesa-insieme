@@ -1,5 +1,14 @@
 # Verifica della prima versione
 
+## Volantino touch Gran Risparmio — 29 novembre 2026
+
+- Riprodotto il problema nel catalogo effettivamente pubblicato: immagini del nuovo volantino presenti, ma `offers` vuoto e `completeness: partial`; i test della precedente edizione non lo intercettavano.
+- Trascritte visivamente tutte le 20 pagine ufficiali del 24 novembre–1 dicembre 2026: 578 voci e relative aree prodotto, comprese le ripetizioni in copertina e retro. Varianti della stessa offerta raggruppate; non è un conteggio di SKU distinti. Black Friday: 19 voci del 27–29 novembre; patate rete solo il 1° dicembre: una voce.
+- Verificate corrispondenza delle aree alle pagine, date, prezzi e checksum delle 20 immagini e del PDF ufficiale. Conservate 1.154 offerte delle due edizioni precedenti nell'archivio fotografico; nessun aggiornamento dei prodotti già salvati nelle liste.
+- Introdotto un controllo sulla build dopo l'integrazione dell'archivio della schedule: niente deploy se il catalogo è privo di prodotti revisionati o contiene aree/referenze non valide. Il precedente sito resta pubblicato; le prossime edizioni richiederanno ancora catalogazione manuale.
+- Nuova prova browser sul catalogo attivo: tutte le pagine devono avere aree; aggiunta/rimozione immediata e persistenza del prodotto. I test storici Al costo usano una fixture esplicita e restano affiancati da controlli sul catalogo corrente, non sostituiti.
+- Il downloader resta separato dalla trascrizione. Nessuna API AI a pagamento, nessuna migrazione Supabase e nessun dato reale delle liste modificato per queste verifiche.
+
 ## Integrazione OrganAIzer 0.3.0 — 16 novembre 2026
 
 - Confrontato lo ZIP `OrganAIzer_v0.3.0_GitHub_READY.zip` con il commit `417ddf2`: conservati integralmente modulo Spesa, sincronizzazione silenziosa a 30 secondi, più liste per gruppo, code offline, configurazione pubblica e migrazioni SQL. Nessun archivio personale incluso nel commit.

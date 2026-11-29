@@ -1,5 +1,12 @@
 # OrganAIzer — cronologia delle versioni
 
+## 0.3.5 — 29 novembre 2026
+
+- Catalogo Gran Risparmio del 24 novembre–1 dicembre: 578 offerte trascritte e aree touch su tutte le 20 pagine; 19 voci Black Friday del 27–29 novembre e una voce valida solo il 1° dicembre.
+- Prezzi finali stampati, formati multipli e condizioni conservati. Le 577 offerte Al costo e le relative foto passano nello storico; quelle già presenti nelle liste non vengono modificate.
+- Le nuove build non possono più pubblicare un volantino privo di catalogo interattivo revisionato. Le aree vengono conservate anche quando il PDF cambia hash ma le immagini dell'edizione restano uguali.
+- Test del catalogo corrente, prova browser di tutte le pagine con aggiunta/rimozione immediata e controllo della build realmente destinata al deploy. Le prove storiche dell'edizione Al costo usano una fixture esplicita, senza sostituire i controlli sul catalogo attivo.
+
 ## 0.3.4 — 20 novembre 2026
 
 - Header condiviso tra Home, moduli, Profilo, Impostazioni e Spesa: stessi ingombri, allineamenti, spaziatura, tipografia e controlli.

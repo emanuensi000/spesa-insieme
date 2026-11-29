@@ -25,7 +25,8 @@ async function startApp({legacy=false, both=false, full=false}={}) {
   nodes.get('#offer-validity').value='all';
   const id='12345678-1234-1234-1234-123456789012',token='a'.repeat(64);
   const stored={active:{id,token},lists:{[id]:{name:'Test',base:[],pending:[],created:true,loaded:true,localOnly:true,token}}};
-  const catalog=JSON.parse(await readFile(new URL('../public/data/offers.json',import.meta.url),'utf8'));
+  // Fixture stabile: le prove di interazione non dipendono dall'edizione pubblicata oggi.
+  const catalog=JSON.parse(await readFile(new URL('./fixtures/catalog-20001.json',import.meta.url),'utf8'));
   const photoArchive=JSON.parse(await readFile(new URL('../public/data/archived-offers.json',import.meta.url),'utf8'));
   stored.lists[id].pending=[{op_id:'23456789-1234-1234-1234-123456789012',kind:'add',item_id:'34567890-1234-1234-1234-123456789012',data:{name:'Latte',quantity:'1'}}].filter(()=>legacy || both);
   const original=JSON.stringify(stored);

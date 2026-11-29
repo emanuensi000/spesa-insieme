@@ -1,5 +1,14 @@
 # OrganAIzer — test, regressioni e collaudo UI/UX
 
+## Volantino touch 0.3.5 — 29 novembre 2026
+
+- `tests/current-catalog.test.mjs`: 578 offerte correnti sulle 20 pagine, mappe, provenienza, date speciali, prezzi campione, checksum e conservazione delle foto storiche.
+- `tests/browser/current-flyer.spec.mjs`: controlla tutte le pagine e prova aggiunta/rimozione con tocco su Chromium mobile emulato e click su desktop, prezzo in lista e persistenza dopo reload.
+- `tests/test_interactive_catalog.py`: il catalogo revisionato passa; un volantino senza prodotti, con aree mancanti o con immagini errate blocca il deploy.
+- `tests/test_publish_flyer.py`: una nuova cartella di download per le stesse immagini mantiene le aree e i prezzi, aggiornando i percorsi locali.
+- Il workflow Pages verifica anche `dist/data/offers.json` dopo il passaggio di pubblicazione dell'archivio, che precedentemente azzerava i prodotti senza essere coperto dai test della sola sorgente.
+- I test di comportamento dell'edizione Al costo hanno ora una fixture fissa: restano prove storiche esplicite, mentre i nuovi test leggono il catalogo che viene effettivamente pubblicato. Nessun collaudo di telefono fisico è dedotto dai test di emulazione.
+
 ## Scarico volantini Casal Bertone — 25 novembre 2026
 
 La suite Python passa da 7 a **17 test**: il nuovo `tests/test_flyer_download.py` copre riconoscimento della sede ufficiale 17 con etichetta cambiata, esclusione di altre sedi e card ambigue, origine dei link, archivio con checksum, PDF di ripiego, riuso dell'ID per edizioni diverse, risposte HTML al posto delle immagini, conservazione dell'archivio precedente, rifiuto di destinazioni pubbliche, JPEG troncati, retry HTTP transitori e raggruppamento CSV effettivo.

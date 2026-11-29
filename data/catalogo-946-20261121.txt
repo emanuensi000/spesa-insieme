@@ -1,0 +1,579 @@
+# Edizione Gran Risparmio 24 novembre–1 dicembre 2026. Ordine visivo per pagina.
+1|Divella|Pasta di semola formati normali|500 g|0.45|Alimentari|
+1|Monini|Olio extra vergine di oliva Classico|1 l|4.99|Alimentari|
+1|Granarolo|Mozzarella|100 g x 4|1.99|Alimentari|
+1|Balocco|Biscotti Ciambelle, Cruschelle, Pastefrolle o Zuppole|1 kg|1.99|Alimentari|
+1|Tartufone|Dolce Noir o Choco Cookies|650 g|5.99|Alimentari|
+1|Vergani|Sultano nocciolato classico, latte o fondente|250 g|2.99|Alimentari|
+1|Scala|Carta igienica 4 maxi rotoli|2 confezioni|1.99|Igiene e casa|Prezzo totale per 2 pezzi
+1||Arista intera di suino|al kg|3.99|Carne|
+1|Fini|Gran Classici tortelloni ricotta e spinaci o prosciutto crudo|250 g x 2|1.99|Alimentari|BLACK
+1|De Cecco|Passata di pomodoro Classica|700 g|0.79|Alimentari|BLACK
+1|Lavazza|Caffè Crema e Gusto Classico|250 g x 2|5.99|Alimentari|BLACK
+1|Mare Aperto|Tonno in olio di oliva|70 g x 8|3.99|Alimentari|BLACK
+2|Bistefani|Panettone double chocolate o gianduia|750 g|4.99|Alimentari|
+2|Sapori|Ricciarelli cioccolato, ricoperti, mandorla, pistacchio o nocciola|140/154 g|4.99|Alimentari|
+2|Vergani|Torrone mandorla friabile o morbido|200 g|3.49|Alimentari|
+2|Sapori|Delizie Toscane fichi e noci, mandorle e canditi o pistacchio|126 g|2.49|Alimentari|
+2|La Luisa|Torrone tenero vari tipi|150 g x 3|5.00|Alimentari|Prezzo totale per 3 pezzi
+2|Dolgam|Torroncini I Siciliani vari tipi|85 g|0.99|Alimentari|
+2|La Luisa|Stecca nocciolato fondente o gianduia|150 g x 3|5.00|Alimentari|Prezzo totale per 3 pezzi
+2|Pernigotti|Torroncini vari tipi|117 g|2.49|Alimentari|
+2|Dolgam|Torroncini assortiti ricoperti o non ricoperti|700 g|6.99|Alimentari|
+2|Dolgam|Torroncini morbidi I Siciliani assortiti|85 g|0.99|Alimentari|
+2|Novi|Cioccolatini Gran Selection, Cuadro o Gianduiotti|250 g|4.99|Alimentari|
+2|Vergani|Praline Chocao assortite|450 g|3.99|Alimentari|
+2|Pernigotti|Pepitas classico o fondente|117 g|2.99|Alimentari|
+2|Pernigotti|Pepitas classico|150 g|2.99|Alimentari|
+2|Nestlé|Personaggi di Natale KitKat, Galak o Smarties|147 g|3.49|Alimentari|
+2|Vergani|Boero|170 g|2.49|Alimentari|
+2|Vergani|Torroncini vari tipi|117/130 g|1.99|Alimentari|
+2|Vergani|Praline liquorose vari tipi|100 g|1.39|Alimentari|
+2|Vergani|Praline vari tipi|95/100 g|0.99|Alimentari|
+2|Vergani|Cioccolatini con crema alla nocciola|75 g|0.69|Alimentari|
+2|Lindt|Lindor cioccolatini assortiti dark o latte, limited edition|337 g|8.99|Alimentari|
+2|Zaini|Cioccolatini boero o grande assortimento|400 g|4.99|Alimentari|
+2|Ventura|Arachidi tostate con guscio USA|500 g|2.99|Alimentari|
+2|Dat'cha|Datteri Deglet Nour|500 g|1.99|Alimentari|
+2|Fatina|Datteri ramati Bouquet|500 g|2.99|Alimentari|
+2|Ventura|Datteri Degla ramati|250 g|2.99|Alimentari|
+2|Fatina|Datteri Medjoul|250 g|3.99|Alimentari|
+2|Fatina|Fichi|350 g|2.99|Alimentari|
+2|Fatina|Misto 4 gusti sgusciato|250 g|6.99|Alimentari|
+2|Nocerino|Nocciole con guscio|350 g|2.99|Alimentari|
+2|Nocerino|Noci Hartley con guscio|500 g|3.29|Alimentari|
+3|Barilla|Pasta di semola Al Bronzo formati normali|500 g|0.79|Alimentari|
+3|La Molisana|Pasta integrale formati normali|500 g|0.99|Alimentari|
+3|Sgambaro|Farro dicocco penne rigate|500 g|1.39|Alimentari|
+3|Granoro|Ziti, orecchiette, mafaldine, fusilli o ruote|500 g|0.99|Alimentari|
+3|Garofalo|Specialità di semola vari formati|500 g|0.99|Alimentari|
+3|De Cecco|Gnocchi di patate fresche|500 g|0.99|Alimentari|
+3|Molinella|Riso Carnaroli|1 kg|1.99|Alimentari|
+3|Scotti|Riso Apri e Scalda basmati, integrale o venere|200 g|0.99|Alimentari|
+3|Gallo|Riso Risotto Perfetto vari tipi|175 g|1.39|Alimentari|
+3|Nissin|Soba Cup classic, chilli o teriyaki|90 g|1.69|Alimentari|
+3|Star|Saikebon Cup vari tipi|60 g|1.19|Alimentari|
+3|Grandi Molini Italiani|Farina per pizza|1 kg|0.89|Alimentari|
+3|Caputo|Farina tipo 00 Doppio Zero|1 kg|1.29|Alimentari|
+3|Molino Spadoni|Farina per dolci 00|1 kg|1.19|Alimentari|
+3|Sagra|Frì Max olio per friggere|2 l|3.79|Alimentari|
+3|Monari|Aceto balsamico IGP vellutato|250 ml|4.99|Alimentari|
+3|Knorr|Dado classico o vegetale 20 dadi|200 g|1.79|Alimentari|
+3|Petti|Passata al 100% pomodori|500 g|0.79|Alimentari|
+3|Rosso di Sicilia|Salsa di datterino|330 g|0.99|Alimentari|
+3|Alce Nero|Passata vellutata di pomodori bio|200 g x 2|2.19|Alimentari|
+3|Mutti|Pomodori pelati|400 g|0.69|Alimentari|
+3|Granoro|Datterini 100% Puglia|400 g|0.89|Alimentari|
+3|Stagioni d'Italia|Polpa di pomodoro|400 g x 3|1.49|Alimentari|
+3|Barilla|Sugo arrabbiata o basilico e pomodoro|400 g|1.39|Alimentari|
+3|Rosso di Sicilia|Caponata di melanzane|290 g|2.69|Alimentari|
+3|Saclà|Pesto vari gusti|190 g|1.99|Alimentari|
+3|Dolgam|I Siciliani pesto di pistacchio|190 g|3.99|Alimentari|
+3|Mareblu|Tonno meno olio|60 g x 12|7.99|Alimentari|
+3|Callipo|Tonno in olio di oliva|160 g x 2|4.49|Alimentari|
+3|As Do Mar|Trancio di tonno all'olio di oliva|80 g x 2 + 1 omaggio|3.49|Alimentari|
+3|Mareblu|Filetti di tonno olio di oliva, extra vergine o naturale|180 g; sgocc. 126 g|2.99|Alimentari|
+3|Mareblu|Sgombro in olio di oliva, al naturale o piccante|110 g|1.79|Alimentari|
+3|Asdomar|Filetto di salmone all'olio di oliva, al naturale o affumicato|115 g; sgocc. 93 g|2.99|Alimentari|
+3|Parodi|Filetti di alici Cantabrico in olio di oliva|150 g; sgocc. 85 g|3.79|Alimentari|
+3|Colfiorito|Ceci Italia|400 g|1.49|Alimentari|
+3|Miele|Legumi borlotti, cannellini, ceci o lenticchie|2 pezzi da 300/360 g|0.99|Alimentari|Prezzo totale per 2 pezzi; peso sgocciolato indicato in confezione
+3|Neri|Sottoli carciofi tagliati, pomodori secchi o melanzane|750 g; sgocc. 410 g|3.99|Alimentari|
+3|Saclà|Olive verdi snocciolate|290 g|1.19|Alimentari|
+3|Calvé|Mayo Top Down classica, spicy o fresca|250 ml|1.49|Alimentari|
+3|Calvé|Ketchup Top Down classico o kids|430 g|1.99|Alimentari|
+3|Interpan|Panino morbido tondo o lungo|50 g x 4|0.99|Alimentari|
+3|Roberto|Pan bauletto bianco o integrale|400 g|0.69|Alimentari|
+4|Mulino Bianco|Gran Bauletto grano tenero, rustico, campagnolo o integrale|465/500 g|1.89|Alimentari|
+4|Daily Bread|Pane 4 cereali|500 g|1.59|Alimentari|
+4|Primia|Natur panini hamburger classico o sesamo 6 pezzi|330 g|1.49|Alimentari|
+4|Nutrifree|Panino Hot Dog XL senza glutine|130 g|2.79|Alimentari|
+4|Mulino Bianco|Piadelle Toast|240 g|1.59|Alimentari|
+4|Schär|Base per pizza senza glutine|150 g x 2|3.19|Alimentari|
+4|Nattura|Fette biscottate Keto Protein Sport|120 g|3.99|Alimentari|
+4|Nattura|Panino hamburger Keto Protein Sport|85 g x 2|3.99|Alimentari|
+4|Fiorentini|Sì&No triangolini superproteici|80 g|1.49|Alimentari|
+4|Cuore|Sfoglie ceci o lenticchie|170 g|1.99|Alimentari|
+4|Céréal|Gallettine senza glutine BBQ o lime e pepe|60 g|1.49|Alimentari|
+4|Pavesi|Cracker salati o non salati|560 g|1.99|Alimentari|
+4|Nattura|Cracker Keto Protein Sport|90 g|3.19|Alimentari|
+4|Consilia|Taralli pugliesi vari tipi|250 g|0.99|Alimentari|
+4|Pata|Patatine artigianali pepe e rosmarino, classica o grigliate|150 g|1.19|Alimentari|
+4|Amica Chips|Patatine Sapore di Sale|175 g|0.99|Alimentari|
+4|Fonzies|Gli Originali multipack|212 g|1.99|Alimentari|
+4|Ritz|Cracker Original|200 g|1.49|Alimentari|
+4|Cameo|Snack Friends arachidi|300 g|1.99|Alimentari|
+4|Cameo|Misto snack salati cocktail, Green Festival, stick e bretzel|300/400 g|1.99|Alimentari|
+4|Cameo|Peanut Pops|150 g|1.49|Alimentari|
+4|Cameo|Mini Box misti arachidi, paprika o sfizioso|100/130 g|0.99|Alimentari|
+4|Grissinbon|Fette biscottate classiche o integrali|500 g|1.99|Alimentari|
+4|Pavesi|Gocciole classiche o Extra Dark|400/500 g|2.29|Alimentari|
+4|Campiello|Biscotti Cereabel frutta, arancia o curcuma e cocco|220 g|1.49|Alimentari|
+4|Gentilini|Biscotti Osvego o Novellini|240/250 g|1.29|Alimentari|
+4|Gentilini|Biscotti 5 cereali, grano saraceno o grani antichi|230 g|1.49|Alimentari|
+4|Lotus|Biscoff classico o pocket|186/250 g|1.59|Alimentari|
+4|Balocco|Biscotti Zero Più classico o gocce di cioccolato|230 g|1.49|Alimentari|
+4|Saiwa|Oro Vitasnella classico, cacao o frutti rossi|253 g|1.69|Alimentari|
+4|Oreo|Biscotti|220 g|1.69|Alimentari|
+4|Kimbo|Caffè Aroma Italiano|250 g x 2|5.99|Alimentari|
+4|Caffè Trombetta|Gusto Pieno|250 g x 4|9.99|Alimentari|
+4|Caffè Trombetta|15 cialde più crema, decaffeinato o arabica|105 g|2.59|Alimentari|
+4|Splendid|Caffè Classico 50 cialde||6.99|Alimentari|
+4|Lavazza|30 capsule compatibili Nespresso crema e gusto, classico, rossa, decaffeinato o moka style||9.99|Alimentari|
+4|Splendid|30 capsule Classico||6.99|Alimentari|
+4|Splendid|30 capsule Barista||6.99|Alimentari|
+4|Bialetti|72 capsule Napoli, Roma o Milano||19.99|Alimentari|
+4|Sogni d'Oro|Camomilla alla melatonina 16 filtri||2.69|Alimentari|
+4|Angelica|Tisana della sera rilassante 15 filtri||2.49|Alimentari|
+4|Angelica|Tisane Passione d'Inverno 15 filtri||2.49|Alimentari|
+5|Atì|Tè classico, verde o deteinato 25 filtri||0.99|Alimentari|
+5|Everton|Zucchero di canna|1 kg|1.69|Alimentari|
+5|Dietor|Cuor di Stevia|150 g|2.49|Alimentari|
+5|Ambrosoli|Miele di acacia|250 g|3.99|Alimentari|
+5|Ambrosoli|Miele raffinato|250 g|2.49|Alimentari|
+5|Santa Rosa|Confetture classiche vari tipi|350 g|1.99|Alimentari|
+5|Rigoni|Confettura Natù senza zucchero frutti di bosco o mirtilli e fragole|240 g|2.29|Alimentari|
+5|Rigoni di Asiago|Nocciolata biologica classica o senza lattosio|325 g|3.99|Alimentari|
+5|Dolgam|I Siciliani crema spalmabile al pistacchio|200 g|3.49|Alimentari|
+5|Lotus|Biscoff crema spalmabile|400 g|2.99|Alimentari|
+5|Skippy|Peanut Butter cremoso o cioccolato|340 g|5.99|Alimentari|
+5|Bauli|Croissant classico|400 g|1.99|Alimentari|
+5|Bauli|Croissant farciti vari tipi|450/500 g|2.49|Alimentari|
+5|Bauli|Girella|280 g|1.99|Alimentari|
+5|Mulino Bianco|Merenda Pan di Stelle|280 g|1.99|Alimentari|
+5|Kinder|PaneCioc|290 g|2.49|Alimentari|
+5|Pasquier|Panini al latte|280 g|1.29|Alimentari|
+5|7 Porte Nursine|Crostatine al farro vari tipi|240 g|1.99|Alimentari|
+5|Céréal|Fruit Cake senza glutine|200 g|3.59|Alimentari|
+5|Céréal|Madeleine senza glutine|200 g|3.59|Alimentari|
+5|Nestlé Fitness|Barrette crunchy caramel o cookies and cream|94 g|1.49|Alimentari|
+5|Kellogg's|Barrette di mandorle cioccolato, frutta e miele o semi e cioccolato al latte|32 g x 4|1.99|Alimentari|
+5|Gentilini|Wafer cacao, nocciola o vaniglia|175 g|0.99|Alimentari|
+5|Loacker|Tortina Original|21 g x 3|1.99|Alimentari|
+5|Lindt|Choco Wafer latte e nocciole o fondente|130/135 g|4.99|Alimentari|
+5|Novi|Tavoletta di cioccolato fondente extra o latte|200 g|3.19|Alimentari|
+5|Lindt|Tavoletta di cioccolato extra fondente o bianco|100 g|1.99|Alimentari|
+5|Lindt|Tavoletta di cioccolato vari tipi|90/100 g|2.69|Alimentari|
+5|KitKat|Tavolette vari tipi|99 g|1.99|Alimentari|
+5|Novi|Tavoletta cioccolato -30% zucchero latte, fondente o fondente nero|100 g|2.29|Alimentari|
+5|Nestlé|Snacktris KitKat, Lion, Smarties, Hazelnut o Chunky|114/124.5/126/160 g|1.99|Alimentari|
+5|Perugina|Granblocco fondente, latte o fondente 70%|150 g|1.99|Alimentari|
+5|Ferrero|Mon Chéri|315 g|8.99|Alimentari|
+5|Ferrero|Pocket Coffee|400 g|8.99|Alimentari|
+5|Maltesers|Cioccolatini|135 g|2.49|Alimentari|
+5|Alpenliebe|Caramelle Original o Espresso|80 g|1.49|Alimentari|
+5|Ambrosoli|Caramelle vari tipi|90/135/150 g|0.99|Alimentari|
+5|Plasmon|Omogeneizzati di frutta vari tipi|80 g x 2|0.99|Alimentari|
+5|Plasmon|Omogeneizzati di carne vari tipi|80 g x 2|1.99|Alimentari|
+5|Plasmon|Omogeneizzati di pesce orata o spigola|80 g x 2|2.89|Alimentari|
+5|Plasmon|Omogeneizzati verdure miste o carote patate e zucchine|80 g x 2|1.59|Alimentari|
+5|Plasmon|Il Biscotto|320 g|2.59|Alimentari|
+6|Sant'Anna|Acqua naturale o leggermente frizzante|1.5 l x 6|2.19|Bevande|Formato 6 bottiglie indicato sul volantino
+6|Guizza|Acqua naturale o frizzante|1.5 l x 6|1.39|Bevande|Formato 6 bottiglie indicato sul volantino
+6|Lete|Acqua effervescente naturale|1.5 l x 6|2.19|Bevande|Formato 6 bottiglie indicato sul volantino
+6|Levissima|Acqua Eco naturale|1 l x 6|2.49|Bevande|Formato 6 bottiglie indicato sul volantino
+6|Fiuggi|Acqua|500 ml x 6|2.19|Bevande|
+6|Acqua di Nepi|Acqua effervescente naturale|1.5 l x 6|1.69|Bevande|
+6|Eva|Acqua naturale|50 cl x 12|2.29|Bevande|
+6|Sant'Anna|Acqua Baby|25 cl x 6|2.19|Bevande|
+6|San Benedetto|Succoso ACE, frutti rossi o ananas|1.5 l|1.19|Bevande|
+6|Skipper|Succo di frutta vari tipi|1 l|1.39|Bevande|
+6|Yoga|Succhi di frutta senza zuccheri aggiunti ACE, pera o pesca|200 ml x 3|1.19|Bevande|
+6|Zuegg|Succhi di frutta ACE, pera o pesca|200 ml x 3|1.59|Bevande|
+6|Fanta / Sprite|Bibita|1.5 l x 2|2.79|Bevande|
+6|Pepsi|Regular o Max|1.5 l x 2|2.19|Bevande|
+6|Bavaria|Birra|66 cl|0.89|Bevande|
+6|Ichnusa|Birra Metodo Lento|50 cl|1.29|Bevande|
+6|Ichnusa|Birra|66 cl|1.19|Bevande|
+6|Moretti|Birra Ricetta Originale|33 cl x 3|1.99|Bevande|
+6|Moretti|Birra Zero|33 cl x 3|2.59|Bevande|
+6|Peroni|Birra Nastro Azzurro|33 cl x 3|2.29|Bevande|
+6|Stella|Vino Stella Mane bianco o Stella Vesperi rosso|75 cl|1.99|Bevande|
+6|Ichnusa|Birra non filtrata|44 cl|0.99|Bevande|
+6|Faxe|Birra 10% classica o red|50 cl|1.19|Bevande|
+6|Aperol|Soda|12.5 cl x 6|4.99|Bevande|
+6|Freschello|Vino bianco o rosso|75 cl|1.39|Bevande|
+6|Consilia|Vino Baglioaiano inzolia, nero d'Avola, syrah, frappato o grecanico|75 cl|2.49|Bevande|
+6|Villa Gianna|Vino Donna Circe IGP bianco o rosso|75 cl|2.99|Bevande|
+7|Bigi|Vino Orvieto Classico amabile o secco|75 cl|2.99|Bevande|
+7|Rubentino|Vino Chianti DOCG classico o rosato|75 cl|2.99|Bevande|
+7|Torre Colombera|Vino ribolla gialla IGT o sauvignon DOC Friuli|75 cl|3.49|Bevande|
+7|Cecchi|Vino Chianti DOCG|75 cl|3.49|Bevande|
+7|Belisario|Vino Verdicchio Matelica DOC|75 cl|3.49|Bevande|
+7|Fontana Candida|Vino bianco IGT|1.5 l|3.49|Bevande|
+7|Villa Dori|Vino Castelli Romani DOC bianco o rosso|1.5 l|3.99|Bevande|
+7|Terre di Chieti|Vino rosso IGT|75 cl|3.99|Bevande|
+7|Piccini|Sigillo Rosso o Vermentino|75 cl|3.99|Bevande|
+7|Cà Vescovo|Vino traminer Friuli DOC, refosco dal peduncolo rosso|75 cl|3.99|Bevande|
+7|Cavicchioli|Vino Lambrusco amabile|1.5 l|3.99|Bevande|
+7|Cimarè|Vino Rosso Piceno|75 cl|4.99|Bevande|
+7|Il Poderone|Vino ciliegiolo, morellino di Scansano, sangiovese o vermentino|75 cl|4.99|Bevande|
+7|Sartori|Valpolicella Classico DOC|75 cl|4.99|Bevande|
+7|Capalbio|Vino Maremma Toscana DOC Ansonica o rosso|75 cl|4.99|Bevande|
+7|Terre di Sava|Vino Salento bianco o rosso|3 l|5.49|Bevande|
+7|Agricola Spinelli|Vino di Puglia IGP chardonnay, negroamaro o primitivo|3 l|5.99|Bevande|
+7|Colle dei Conti|Vino Lazio cesanese, bellone o malvasia puntinata|75 cl|6.99|Bevande|
+7|Ronco|Vino bianco o rosso|5 l|6.99|Bevande|
+7|Cantine Produttori Bolzano|Vino müller thurgau, pinot bianco, silvaner o maddalena rosso|75 cl|8.99|Bevande|
+7|Marchesi di Barolo|Vino DOCG Dolcetto d'Alba o Barbera d'Alba|75 cl|9.99|Bevande|
+7|Borgomori|Spumante Jubilee blanc de blancs o cuvée rosé|75 cl|2.49|Bevande|
+7|Cavit|Spumante Müller Thurgau|75 cl|3.99|Bevande|
+7|Valdo|Prosecco Spago Treviso DOC|75 cl|4.99|Bevande|
+7|Astoria|Prosecco di Valdobbiadene DOCG|75 cl|5.99|Bevande|
+7|Diesus|Amaro del Frate|70 cl|4.99|Bevande|
+7||Amaro Silano|70 cl|7.49|Bevande|
+7||Caffè Borghetti|70 cl|8.99|Bevande|
+7|Castagner|Grappa Prosecco Ice|50 cl|8.99|Bevande|
+7||Liquorice|50 cl|9.99|Bevande|
+8||Vongole lupini|al kg|4.99|Pescheria|
+8||Filetto di pesce spada decongelato|al kg|14.99|Pescheria|
+8||Spigole 300/700 Italia Toscana|al kg|12.99|Pescheria|
+8||Ricciole 800/1300 estere|al kg|14.99|Pescheria|
+8||Gamberoni argentini decongelati|al kg|12.99|Pescheria|
+8||Scampi 30/40 freschi|al kg|9.99|Pescheria|
+9|Vita|Patate gialle residuo zero Italia I categoria|1.5 kg|1.99|Ortofrutta|
+9||Broccoletti siciliani Italia I categoria|500 g|0.99|Ortofrutta|
+9||Bieta a mazzi Italia Lazio I categoria|al kg|1.29|Ortofrutta|
+9||Lattuga romana Italia I categoria|al kg|0.99|Ortofrutta|
+9||Melanzane tonde Italia I categoria|al kg|1.49|Ortofrutta|
+9||Pomodoro ciliegino Italia I categoria|350 g|1.79|Ortofrutta|
+9||Arance Navel rete Italia I categoria|3 kg|2.99|Ortofrutta|
+9||Clementine con foglia Italia I categoria|al kg|1.49|Ortofrutta|
+9||Limoni Italia I categoria|500 g|1.49|Ortofrutta|
+9||Avocados Hass 4 frutti|550 g|2.99|Ortofrutta|
+9|Envy|Mele calibro 80-85 Italia I categoria|al kg|2.49|Ortofrutta|
+9|Melinda|Mele renette calibro 80-85 Italia I categoria|al kg|1.99|Ortofrutta|
+9||Castagne calibro 80-85 rete Italia I categoria|1 kg|4.79|Ortofrutta|
+9||Patate rete Italia I categoria|3 kg|2.49|Ortofrutta|SOLO1DIC
+9|Consilia|Lattughino|125 g|0.89|Ortofrutta|
+9|Ortopronto|Lattuga iceberg|350 g|1.59|Ortofrutta|
+9|Ortopronto|Gran Mista|350 g|1.29|Ortofrutta|
+9|Bonduelle|Cuore di lattuga|140 g|1.29|Ortofrutta|
+9|Bonduelle|Songino e radicchio|100 g|0.99|Ortofrutta|
+9|Bonduelle|Ricetta Deliziosa|200 g|1.29|Ortofrutta|
+9|Bonduelle|Broccoli leggermente piccanti, melanzane al sugo, spinaci al formaggio o zucchine anacardi e nocciole|200/220/240 g|2.99|Ortofrutta|
+9|Bonduelle|Contornissimi speciale, originale o saporito|300 g|2.99|Ortofrutta|
+9|DimmidiSì|Tortilla classica o zucchine|250 g|2.49|Ortofrutta|
+9|DimmidiSì|Minestrone Vivi Leggero o zuppa farro e pomodoro|620 g|2.49|Ortofrutta|
+9|DimmidiSì|Le Zuppe toscana o pasta e fagioli|350 g|1.69|Ortofrutta|
+9|Madama Oliva|Olive leccino denocciolate condite|200 g|2.49|Ortofrutta|
+9|Ficacci|Olive dolci giganti|225 g|1.99|Ortofrutta|
+9|Melinda|Mousse di frutta vari gusti|200 g|0.59|Ortofrutta|
+10||Bollito con osso di bovino adulto|al kg|9.99|Carne|
+10||Fettine di spalla fracosta senza osso di bovino adulto|al kg|14.95|Carne|Prezzo finale stampato; sconto 12% alle casse rispetto a 16,99 €/kg
+10||Muscolo o polpa magra di bovino adulto|al kg|12.99|Carne|
+10||Tagliata al pepe verde di manzo|al kg|17.99|Carne|Prezzo finale stampato; sconto 10% alle casse rispetto a 19,99 €/kg
+10||Fettine di coscio di scottona tutti i tagli|al kg|17.99|Carne|Prezzo finale stampato; sconto 10% alle casse rispetto a 19,99 €/kg
+10||Fettine panate di scottona|al kg|14.95|Carne|Prezzo finale stampato; sconto 12% alle casse rispetto a 16,99 €/kg
+10||Bistecchine di petto di vitello allevato in Italia|al kg|11.99|Carne|
+10||Rollè di vitello farcito, da farcire o porchettato allevato in Italia|al kg|13.99|Carne|
+11||Bocconcini di suino nazionale|al kg|4.99|Carne|
+11||Tritato di suino nazionale|al kg|7.91|Carne|Prezzo finale stampato; sconto 12% alle casse rispetto a 8,99 €/kg
+11||Pollo a pezzi|al kg|2.99|Carne|
+11||Quarto di petto di pollo intero con osso|al kg|6.49|Carne|
+11||Hamburger 100% manzo confezione risparmio|350 g|4.99|Carne|
+11||Hamburger pizzaiola o mediterraneo|340 g|3.99|Carne|
+11|PrestoPronto|Petto di pollo panato, tramezzini di carne o zucchine ripiene|al kg|8.99|Carne|Prezzo finale stampato; sconto 10% alle casse rispetto a 9,99 €/kg
+11|Aia|Nuggets di pollo|230 g|2.49|Carne|
+11|Fileni|Arrosticini di pollo o alette dorate di pollo|340/400 g|4.49|Carne|
+11|Martini|Mini spiedini pollo e suino|300 g|3.99|Carne|
+11|Amadori|Salsicce Pops o salsicce classiche|360/400 g|2.99|Carne|
+12|Fiorucci|Prosciutto cotto Vellutato|100 g|0.79|Gastronomia|
+12||Prosciutto cotto Praga alta qualità|100 g|0.99|Gastronomia|
+12|Gran Piano|Coscia di suino stagionata|100 g|1.29|Gastronomia|
+12|Merano|Speck|100 g|1.19|Gastronomia|
+12|King's|Val Liona prosciutto|100 g|1.89|Gastronomia|
+12|Beretta|Salame Oro Milano o Ungherese|100 g|1.29|Gastronomia|
+12|Galbani|Galbanetto salame magretto|100 g|1.49|Gastronomia|
+12|Vissana|Ciauscolo Visso IGP|100 g|1.69|Gastronomia|
+12|Clai|Salame ventricina 100% italiano|100 g|1.59|Gastronomia|
+12|Mec Palmieri|Mortadella italiana|100 g|0.99|Gastronomia|
+12||Lonzino di suino stagionato|100 g|1.89|Gastronomia|
+12|Amadori|Fesa di tacchino al forno|100 g|0.99|Gastronomia|
+12||Petto di pollo al forno 100% Italia|100 g|1.69|Gastronomia|
+12|Monte Rosa|Bresaola punta d'anca|100 g|2.99|Gastronomia|
+12|Plac|Provolone fiaschetto Selezione Priore|100 g|1.39|Gastronomia|
+12|Latteria Soresina|Provolone dolce|100 g|0.99|Gastronomia|
+12|Plac|Provolone piccante|100 g|0.99|Gastronomia|
+12|Trentingrana|Formaggio DOP stagionato minimo 20 mesi taglio grande|al kg|15.90|Gastronomia|
+12|Maullari|Ciliegine affumicate|100 g|0.99|Gastronomia|
+12|Famiglia Busti|Pecorino con pistacchio|100 g|1.99|Gastronomia|
+12|Famiglia Busti|Pecorino toscano DOP|100 g|1.99|Gastronomia|
+12|Santa Maria|Canestrato misto|100 g|1.29|Gastronomia|
+12|Boccea|Rugantino pura pecora|100 g|1.79|Gastronomia|
+12|Martarelli|Pecorino di Fossa DOP|100 g|2.79|Gastronomia|
+12|Vergaro|Misto Alibrandi|100 g|1.49|Gastronomia|
+13|Nannarè|Caciotta di vaccina KM 0 classica o con peperoncino|100 g|0.89|Gastronomia|
+13|Dolce Cassia|Formaggio misto|100 g|0.99|Gastronomia|
+13|Mastro Casaro|Formaggio misto|100 g|0.99|Gastronomia|
+13|Santa Maria|Cacio al peperoncino|100 g|1.39|Gastronomia|
+13|Lattebusche|Formaggio Piave DOP vecchio|100 g|1.59|Gastronomia|
+13||Asiago fresco DOP|100 g|0.99|Gastronomia|
+13||Emmenthal bavarese|100 g|0.89|Gastronomia|
+13|Leerdammer|Formaggio|100 g|1.29|Gastronomia|
+13|Entremont|Brie|100 g|0.99|Gastronomia|
+13|Arborea|Dolce Sardo|100 g|0.99|Gastronomia|
+13|Osella|Robiola|100 g|1.39|Gastronomia|
+13|Montella|Ricotta di pecora stagionata|100 g|1.29|Gastronomia|
+13|Santa Maria|Ricotta vaccina|100 g|0.69|Gastronomia|
+13|Brunelli|Ricotta di pecora|100 g|0.69|Gastronomia|
+13|Nonno Nanni|Squacquerello|100 g|1.29|Gastronomia|
+13|Andriese|Stracciatella|100 g|1.49|Gastronomia|
+13|Sabelli|Mozzarella Fior di Gran Sasso|100 g|0.99|Gastronomia|
+13|Latteria Diano|Mozzarella di bufala campana DOP|125 g x 4|5.99|Gastronomia|
+13||Olive verdi dolci Sicilia|100 g|0.99|Gastronomia|
+13|Ortoetruria|Pomodori secchi|100 g|1.29|Gastronomia|
+13|Nursia|Prosciutto intero con osso Saporoso|al kg|6.99|Gastronomia|
+13|Nursia|Prosciutto dolce Gli Affettosi|al kg|20.79|Gastronomia|Prezzo finale stampato; sconto 20% alle casse rispetto a 25,99 €/kg
+13|Nursia|Petto di pollo arrosto 100% italiano Gli Affettosi|al kg|12.79|Gastronomia|Prezzo finale stampato; sconto 20% alle casse rispetto a 15,99 €/kg
+13|Nursia|Prosciutto cotto Praga scelto Gli Affettosi|al kg|10.95|Gastronomia|Prezzo finale stampato; sconto 22% alle casse rispetto a 13,99 €/kg
+13|Nursia|Scamorza bianca ATM Fior di Fetta|al kg|13.59|Gastronomia|Prezzo finale stampato; sconto 20% alle casse rispetto a 16,99 €/kg
+14|Fjord|Salmone affumicato scozzese|100 g|5.99|Freschi|
+14|Foodlab|Salmone Coho affumicato|75 g|3.99|Freschi|
+14|Icelander|Salmone norvegese bio affumicato|75 g|3.99|Freschi|
+14|Norita|Salmone norvegese superiore|200 g|5.99|Freschi|
+14|Icelander|Salmone affumicato norvegese|100 g|2.49|Freschi|
+14|Norita|Filetti di aringhe argentate|200 g|2.99|Freschi|
+14|Monesia|Insalata di mare|200 g; sgocc. 130 g|2.99|Freschi|
+14|Norita|Gamberi tropicali in salamoia|240 g; sgocc. 125 g|3.49|Freschi|
+14|Recla|Pulled Pork|200 g|2.99|Freschi|
+14|Recla|Ribs|450 g|6.99|Freschi|
+14|Recla|Stinco BBQ marinato|750 g|4.99|Freschi|
+14||Pasta fresca all'uovo tonnarelli|500 g|1.29|Freschi|
+14||Pasta fresca all'uovo tagliatelle|500 g|0.99|Freschi|
+14|Casa Milo|Pasta fresca orecchiette, strozzapreti, trofiette o troccoli|500 g|0.99|Freschi|
+14|Valleoro|Gnocchetti di patate|500 g|0.99|Freschi|
+14|Nonna Rina|Gnocchi di patate|500 g|1.99|Freschi|
+14|Consilia|Gnocchi alla tirolese con spinaci|350 g|1.69|Freschi|
+14|De Angelis|Tagliatelle gluten free classiche|250 g|2.49|Freschi|
+14|Maffei|Sfoglia rustica per lasagne|500 g|1.49|Freschi|
+14|Garofalo|Pasta ripiena vari tipi|230 g|2.79|Freschi|
+14|Rana|Parmigiana di melanzane|300 g|3.29|Freschi|
+14|Rana|Lasagne vari tipi|350 g|3.29|Freschi|
+14|Viva la Mamma|Cous cous o noodles pollo e verdure o riso alla cantonese|200/220 g|2.99|Freschi|
+14|Compagnia Italiana|Bastoncini di tofu|160 g|2.69|Freschi|
+14|Kioene|Burger alle melanzane e carciofi o pomodori secchi e funghi|100 g x 2|2.49|Freschi|
+14|Garden Gourmet|Mini burger broccoli e spinaci o zucca|198/160 g|1.99|Freschi|
+14|Rana|Oro Rosso sugo Fassona, gamberi, crema reggiano e tartufo|180 g|2.99|Freschi|
+14|Biffi|Sugo fresco radicchio e speck, 4 formaggi o tonno e olive|150 g|1.99|Freschi|
+14|Vogliazzi|Insalata russa formato famiglia|350 g|1.99|Freschi|
+14|Naturelle|10 uova sfoglia gialla da allevamento a terra||2.99|Freschi|
+14|Ovito|6 uova medie extra fresche da allevamento a terra||1.99|Freschi|
+14|Centrale del Latte di Roma|Panna fresca senza lattosio|230 ml|1.99|Freschi|
+14|Chef|Panna da cucina UHT|125 ml x 3|2.49|Freschi|
+14|Vallè|Pasticceria vegetale|230 g|1.39|Freschi|
+14|Granterre|Mascarpone|500 g|2.89|Freschi|
+14|Hoplà|Preparato vegetale per dolci da montare|500 ml|1.69|Freschi|
+14|Spray Pan|Zero zuccheri|200 g|2.19|Freschi|
+14|Buitoni|Pasta brisée light, pizza rettangolare o sfoglia delicata|230/385 g|1.29|Freschi|
+14|Exquisa|Pasta sfoglia|275 g x 2|1.49|Freschi|Prezzo totale per 2 pezzi
+14|Piada del Borgo|Tradizionale o olio extra vergine di oliva|360 g|1.29|Freschi|
+15|Triticum|Pinsa Cesare|250 g x 2|2.49|Freschi|
+15|Beretta|Club Sandwich cotto e crescenza o pollo e bacon|160 g|1.99|Freschi|
+15|Iris|Tramezzino proteico bresaola e formaggio o tonno e salsa greca|150 g|1.69|Freschi|
+15|Biraghi|Biraghini|250 g|3.99|Freschi|
+15|Biraghi|Petali sottili|80 g|1.49|Freschi|
+15|Consilia|Grana Padano grattugiato DOP|100 g|1.59|Freschi|
+15|Ferrari|Granmix pecorino grattugiato|100 g|1.69|Freschi|
+15|Latteria Soresina|Parmigiano Reggiano grattugiato|80 g|1.99|Freschi|
+15|Latteria Soresina|Topolino senza lattosio|270 g|2.99|Freschi|
+15|Président|Emmental|200 g|2.49|Freschi|
+15|Bel Paese|Fette pecora e capra|120 g|1.99|Freschi|
+15|Galbani|Galbanino fette tonde|120 g|1.59|Freschi|
+15|Président|Emmental fette|140 g|1.99|Freschi|
+15|Agriform|Asiago DOP a fette|100 g|1.19|Freschi|
+15|Camoscio d'Oro|Fette morbidissime|150 g|2.39|Freschi|
+15|Leerdammer|Fette|200 g|2.69|Freschi|
+15|Sottilette|Fila e Fondi|200 g|1.99|Freschi|
+15|Parmareggio|Fettine al Parmigiano Reggiano|150 g|1.19|Freschi|
+15|Philadelphia|Vegetale|145 g|1.99|Freschi|
+15|Philadelphia|Original|100 g|0.99|Freschi|
+15|Philadelphia|Yogurt alla greca|175 g|1.99|Freschi|
+15|Exquisa|Formaggio fresco cremoso Light|175 g|1.19|Freschi|
+15|Milk|Fiocchi di latte con yogurt|150 g|1.19|Freschi|
+15|Exquisa|Fiocchi di latte senza lattosio HighPro|175 g|1.49|Freschi|
+15|Galbani|Crema Bel Paese|175 g|1.39|Freschi|
+15|Longo|2 spiedini boscaiolo speck|195 g|2.79|Freschi|
+15|Longo|2 tomini boscaiolo al bacon|200 g|2.49|Freschi|
+15|Nonno Nanni|Robiola|100 g|1.19|Freschi|
+15|Osella|Linea High Protein|125 g|1.79|Freschi|
+15|Ioveg|Tofu affumicato|175 g|2.99|Freschi|
+15|Galbani|Dolcelatte gorgonzola porzionato|150 g|1.99|Freschi|
+15|Galbani|Certosa con fermenti del kefir|165 g|1.99|Freschi|
+15|Granarolo|Stracchino kefir|160 g|1.79|Freschi|
+15|Valsoia|Il Morbidino|100 g|1.19|Freschi|
+15|Nonno Nanni|Stracchino classico|250 g|2.99|Freschi|
+15|Vallelata|Ricotta|100 g x 2|1.59|Freschi|
+15|Valcolatte|Ricottine senza lattosio|90 g x 2|1.39|Freschi|
+15|Valcolatte|Ricottata|250 g|1.49|Freschi|
+15|Circe|Ricotta di latte di bufala|150 g|1.49|Freschi|
+16|Circe|Stracciatella di latte di bufala|150 g|2.49|Freschi|
+16|Galbani|Santa Lucia burrata|120 g|1.59|Freschi|
+16|Francia|Stracciatella di burrata|140 g|1.69|Freschi|
+16|Gutti|Ovoline di latte di bufala|500 g|6.99|Freschi|
+16|Fattorie degli Alburni|Ciliegine 100% latte italiano|250 g|2.19|Freschi|
+16|Buoni Sapori|Mozzarella di latte di bufala|50 g x 5|3.19|Freschi|
+16|Vallelata|Bocconcini ripieni con crema di latte|130 g|2.49|Freschi|
+16|Buoni Sapori|Perle di latte|140 g|1.19|Freschi|
+16|Valcolatte|Fiordilatte|200 g x 3|3.99|Freschi|
+16|Galbani|Santa Lucia mozzarella senza lattosio|100 g x 3|2.69|Freschi|
+16|Fiorucci|Quanto Basta prosciutto crudo|80 g|1.69|Freschi|
+16|Prealpi|Pizzottella|250 g|1.99|Freschi|
+16|Citterio|Taglio Fresco in leggerezza prosciutto cotto|100 g|1.99|Freschi|
+16|Consilia|Prosciutto cotto a fette|120 g|1.69|Freschi|
+16|Beretta|Fresca Salumeria prosciutto cotto alla brace|120 g|2.99|Freschi|
+16|Beretta|Prosciutto toscano DOP 18 mesi|90 g|3.99|Freschi|
+16|Senfter|Speck Alto Adige IGP|100 g|1.99|Freschi|
+16|Aia|Aequilibrium prosciutto crudo|80 g|2.49|Freschi|
+16|Consilia|Coppa|100 g|1.99|Freschi|
+16|Fiorucci|Quanto Basta salame Milano|75 g|1.29|Freschi|
+16|Citterio|Merenda salame rustico|30 g|0.69|Freschi|
+16|Citterio|Merenda salame Milano o ungherese|30 g|0.69|Freschi|
+16|Beretta|Fresca Salumeria mortadella Bologna IGP|120 g|1.69|Freschi|
+16|Aia|Aequilibrium petto di pollo|130 g|1.69|Freschi|
+16|Aia|Aequilibrium petto di tacchino|120 g|1.69|Freschi|
+16|Beretta|Pollo arrosto senza antibiotici|110 g|2.19|Freschi|
+16|Beretta|Bresaola punta d'anca IGP|70 g|2.99|Freschi|
+16|Rigamonti|Bresaola 100% italiana ATM|90 g|3.99|Freschi|
+16|Valsoia|Gran Affettati gusto speck, gusto bresaola o gusto crudo|90 g|2.99|Freschi|
+16|Fiorucci|Pallina tacchino, prosciutto cotto o mortadella|150 g|1.29|Freschi|
+16|San Vincenzo|Salsiccia a spicchio dolce o piccante|150 g|2.99|Freschi|
+16||Mini Jamón Serrano|1 kg|19.99|Freschi|
+16|Rovagnati|Dadini di prosciutto cotto|90 g|0.99|Freschi|
+16|Negroni|Stick di guanciale|100 g|1.49|Freschi|
+16|Beretta|Bacon x Burger|40 g|1.39|Freschi|
+16|Citterio|Bacon Burger|40 g x 2|1.99|Freschi|
+16|Furlotti|Francobolli di pancetta dolce o affumicata|100 g|1.29|Freschi|
+16|Beretta|Bresaola a julienne|70 g|1.99|Freschi|
+16|Aia|Würstel Wudy Maxipack|1 kg|3.49|Freschi|
+16|Aia|Würstel Wudy farciti formaggio|150 g|0.69|Freschi|
+17|Aia|Würstel Wudy Extra Gusto|220 g|1.49|Freschi|
+17|Fiorucci|Würstel Pollì|100 g|0.49|Freschi|
+17|Wuber|Würstel 38 svervelade, brat, krainer o selection|240 g|2.99|Freschi|
+17|Citterio|Wuoi? würstel di puro suino|100 g|0.59|Freschi|
+17|Beretta|Salamini classici, piccanti, affumicati o tartufo|85 g|1.69|Freschi|
+17|Gran Terre|Snack&Vai salame e tocchetti di Masi|50 g|1.29|Freschi|
+17|Gran Terre|Snack&Vai cotto e taralli o mortadella e taralli|50 g|0.99|Freschi|
+17|Arborea|Latte UHT senza lattosio scremato o parzialmente scremato|1 l|0.99|Freschi|
+17|Coraya|Bastoncini di mare|180 g|2.49|Freschi|
+17|Monesia|Carpaccio di pesce spada|150 g|4.99|Freschi|
+17|Granarolo|Latte UHT scremato 100% italiano|1 l|1.29|Freschi|
+17|Centrale del Latte di Roma|Latte UHT intero|1 l|0.99|Freschi|
+17|Fattoria Latte Sano|Latte di filiera ESL 1% grassi|1 l|1.39|Freschi|
+17|Orasì|Bevanda di avena con calcio|1 l|1.49|Freschi|
+17|Alpro|Drink mandorla|1 l|1.99|Freschi|
+17|Alpro|Bevanda di soia ricca in proteine|1 l|1.99|Freschi|
+17|Valsoia|Bevanda di avena zero zuccheri|1 l|1.49|Freschi|
+17|Valsoia|Bevanda di riso zero zuccheri|1 l|1.69|Freschi|
+17|Skipper|Bevanda vegetale di avena banana, fragola o vaniglia|1 l|1.99|Freschi|
+17|Danone Activia|Kefir bianco, fragola, mango o mirtillo|280 g|0.99|Freschi|
+17|Milk|Latte Matcha|350 g|1.49|Freschi|
+17|Nestlé|I Love Kefir 0% bianco o multifrutti|100 g x 6|1.99|Freschi|
+17|Centrale del Latte di Roma|Latte e cacao UHT|200 ml x 3|1.29|Freschi|
+17|Cameo|Ciobar Now|270 g|1.59|Freschi|
+17|Parmalat|Yogurt intero vellutato|125 g x 8|2.69|Freschi|
+17|Vipiteno|Yogurt frutta assortita intero o magro|125 g x 8|2.49|Freschi|
+17|Fattoria Scaldasole|Yogurt bio Teddi vari gusti|115 g x 2|1.49|Freschi|
+17|Nestlé|I Love Kefir Split|125 g x 2|1.49|Freschi|
+17|Bontà Viva|Yogurt avena e noci bifidus|125 g x 4|1.49|Freschi|
+17|Arborea|Kefir Yayo senza lattosio bianco, mirtillo, fragola o avena e noci|140 g|0.79|Freschi|
+17|Danone|Skyr bianco, vaniglia, fragola, pesca o albicocca|150 g|0.89|Freschi|
+17|Milk|Kefir colato greco bianco, vaniglia o frutti rossi|150 g|0.99|Freschi|
+17|Müller|Yogurt bianco intero o zero|500 g|1.39|Freschi|
+17|Alpro|Yogurt soia o avena vaniglia, pesca o bianco|400 g|1.69|Freschi|
+17|Fruttolo|Fragola e banana, mela e pera o pesca e albicocca|50 g x 12|2.49|Freschi|
+17|Perugina|Vortici panna e cioccolato|90 g x 4|1.99|Freschi|
+17|Centrale del Latte di Roma|Budino cacao o creme caramel|100 g x 2|0.99|Freschi|
+17|Centrale del Latte di Roma|Panna cotta cacao o caramello|100 g x 2|0.99|Freschi|
+17|Galak|Snack|26 g x 4|0.99|Freschi|
+17|Nestlé Lindahls|Snack barretta proteica cocco|40 g x 3|1.99|Freschi|
+18|Findus|Piselli Novelli|1 kg|3.59|Surgelati|
+18|Orogel|Misto Benessere|450 g|1.99|Surgelati|
+18|Orogel|Friarielli Cubello foglia più|600 g|1.59|Surgelati|
+18|Orogel|Virtù di Zuppa ceci e lenticchie o orzo e funghi|500 g|2.49|Surgelati|
+18|Findus|Minestrone Tradizione con legumi, 5 minuti o passato|600 g|2.99|Surgelati|
+18|Findus|Minestrone Tradizione con pasta|450 g|2.99|Surgelati|
+18|Casa Ottaviani|Tocchetti d'asparagi|170 g|1.39|Surgelati|
+18|Asiago Food|Funghi porcini|750 g|9.99|Surgelati|
+18||Misto funghi con porcini|450 g|2.49|Surgelati|
+18|Asiago Food|Mirtilli di bosco|300 g|2.99|Surgelati|
+18|Arbi|Condiscoglio classico o pomodoro|450 g|3.99|Surgelati|
+18|Artik|Gamberi sgusciati|150 g|2.49|Surgelati|
+18|Findus|Fiori di merluzzo d'Alaska|500 g|7.99|Surgelati|
+18|Ficacquario|Filetti di passera|1 kg; sgocc. 750 g|5.49|Surgelati|
+18|Meno 30|Filetti di sogliola|300 g|3.99|Surgelati|
+18|Frosta|Filetti Gustosi di merluzzo pomodoro e patate|320 g|4.49|Surgelati|
+18|Findus|Burger Bistrò salmone|170 g|3.99|Surgelati|
+18|Findus|Burger di merluzzo d'Alaska prezzemolo e limone|170 g|2.99|Surgelati|
+18|Findus|Croccole classiche, spinaci o semi|200/216 g|2.69|Surgelati|
+18|Frosta|Filetti di platessa croccante|230 g|2.99|Surgelati|
+18|Findus|Bastoncini al limone|250 g|2.99|Surgelati|
+18|Garbo|Happy Mix|500 g|2.99|Surgelati|
+18|Aia|Cotoletta di pollo|280 g|2.19|Surgelati|
+18|Valsoia|Sticks gusto pollo|200 g|2.99|Surgelati|
+18|Itaci|Ravioli cinesi maiale, pollo e verdure|230 g|2.49|Surgelati|
+18|Itaci|Ravioli cinesi con verdure|230 g|2.49|Surgelati|
+18|Pizzoli|Patate We Love extra fini|750 g|1.69|Surgelati|
+18|Itaci|Pane cinese|300 g|1.99|Surgelati|
+18|Buitoni|Bella Napoli 3 pizze|900 g|4.99|Surgelati|
+18|Italpizza|Pizza Numero Uno Margherita|435 g|2.79|Surgelati|
+18|Cameo|Pizza Ristorante vari tipi|310/365 g|2.49|Surgelati|
+18|Buitoni|Pizza Margherita senza glutine|360 g|3.99|Surgelati|
+18|McCain|Forno Express|500 g|2.49|Surgelati|
+18|Algida|Cornetto Classico|480 g|4.49|Surgelati|
+18|Magnum|Classici mandorle, bianco, pistacchio, bianco e mandorle|294/300/308 g|3.49|Surgelati|
+18||Coppa del Nonno classica|390 g|3.49|Surgelati|
+18|Algida|Viennetta vaniglia|320 g|3.49|Surgelati|
+19|Felce Azzurra|Ammorbidente ambra e vaniglia o classico|2 l|1.99|Igiene e casa|
+19|Vidal|Bagnoschiuma argan oil, energy sport, white musk o milky vanilla|600 ml|1.69|Igiene e casa|
+19|Spuma di Sciampagna|Sapone di Marsiglia|430 ml|1.99|Igiene e casa|
+19|Kaloderma|Crema mani gelée 100 ml o burro vegetale mani 175 ml||1.99|Igiene e casa|
+19|Old Spice|Deo stick Captain, Epic Legend o Wolfthorn|50 ml|2.99|Igiene e casa|
+19|Labello|Burro cacao classico o rosé|5.5 ml|1.79|Igiene e casa|
+19|Parodontax|Dentifricio original, ultra clean o whitening|75 ml|2.49|Igiene e casa|
+19|Proraso|Schiuma da barba vari tipi|400/300 ml|1.99|Igiene e casa|
+19|Proraso|Dopobarba balsamo pelli sensibili o lozione rinfrescante|100 ml|3.99|Igiene e casa|
+19|Wilkinson|Extra Essentials 3|4 + 2 rasoi|2.99|Igiene e casa|
+19|Lines Seta Ultra|Assorbenti ali 48 pezzi più 11 notte o notte 44 pezzi; lungo 36 più 11 notte||5.99|Igiene e casa|
+19|Tempo|Box 70 fazzoletti Natural&Soft||1.99|Igiene e casa|
+19|Nicky|Asciugatutto Limone 2 rotoli||1.99|Igiene e casa|
+19|Perla|Bobina Comprami 600 strappi||3.99|Igiene e casa|
+19|Sole|Detersivo lana e delicati vari tipi|1 l|1.49|Igiene e casa|
+19|Omino Bianco|Detersivo lavatrice 35 lavaggi color, igienizzante o muschio|1.4 l|2.99|Igiene e casa|
+19|Fabuloso|Ammorbidente concentrato blu cocco, magnolia o vaniglia|1 l|1.99|Igiene e casa|
+19|Fabuloso|Profumatore bucato|730 ml|3.99|Igiene e casa|
+19|Omino Bianco|Disinfettante liquido 900 ml, polvere 450 g o 10 idrocaps||2.29|Igiene e casa|
+19|Smac|Express Spray vari tipi|650 ml|1.49|Igiene e casa|
+19|Vetril|Trigger|650 ml|1.69|Igiene e casa|
+19|Scala|Detersivo liquido piatti limone o agrumi|750 ml|0.69|Igiene e casa|
+19|Citrosil|Disinfettante pavimenti|900 ml|1.69|Igiene e casa|
+19|Emulsio|Cera Facile classico, cotto, parquet o semi rest|725 ml|5.99|Igiene e casa|
+19|WC Net|Gel disinfettante vari tipi|700 ml|1.49|Igiene e casa|
+19|Vileda|Colors 4 panni in microfibra XL||2.99|Igiene e casa|
+19|Vileda|2 pagliette inox più 1 gratis||0.99|Igiene e casa|
+19|Air Wick|Fresh Matic ricarica fresia e lavanda|250 ml|2.99|Igiene e casa|
+19|Le Chat Excellence|Croccantini gatto adult o sterilised|1.5 kg|5.99|Animali|
+19|Special Dog Excellence|Monoproteico crocchette maiale, merluzzo o salmone|3 kg|8.49|Animali|
+19|Le Chat Excellence|Bocconcini manzo e salmone o anatra e coniglio|100 g x 4|1.49|Animali|
+19|Purina One|Bocconcini Sterilcat salmone e zucchine, junior pollo, pollo e manzo o appetito difficile|85 g x 4|2.59|Animali|
+19|Gourmet Gold|Mousse o dadini|85 g x 12|5.99|Animali|
+19|Felix|Ghiottonerie o Le Preferite varietà|85 g x 10|4.49|Animali|
+19|Special Dog Excellence|Adult bocconcini agnello o coniglio|400 g|0.69|Animali|
+19|Almo Nature|Gatto Daily salmone o manzo|100 g|0.59|Animali|
+19|Gourmet|Nature's Creations vari tipi|85 g|0.99|Animali|
+19|Sanicat|Diamonds lettiera profumata al silicio|5 l|5.99|Animali|
+20|De Cecco|Pasta di semola Limited Edition mezzi rigatoni, pennoni rigati, spaghettoni o quadrati|500 g|0.69|Alimentari|BLACK
+20|Fini|Gran Classici tortelloni carne, ricotta e spinaci o prosciutto crudo|250 g x 2|1.99|Alimentari|BLACK
+20|Mare Aperto|Tonno in olio di oliva|70 g x 8|3.99|Alimentari|BLACK
+20|Lavazza|Caffè Crema e Gusto Classico|250 g x 2|5.99|Alimentari|BLACK
+20|De Cecco|Passata di pomodoro Classica|700 g|0.79|Alimentari|BLACK
+20|Casa Modena|Prosciutto cotto alta qualità Buon Appetito|125 g|0.99|Alimentari|BLACK
+20|Viva la Mamma|Lasagne al ragù|1.3 kg|7.99|Alimentari|BLACK
+20|Kellogg's|Coco Pops barchette o risetti|580/600 g|2.99|Alimentari|BLACK
+20|Dal Colle|Pandora|750 g|2.99|Alimentari|BLACK
+20|Pavesini|Bipack|200 g|2.99|Alimentari|BLACK
+20|Delta|Yogurt greco bianco 0% grassi|150 g x 4|1.99|Alimentari|BLACK
+20|Sottilette|Classiche|400 g|2.79|Alimentari|BLACK
+20|San Francesco|Prosciutto crudo più morsa e coltello|6.8 kg|49.99|Alimentari|BLACK
+20|Tenderly|Carta igienica Chilometrica 12 rotoli||4.49|Igiene e casa|BLACK
+20|Coccolino|Detersivo lavatrice Odor Protection o Ultra Clean 54 lavaggi|2.16 l|4.99|Igiene e casa|BLACK

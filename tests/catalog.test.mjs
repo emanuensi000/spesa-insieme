@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {activeOffers} from '../public/core.js';
-const catalog=JSON.parse(await readFile(new URL('../public/data/offers.json',import.meta.url),'utf8'));
+const catalog=JSON.parse(await readFile(new URL('./fixtures/catalog-20001.json',import.meta.url),'utf8'));
 test('il catalogo Al costo copre le 20 pagine e le offerte Iper Day del solo 23 novembre',()=>{
   assert.equal(catalog.store_group,'Casal Bertone - Fonte Nuova - Guidonia');
   assert.equal(catalog.flyers[0].id,'20001');
@@ -63,8 +63,8 @@ test('ogni prodotto ha un ritaglio locale e una zona selezionabile dentro la pag
 
 test('le foto delle offerte scadute restano consultabili senza rientrare nel catalogo attivo',async()=>{
   const archive=JSON.parse(await readFile(new URL('../public/data/archived-offers.json',import.meta.url),'utf8'));
-  assert.equal(archive.offers.length,577);
-  assert.ok(archive.offers.every(o=>o.valid_until==='2026-11-12'));
+  assert.equal(archive.offers.filter(o=>o.valid_until==='2026-11-12').length,577);
+  assert.ok(archive.offers.every(o=>o.valid_until<='2026-11-23'));
   assert.ok(catalog.offers.every(o=>o.flyer_url.includes('/20001-')));
   for(const source of archive.sources)for(const file of source.files){
     const bytes=await readFile(new URL('../public/'+source.folder.slice(2)+'/'+file.name,import.meta.url));

@@ -1,0 +1,115 @@
+{
+  "url": "https://www.ipertriscount.it/volantini/946-gran-risparmio",
+  "pdf_url": "https://www.ipertriscount.it/index.php?option=com_myegojwt&view=flyer&id=946&pdf=1&Itemid=0",
+  "store_group": "Casal Bertone - Fonte Nuova - Guidonia - Viterbo",
+  "valid_from": "2026-11-24",
+  "valid_until": "2026-12-01",
+  "pdf_note": "PDF scaricato dal collegamento ufficiale.",
+  "files": [
+    {
+      "name": "page-01.jpg",
+      "bytes": 204698,
+      "sha256": "45b83b3fca994ffc330ed8a4b544081ecb5651468d579928a981264b9f42010c"
+    },
+    {
+      "name": "page-02.jpg",
+      "bytes": 239525,
+      "sha256": "ac8f4ba33eaf4744ccd3bf9ffe32315d04312e1aa641abf029fbb4ca568c7cc5"
+    },
+    {
+      "name": "page-03.jpg",
+      "bytes": 239158,
+      "sha256": "728e6d07484265bfc55cf43c954c9a6b8b6a9e32971a2d8627349240564841d9"
+    },
+    {
+      "name": "page-04.jpg",
+      "bytes": 247656,
+      "sha256": "52651841e9d9d22324c4ecf53c610747766cd7867c105c59bf83f38edcc244b4"
+    },
+    {
+      "name": "page-05.jpg",
+      "bytes": 237555,
+      "sha256": "2f955a02e2403b5d15319e5bced7dba7bd577513aa72e21439a0a7b9abe5cf9c"
+    },
+    {
+      "name": "page-06.jpg",
+      "bytes": 205049,
+      "sha256": "dbbba798ac31bc04f727b0ff26f41caced95384b8b7b091d11bd81da9cb217d7"
+    },
+    {
+      "name": "page-07.jpg",
+      "bytes": 184310,
+      "sha256": "8e0912e5047b4a7a6341a4c65753c53e7dc54de8a9759b9a43d6430b9e32507f"
+    },
+    {
+      "name": "page-08.jpg",
+      "bytes": 188102,
+      "sha256": "3c487a28ff568860227726e2a06d9c52782f9e89cd1100aedd2cbcac7d46f4bc"
+    },
+    {
+      "name": "page-09.jpg",
+      "bytes": 217278,
+      "sha256": "ba6e4947615b48fa7f265da299b4e3cf44afa600435d22900d9e60eabd653b4d"
+    },
+    {
+      "name": "page-10.jpg",
+      "bytes": 202755,
+      "sha256": "2712964670698a03b383a13542c860602655948e5e8fb205e26530e3997c5bb9"
+    },
+    {
+      "name": "page-11.jpg",
+      "bytes": 194049,
+      "sha256": "0b13a81ef841da8870cc8eca123014c9a4e90f52cdc2e0ce244b1765e9799015"
+    },
+    {
+      "name": "page-12.jpg",
+      "bytes": 199061,
+      "sha256": "b23900636016e6b24cd8d6a0a320c8da62c463e2e5b9863964528ad5b3d0d90b"
+    },
+    {
+      "name": "page-13.jpg",
+      "bytes": 200297,
+      "sha256": "74ecb060accf504276606c5c5393a6c0171433c2d6c203e542b2615165860a02"
+    },
+    {
+      "name": "page-14.jpg",
+      "bytes": 225509,
+      "sha256": "ba26a919b2432f91a4248ac1c9d432565280e44b6d98a7bd3ad2322c23a59d31"
+    },
+    {
+      "name": "page-15.jpg",
+      "bytes": 216386,
+      "sha256": "286fac5b75a999615d9692a5a9ed4ada24ca3a1820503df11eac65ce8859f3ac"
+    },
+    {
+      "name": "page-16.jpg",
+      "bytes": 227281,
+      "sha256": "8c428c7c364c19cea8e9f49e48209736ce0c127590407acc2278d83236effbb7"
+    },
+    {
+      "name": "page-17.jpg",
+      "bytes": 230296,
+      "sha256": "f7b17a697c7747d98904275abf4ff83eac9a7559207b340c56d75bd856bcd857"
+    },
+    {
+      "name": "page-18.jpg",
+      "bytes": 244235,
+      "sha256": "bc49b529f5341817faac1b50097342ba547ca551c60d03d7b7e857d839f6e95e"
+    },
+    {
+      "name": "page-19.jpg",
+      "bytes": 224701,
+      "sha256": "8fd6005f7e3b02a20d0a27b2b3144105b1bec4f8274e80054b485b62e620d853"
+    },
+    {
+      "name": "page-20.jpg",
+      "bytes": 235598,
+      "sha256": "5ed608030b619038fb59a9402ae308a0a1a992b1e2a60a194b990beaee32b0d9"
+    },
+    {
+      "name": "volantino.pdf",
+      "bytes": 4409504,
+      "sha256": "579297875ccc9152d1b66461229afe8d565e559b157478dba12bd630afddee5a"
+    }
+  ]
+}

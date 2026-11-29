@@ -15,7 +15,8 @@ async function upload(page,value=backup()){
 
 test('FUN-401 — slider liste: selezione, persistenza, tastiera, overflow e testo sicuro',async({page},testInfo)=>{
  await local(page);await page.goto('/shopping.html');
- const names=['Spesa settimanale','Cena con amici','<b>Casa</b>','Weekend fuori porta','Prodotti per la dispensa','Pranzo in ufficio'];
+ // Abbastanza card da produrre overflow anche con i font più compatti su desktop.
+ const names=['Spesa settimanale','Cena con amici','<b>Casa</b>','Weekend fuori porta','Prodotti per la dispensa','Pranzo in ufficio','Colazione per tutta la famiglia','Scorte per il prossimo mese','Spesa per la casa al mare'];
  for(let i=0;i<names.length;i++){
   if(i)await page.getByRole('button',{name:'+ Nuova lista',exact:true}).click();
   await page.getByLabel('Nome della lista').fill(names[i]);await page.getByRole('button',{name:'Crea la lista'}).click();
@@ -23,7 +24,7 @@ test('FUN-401 — slider liste: selezione, persistenza, tastiera, overflow e tes
  const slider=page.getByRole('group',{name:'Scegli la lista della spesa'}),chips=slider.getByRole('button');
  await expect(chips).toHaveCount(names.length);
  await expect(page.locator('select#shopping-lists')).toHaveCount(0);
- await expect(slider.getByRole('button',{name:names[5],exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(slider.getByRole('button',{name:names.at(-1),exact:true})).toHaveAttribute('aria-pressed','true');
  expect(await slider.evaluate(node=>node.scrollWidth>node.clientWidth)).toBe(true);
  const first=slider.getByRole('button',{name:names[0],exact:true});await first.focus();
  await page.keyboard.press('End');await expect(chips.last()).toBeFocused();

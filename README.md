@@ -1,6 +1,6 @@
 # OrganAIzer
 
-**Release 0.3.0 (16 novembre 2026).** Guida rapida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia cumulativa: [RELEASE_NOTES.md](RELEASE_NOTES.md). Il backup può ora essere ripristinato dalla pagina Impostazioni in **modalità locale**, dopo conferma e convalidazione del file (escluso il ripristino dello storico scontrini).
+**Release 0.3.5 (29 novembre 2026).** Ripristinato il volantino touch **Gran Risparmio!**, valido dal 24 novembre al 1° dicembre: 578 offerte mappate sulle 20 pagine. Guida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 Checklist di prodotto: [1.000 requisiti spuntabili](docs/REQUISITI_1000.md), divisi in funzionalità, UX/UI e robustezza. Verifiche e copertura effettiva: [piano test, regressioni e collaudo grafico](docs/PIANO_TEST_APP.md). La checklist comprende anche sviluppi futuri; il piano distingue i test già automatici dai collaudi browser ancora manuali.
 
@@ -8,11 +8,13 @@ OrganAIzer è una PWA in italiano pensata per organizzare impegni, attività e s
 
 **Stato implementato:** nuova schermata di accesso, home a quattro card, barra flottante Home / Profilo / Impostazioni, modalità locale, attività ricorrenti, agenda, spese con quote/rimborsi e collegamento alla Spesa. Il backend additivo e i flussi di login sono nel repository; la disponibilità condivisa richiede l’applicazione della migrazione e l’abilitazione dei provider nel progetto Supabase. Vedere [funzioni e attivazione](docs/IMPLEMENTAZIONE.md) per stato e limiti.
 
-Il modulo Spesa conserva catalogo delle offerte Ipertriscount del gruppo **Casal Bertone - Fonte Nuova - Guidonia**, volantino e condivisione storica tramite link privato. L'edizione corrente non comprende Viterbo, come indicato nella fonte ufficiale. I requisiti della base esistente sono in [docs/REQUISITI_SPESA.md](docs/REQUISITI_SPESA.md).
+Il modulo Spesa conserva il catalogo Ipertriscount di **Casal Bertone**, nell'edizione corrente insieme a Fonte Nuova, Guidonia e Viterbo, con aggiunta immediata dal volantino e condivisione tramite link privato. I prezzi e le foto delle edizioni precedenti restano nello storico. I requisiti della base sono in [docs/REQUISITI_SPESA.md](docs/REQUISITI_SPESA.md).
+
+Il download giornaliero acquisisce le immagini, ma non riconosce automaticamente nomi e prezzi. Il deploy ora verifica il catalogo risultante **dopo** l'integrazione dello scarico: una nuova edizione senza prodotti e aree revisionate viene bloccata, mantenendo il sito già pubblicato. La trascrizione di questa edizione è in `data/catalogo-946-20261121.txt`, le aree in `data/flyer-boxes-946-20261121.json`, il compilatore in `scripts/compile_catalog_946_20261121.py`. Il controllo non trasforma le successive edizioni in cataloghi automaticamente.
 
 Frontend statico senza dipendenze runtime, pubblicabile su GitHub Pages. Database Supabase con funzioni PostgreSQL. Volantino scaricato e trascritto visivamente, senza API a pagamento.
 
-## Stato della prima versione
+## Base storica (edizione precedente)
 
 - Lista: creazione, quantità modificabili con +/− o numero da 1 a 99, spunta, rimozione e condivisione del link. Le unità uguali sono raggruppate; prezzo unitario e subtotale restano visibili. Le modifiche di un gruppo si salvano insieme nella coda offline, usando le operazioni già supportate dal database.
 - Sincronizzazione: ogni 30 secondi quando la pagina è visibile, con operazioni idempotenti e coda offline. Gli aggiornamenti avvengono senza messaggi di stato nell'intestazione.

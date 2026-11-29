@@ -47,6 +47,10 @@ def publish(archive, public):
         for key in ('valid_from', 'valid_until'):
             if key in previous[0]:
                 flyer[key] = previous[0][key]
+        # Il PDF ufficiale può cambiare byte senza cambiare le pagine: conserva
+        # le aree già revisionate, aggiornando soltanto i riferimenti locali.
+        for product in catalog.get('offers', []):
+            product['local_page'] = flyer['local_pages'][product['page'] - 1]
     destination = public / 'flyers' / folder
     shutil.copytree(archive / folder, destination, dirs_exist_ok=True)
     catalog.update(flyers=[flyer], store_group=flyer['store_group'], discovered_at=manifest['downloaded_at'])

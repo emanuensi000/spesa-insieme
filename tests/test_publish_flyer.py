@@ -11,6 +11,23 @@ import offers
 
 
 class PublishFlyerTests(unittest.TestCase):
+    def test_same_images_keep_touch_regions_when_download_folder_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);archive=root/'archive';public=root/'public';folder='946-'+'b'*16
+            (archive/folder).mkdir(parents=True);(public/'data').mkdir(parents=True)
+            page=archive/folder/'page-01.jpg';page.write_bytes(b'verified page')
+            region=[.1,.2,.3,.4]
+            flyer={'id':'946','title':'Reviewed edition','url':'same-url','pages':['same-image'],'store_group':'same-group'}
+            product={'id':'item','page':1,'region':region,'price':.45,'local_page':'./flyers/old/page-01.jpg'}
+            offers.write_catalog({'flyers':[flyer],'offers':[product],'completeness':'reviewed','reviewed_pages':[1]},public/'data/offers.json')
+            offers.write_catalog({'target_store':offers.TARGET_STORE,'downloaded_at':'now','flyers':[{**flyer,'archive_folder':folder,'files':[{'path':page.name,'sha256':hashlib.sha256(page.read_bytes()).hexdigest()}]}]},archive/'manifest.json')
+            publish(archive,public)
+            current=offers.read_catalog(public/'data/offers.json')
+            self.assertEqual(current['completeness'],'reviewed')
+            self.assertEqual(current['offers'][0]['region'],region)
+            self.assertEqual(current['offers'][0]['price'],.45)
+            self.assertEqual(current['offers'][0]['local_page'],current['flyers'][0]['local_pages'][0])
+
     def test_new_edition_archives_products_and_rejects_corrupt_download(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

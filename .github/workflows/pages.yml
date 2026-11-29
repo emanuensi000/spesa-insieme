@@ -55,6 +55,8 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5
+      - name: Verifica che il volantino pubblicato sia touch
+        run: python scripts/verify_interactive_catalog.py dist/data/offers.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
