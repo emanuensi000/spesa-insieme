@@ -2,6 +2,8 @@
 
 ## Resilienza della schedule — 29 novembre 2026
 
+Estensione successiva: **33 test Python**, inclusi fonte ufficiale alternativa della medesima sede, indirizzo verificato nel `main`, card delle promozioni, query del volantino e normalizzazione del riferimento solo per immagini identiche. La build da push non esegue più un secondo download dal sito; quella da schedule consuma l'artifact riuscito.
+
 La suite Python comprende ora **27 test**. I nuovi casi coprono card con etichetta di Casal Bertone ma senza link alle sedi, dash e maiuscole, nomi parziali non autorizzati, percorsi `/item/17`, recupero di un elenco inizialmente incompleto, persistenza della diagnostica e blocchi con verifica del visitatore. Il workflow scarica il volantino solo dopo il successo dei test e conserva una diagnostica in caso di errore: una risposta del sito non riconoscibile non equivale a un download riuscito.
 
 ## Volantino touch 0.3.5 — 29 novembre 2026

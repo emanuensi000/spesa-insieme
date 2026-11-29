@@ -20,13 +20,20 @@ class PublishFlyerTests(unittest.TestCase):
             flyer={'id':'946','title':'Reviewed edition','url':'same-url','pages':['same-image'],'store_group':'same-group'}
             product={'id':'item','page':1,'region':region,'price':.45,'local_page':'./flyers/old/page-01.jpg'}
             offers.write_catalog({'flyers':[flyer],'offers':[product],'completeness':'reviewed','reviewed_pages':[1]},public/'data/offers.json')
-            offers.write_catalog({'target_store':offers.TARGET_STORE,'downloaded_at':'now','flyers':[{**flyer,'archive_folder':folder,'files':[{'path':page.name,'sha256':hashlib.sha256(page.read_bytes()).hexdigest()}]}]},archive/'manifest.json')
+            offers.write_catalog({'target_store':offers.TARGET_STORE,'downloaded_at':'now','flyers':[{**flyer,'store_group':'Casal Bertone – Fonte Nuova – Guidonia – Viterbo','archive_folder':folder,'files':[{'path':page.name,'sha256':hashlib.sha256(page.read_bytes()).hexdigest()}]}]},archive/'manifest.json')
             publish(archive,public)
             current=offers.read_catalog(public/'data/offers.json')
             self.assertEqual(current['completeness'],'reviewed')
             self.assertEqual(current['offers'][0]['region'],region)
             self.assertEqual(current['offers'][0]['price'],.45)
             self.assertEqual(current['offers'][0]['local_page'],current['flyers'][0]['local_pages'][0])
+            self.assertEqual(current['offers'][0]['store_group'],current['flyers'][0]['store_group'])
+            # Anche a URL invariato, pixel nuovi non possono riutilizzare le vecchie aree.
+            offers.write_catalog({'offers':[],'local_pages':[]},public/'data/archived-offers.json')
+            manifest=offers.read_catalog(archive/'manifest.json');page.write_bytes(b'changed page')
+            manifest['flyers'][0]['files'][0]['sha256']=hashlib.sha256(page.read_bytes()).hexdigest()
+            offers.write_catalog(manifest,archive/'manifest.json');publish(archive,public)
+            self.assertEqual(offers.read_catalog(public/'data/offers.json')['offers'],[])
 
     def test_new_edition_archives_products_and_rejects_corrupt_download(self):
         with tempfile.TemporaryDirectory() as temp:

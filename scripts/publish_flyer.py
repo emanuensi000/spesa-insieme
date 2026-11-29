@@ -33,7 +33,12 @@ def publish(archive, public):
     catalog_path = public / 'data/offers.json'
     catalog = offers.read_catalog(catalog_path)
     previous = catalog.get('flyers', [])
-    unchanged = len(previous) == 1 and all(previous[0].get(key) == flyer.get(key) for key in ('url', 'pages', 'store_group'))
+    unchanged = len(previous) == 1 and all(previous[0].get(key) == flyer.get(key) for key in ('url', 'pages'))
+    if unchanged:
+        image_hashes = lambda value: {item['path']:item['sha256'] for item in value.get('files',[]) if item['path'].startswith('page-')}
+        old_hashes = image_hashes(previous[0])
+        if old_hashes and old_hashes != image_hashes(flyer):
+            unchanged = False
     if not unchanged:
         history_path = public / 'data/archived-offers.json'
         history = json.loads(history_path.read_text())
@@ -51,6 +56,7 @@ def publish(archive, public):
         # le aree già revisionate, aggiornando soltanto i riferimenti locali.
         for product in catalog.get('offers', []):
             product['local_page'] = flyer['local_pages'][product['page'] - 1]
+            product['store_group'] = flyer['store_group']
     destination = public / 'flyers' / folder
     shutil.copytree(archive / folder, destination, dirs_exist_ok=True)
     catalog.update(flyers=[flyer], store_group=flyer['store_group'], discovered_at=manifest['downloaded_at'])

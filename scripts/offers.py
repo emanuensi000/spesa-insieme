@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, parse_qs
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -140,14 +140,49 @@ def flyer_links(html, base=SOURCE):
     return sorted(flyer_cards(html, base))
 
 
+def store_flyer_cards(html):
+    """Promozioni della pagina ufficiale della sede, con indirizzo verificato."""
+    base = 'https://www.ipertriscount.it' + TARGET_STORE_PATH
+    tree = Tree(html)
+    mains = [node for node in tree.root.walk() if node.tag == 'main']
+    if not any(re.match(r'^Via\s+di\s+Portonaccio,?\s+72\b', node.text(), re.I)
+               for main in mains for node in main.walk() if node.tag in {'div','p','span'}):
+        raise FlyerNotFound('La pagina del negozio non conferma Via di Portonaccio 72.')
+    result = {}
+    for main in mains:
+        for card in main.walk():
+            if 'flyerlist-item' not in card.attrs.get('class','').split():
+                continue
+            candidates = set()
+            for link in card.walk():
+                if link.tag != 'a':
+                    continue
+                url = urljoin(base,link.attrs.get('href',''))
+                parsed = urlparse(url);query = parse_qs(parsed.query)
+                if query.get('view') == ['flyer'] and len(query.get('id',[])) == 1 and query['id'][0].isdigit():
+                    source_url(url)
+                    candidates.add('https://www.ipertriscount.it/punti-vendita?view=flyer&id='+query['id'][0])
+                elif re.search(r'/volantini/(?:item/)?\d+[-/]',parsed.path):
+                    candidates.add(source_url(url))
+            if len(candidates) > 1:
+                raise ValueError('La card delle promozioni del negozio contiene volantini discordanti.')
+            labels = [node.text() for node in card.walk() if node.tag=='div' and 'text-small' in node.attrs.get('class','').split()]
+            for url in candidates:
+                result[url] = labels[0] if len(labels)==1 else TARGET_STORE
+    if not result:
+        raise FlyerNotFound('Nessuna promozione disponibile nella pagina verificata di Casal Bertone.')
+    return result
+
+
 def parse_flyer(html, url, *, group_confirmed=False):
     tree = Tree(html)
     if not group_confirmed and not any(node.text() == GROUP for node in tree.root.walk() if node.tag in {"div", "p", "span"}):
         raise ValueError("La pagina del volantino non conferma il gruppo richiesto.")
     match = re.search(r"/volantini/(?:item/)?(\d+)[-/]", url)
-    if not match:
+    query = parse_qs(urlparse(url).query)
+    identifier = match[1] if match else (query.get('id',[''])[0] if query.get('view') == ['flyer'] else '')
+    if not identifier.isdigit():
         raise ValueError("Identificativo del volantino non riconosciuto.")
-    identifier = match[1]
     pages, pdf = {}, None
     for node in tree.root.walk():
         if node.tag == "img":
@@ -193,10 +228,10 @@ def fetch(url):
 def current_flyer_cards(diagnostics=None, attempts=3):
     """Riprova un elenco incompleto, senza aggirare blocchi o scegliere altre sedi."""
     records = []
-    def record(html, error):
+    def record(html, error, source=SOURCE):
         tree = Tree(html)
         nodes = list(tree.root.walk())
-        records.append({'attempt': len(records)+1, 'source': SOURCE, 'captured_at': now(),
+        records.append({'attempt': len(records)+1, 'source': source, 'captured_at': now(),
                         'error': str(error), 'http_status': getattr(error, 'code', None),
                         'html_sha256': hashlib.sha256(html.encode()).hexdigest(),
                         'titles': [node.text()[:200] for node in nodes if node.tag in {'title','h1'}][:8],
@@ -216,12 +251,23 @@ def current_flyer_cards(diagnostics=None, attempts=3):
             if any(marker in lower for marker in ['cf-chl-', '<title>just a moment', '<title>access denied', 'verifica di essere umano']):
                 raise ValueError('Il sito richiede una verifica del visitatore: scarico interrotto, senza aggirare il blocco.') from error
             if attempt == attempts-1:
-                raise
+                break
             print(f'Elenco senza una card verificabile di Casal Bertone: nuovo tentativo {attempt+2}/{attempts}.')
             time.sleep(5*(attempt+1))
         except (ValueError,OSError) as error:
             record(html,error)
             raise
+    # Non è una sede alternativa: è la pagina ufficiale dello stesso negozio.
+    store_url = 'https://www.ipertriscount.it' + TARGET_STORE_PATH
+    html = ''
+    try:
+        html = fetch(store_url)
+        cards = store_flyer_cards(html)
+        print('Elenco generale incompleto: volantini verificati nella pagina ufficiale di Casal Bertone.')
+        return cards
+    except (ValueError,OSError) as error:
+        record(html,error,store_url)
+        raise
 
 
 def read_catalog(path=CATALOG):

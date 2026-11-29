@@ -28,6 +28,12 @@ def detail(stamp='20261121091818'):
     ) + '<a href="/index.php?id=946&amp;pdf=1">PDF</a>'
 
 
+def store_page(address='Via di Portonaccio, 72'):
+    return (f'<main><div>{address}<br>00159 Roma</div><h2>Promozioni in corso</h2>'
+            '<div class="flyerlist-item flex-item"><a href="/punti-vendita?view=flyer&amp;id=946">'
+            '<h4>Gran Risparmio!</h4></a><div class="text-small text-col1">'+LABEL+'</div></div></main>')
+
+
 class FlyerDownloadTests(unittest.TestCase):
     def test_card_label_confirms_store_when_listing_omits_store_links(self):
         target=card().replace('<a href="/punti-vendita/17-negozio">Sede ufficiale</a>','')
@@ -56,8 +62,38 @@ class FlyerDownloadTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             with patch.object(offers,'fetch',return_value=card(935,'Ponte di Nona',5)) as fetch,patch.object(offers.time,'sleep'):
                 with self.assertRaises(offers.FlyerNotFound):offers.current_flyer_cards(Path(temporary))
-                self.assertEqual(fetch.call_count,3)
-            self.assertEqual(len(json.loads((Path(temporary)/'listing-diagnostics.json').read_text())['attempts']),3)
+                self.assertEqual(fetch.call_count,4)
+            self.assertEqual(len(json.loads((Path(temporary)/'listing-diagnostics.json').read_text())['attempts']),4)
+
+    def test_official_store_promotions_use_the_actual_query_link(self):
+        self.assertEqual(offers.store_flyer_cards(store_page()),{'https://www.ipertriscount.it/punti-vendita?view=flyer&id=946':LABEL})
+
+    def test_store_address_must_be_confirmed_in_main_content(self):
+        for html in [store_page('Via diversa, 17'),'<aside>Via di Portonaccio, 72</aside>'+store_page('Via diversa, 17')]:
+            with self.assertRaises(offers.FlyerNotFound):offers.store_flyer_cards(html)
+
+    def test_store_page_is_used_only_after_incomplete_listing_retries(self):
+        with patch.object(offers,'fetch',side_effect=['<p>In aggiornamento</p>']*3+[store_page()]) as fetch,patch.object(offers.time,'sleep'):
+            self.assertEqual(offers.current_flyer_cards(),{'https://www.ipertriscount.it/punti-vendita?view=flyer&id=946':LABEL})
+            self.assertEqual(fetch.call_args_list[-1].args[0],'https://www.ipertriscount.it'+offers.TARGET_STORE_PATH)
+
+    def test_detail_supports_official_store_query_urls(self):
+        flyer=offers.parse_flyer(detail(),'https://www.ipertriscount.it/punti-vendita?view=flyer&id=946',group_confirmed=True)
+        self.assertEqual(flyer['id'],'946');self.assertEqual(len(flyer['pages']),2)
+
+    def test_store_card_cannot_redirect_to_foreign_flyer_origins(self):
+        with self.assertRaises(ValueError):offers.store_flyer_cards(store_page().replace('/punti-vendita?view=flyer','https://evil.test/punti-vendita?view=flyer'))
+
+    def test_query_reference_is_canonicalized_only_for_the_same_reviewed_images(self):
+        query='https://www.ipertriscount.it/punti-vendita?view=flyer&id=946'
+        flyer=offers.parse_flyer(detail(),query,group_confirmed=True)
+        jpeg=(ROOT/'public/flyers/20001-20261112/page-01.jpg').read_bytes()
+        with tempfile.TemporaryDirectory() as temporary:
+            for same in [True,False]:
+                known={**flyer,'url':URL,'pages':flyer['pages'] if same else ['different-edition']}
+                with patch.object(offers,'current_flyer_cards',return_value={query:LABEL}),patch.object(offers,'fetch',return_value=detail()),patch.object(offers,'fetch_bytes',return_value=jpeg),patch.object(offers,'read_catalog',return_value={'flyers':[known]}):
+                    manifest=download.download_flyers(Path(temporary)/str(same))
+                self.assertEqual(manifest['flyers'][0]['url'],URL if same else query)
 
     def test_human_verification_page_is_reported_without_retry_or_bypass(self):
         with tempfile.TemporaryDirectory() as temporary:

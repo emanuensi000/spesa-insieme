@@ -160,6 +160,10 @@ Per scaricare il risultato: **Actions → Scarica volantini Casal Bertone → es
 
 Il riconoscimento usa l'ID sede 17 oppure il nome completo **Casal Bertone nel campo sede della singola card**, quando il sito omette i collegamenti ai negozi. Non basta trovare le parole nel testo della pagina e i collegamenti discordanti vengono rifiutati. Un elenco incompleto viene richiesto fino a tre volte, con attese di 5 e 10 secondi. In caso di errore viene conservato per 7 giorni l'artifact **diagnostica-volantini-casal-bertone**, con titoli, etichette e percorsi rilevati. Non vengono mascherati gli errori persistenti né aggirate eventuali verifiche del sito; il volantino interattivo già pubblicato resta disponibile.
 
+Se l'elenco generale resta incompleto, viene consultata la **pagina ufficiale dello stesso negozio** e verificato l'indirizzo Via di Portonaccio 72 nel contenuto principale. Vengono accettate soltanto le card delle sue promozioni, compresi i collegamenti ufficiali `?view=flyer&id=...`. Se le immagini coincidono con quelle già revisionate, il riferimento del catalogo e le aree touch vengono conservati.
+
+La pipeline Pages non ripete più lo scarico durante ogni push: le pubblicazioni del codice usano il catalogo revisionato nel repository; le pubblicazioni successive alla schedule usano esclusivamente l'artifact dell'esecuzione riuscita. Il download resta quindi separato dalla build dell'app.
+
 Lo stesso controllo può essere avviato con **Run workflow** oppure in locale:
 
 ```powershell

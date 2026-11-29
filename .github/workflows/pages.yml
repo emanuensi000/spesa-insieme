@@ -46,12 +46,11 @@ jobs:
           path: .cache/flyers-casal-bertone
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
-      - name: Scarica il volantino corrente per le altre pubblicazioni
-        if: github.event_name != 'workflow_run'
-        run: python scripts/offers.py download --output .cache/flyers-casal-bertone
       - run: npm run build
         env:
-          FLYER_ARCHIVE: .cache/flyers-casal-bertone
+          # Le release da push usano il catalogo revisionato nel repository.
+          # Solo la schedule riuscita fornisce un nuovo archivio verificato.
+          FLYER_ARCHIVE: ${{ github.event_name == 'workflow_run' && '.cache/flyers-casal-bertone' || '' }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5

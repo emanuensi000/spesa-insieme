@@ -35,6 +35,14 @@ def download_flyers(output):
     with TemporaryDirectory(prefix='casal-bertone-', dir=output.parent) as temporary:
         for url, label in sorted(cards.items()):
             flyer = offers.parse_flyer(offers.fetch(url), url, group_confirmed=True)
+            # La pagina negozio usa il link ufficiale ?view=flyer&id=... . Se le
+            # immagini sono esattamente quelle revisionate, mantieni il riferimento
+            # canonico già usato dal catalogo e annota il link effettivo della fonte.
+            for known in offers.read_catalog().get('flyers', []):
+                if known.get('id') == flyer['id'] and known.get('pages') == flyer['pages'] and known.get('url') != flyer['url']:
+                    flyer['source_detail_url'] = flyer['url']
+                    flyer['url'] = known['url']
+                    break
             flyer['store_group'] = label
             if len(flyer['pages']) > 100:
                 raise ValueError('Numero di pagine anomalo: verifica manuale richiesta.')

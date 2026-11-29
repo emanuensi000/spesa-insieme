@@ -2,6 +2,10 @@
 
 ## Elenco volantini non riconosciuto dalla schedule — 29 novembre 2026
 
+- Individuato anche un secondo download indipendente nella pipeline Pages: il job dei volantini `46285687269` riusciva mentre lo scarico duplicato nel job Pages falliva. Eliminata questa dipendenza: push e pubblicazioni manuali usano il catalogo revisionato; `workflow_run` usa l'artifact già scaricato con successo.
+- Aggiunto riferimento alternativo alla pagina ufficiale di Casal Bertone, con verifica dell'indirizzo nel contenuto principale e delle card «Promozioni in corso». Supportato il link ufficiale con query `view=flyer&id=946`, mantenendo il riferimento canonico del catalogo soltanto quando coincidono tutte le immagini già revisionate. L'etichetta del gruppo non determina più la perdita delle aree a parità di immagini.
+- Suite estesa a **33 test Python**, compresi indirizzo discordante, link esterni rifiutati, ricorso alla pagina negozio solo dopo l'elenco incompleto e conservazione delle mappe con riferimento equivalente.
+
 - Il job `46280186488` ha superato i test ma si è fermato allo scarico: «Nessun volantino verificato per Casal Bertone (sede 17)». Non era un errore del motore touch o della generazione delle pagine. Lo scarico contemporaneo locale riesce; il vecchio job non conservava i dettagli dell'elenco ricevuto, quindi non si attribuisce con certezza la causa a una modifica HTML o a una risposta temporanea.
 - Aggiunti riconoscimento controllato dell'etichetta della singola card senza collegamenti alle sedi, supporto ai percorsi `/punti-vendita/item/17-...`, confronto dei nomi completi e rifiuto delle card discordanti. Niente ricerca generica del nome nel testo globale.
 - Tre tentativi per elenchi senza una card verificabile; diagnostica strutturata dei titoli, delle etichette e dei percorsi. Un blocco con verifica del visitatore viene segnalato senza tentativi di aggiramento. Gli errori persistenti restano errori reali e non producono un falso download riuscito.
