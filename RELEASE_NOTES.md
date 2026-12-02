@@ -1,3 +1,8 @@
+## Aggiornamento manuale volantini
+
+- Aggiunto «Aggiorna volantini» nel modulo Spesa e nelle offerte: apre il workflow GitHub da avviare con «Run workflow» sul branch main, con un account autorizzato.
+- Invariato il controllo automatico quotidiano delle 08:00 (Europe/Rome).
+
 # OrganAIzer — cronologia delle versioni
 
 ## 0.3.8 — 29 novembre 2026
