@@ -108,12 +108,12 @@ test('quota esaurita nel ripristino: errore nel dialogo e archivio precedente in
 });
 
 for(const [id,repeat] of [['FUN-181','daily'],['FUN-182','weekly'],['FUN-183','monthly'],['FUN-184','bimonthly'],['FUN-185','quarterly'],['FUN-186','yearly'],['FUN-187','none']])test(`${id} — ricorrenza ${repeat} salvata e riaperta`,async({page})=>{
- await local(page);await page.getByRole('button',{name:'Aggiungi un impegno',exact:true}).click();
+ await local(page);await page.getByRole('button',{name:/Attività e turni/}).click();await page.locator('#module-add').click();
  await page.getByLabel('Titolo',{exact:true}).fill('Attività ricorrente');await page.locator('#entry-date').fill('2026-11-20');
  // Per rimuovere la ricorrenza partiamo da un elemento giornaliero già salvato.
  await page.locator('#entry-repeat').selectOption(repeat==='none'?'daily':repeat);
  await page.getByRole('button',{name:'Salva nel vostro spazio'}).click();
- await page.getByRole('button',{name:/Attività e turni/}).click();await page.getByRole('button',{name:'Modifica',exact:true}).click();
+ await page.getByRole('button',{name:'Modifica',exact:true}).click();
  if(repeat==='none'){
   await page.locator('#entry-repeat').selectOption('none');await page.getByRole('button',{name:'Salva nel vostro spazio'}).click();
   await page.getByRole('button',{name:'Modifica',exact:true}).click();

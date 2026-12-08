@@ -28,7 +28,8 @@ for (const path of ['/', '/shopping.html']) {
 
 test('editor: tastiera, focus confinato, Escape e ritorno al comando', async ({page}) => {
   await local(page);
-  const add = page.getByRole('button', {name:'Aggiungi un impegno', exact:true});
+  await page.getByRole('button', {name:/Attività e turni/}).click();
+  const add = page.locator('#module-add');
   await add.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', {name:'Facciamogli spazio.'});
@@ -49,7 +50,8 @@ test('editor: tastiera, focus confinato, Escape e ritorno al comando', async ({p
 
 test('creazione attività locale e persistenza dopo ricarica', async ({page}) => {
   await local(page);
-  await page.getByRole('button', {name:'Aggiungi un impegno', exact:true}).click();
+  await page.getByRole('button', {name:/Attività e turni/}).click();
+  await page.locator('#module-add').click();
   await page.getByLabel('Titolo', {exact:true}).fill('Controllo browser');
   await page.getByRole('button', {name:'Salva nel vostro spazio'}).click();
   await expect(page.locator('#editor-dialog')).not.toBeVisible();
@@ -77,7 +79,8 @@ test('lista locale, quantità, stato acquistato e persistenza', async ({page}) =
 test('focus visibile, movimento ridotto e comandi touch', async ({page}, testInfo) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await local(page);
-  const add = page.getByRole('button', {name:'Aggiungi un impegno', exact:true});
+  await page.getByRole('button', {name:/Attività e turni/}).click();
+  const add = page.locator('#module-add');
   await page.keyboard.press('Tab');
   await add.focus();
   const outline = await add.evaluate(node => getComputedStyle(node).outlineStyle);
