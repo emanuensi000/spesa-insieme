@@ -71,8 +71,8 @@ PASS indica implementazione e prova locale ove specificato; BLOCKED indica dipen
 | T13 | PASS | Quantità/check/rimozione e chiusure nella regressione; nuova sede, prezzo invalidato e reload nei test nuovi |
 | T14 | PASS locale / BLOCKED remoto | Migrazione 003 ripetuta su PGlite; token errato e accesso registro negati, test gruppi esistenti; due account remoti non utilizzati |
 | T15 | PASS locale | Nuovi casi desktop/mobile, screenshot per tre esiti e grouping; 360 px nel caso mobile; prima regressione 77/80, due assert intestazioni corretti, un crash Chromium; ricontrollo 66/66 e regressione completa successiva 80/80 |
-| T16 | PASS locale | 173 JavaScript, 57 Python, build; nessun lint/typecheck configurato nel progetto. Controllo finale CI da registrare dopo il push |
-| T17 | BLOCKED app completa | Deploy Pages e trigger workflow da verificare separatamente. Nessuna modifica di produzione Supabase o liste utente |
+| T16 | PASS locale | 173 JavaScript, 59 Python locali (57 nella prima CI), build; nessun lint/typecheck configurato nel progetto. CI e deploy Pages riusciti, run 48594828928 |
+| T17 | PASS deploy / BLOCKED app completa | Pages verificato con hash/versioni. Dispatch tentato una volta e negato 403; Edge e migrazione assenti (404). Nessuna modifica di produzione Supabase o liste utente |
 
 I test mock non attestano un import live. La migrazione 003 è stata eseguita solo sul PostgreSQL locale dei test; nessuna modifica al database remoto. Nessun nuovo PDF/immagine della fonte committato. Gli screenshot di QA usano prodotti sintetici e restano in `test-results/` ignorato da Git; la CI conserva quelli di errore.
 
@@ -81,3 +81,14 @@ I test mock non attestano un import live. La migrazione 003 è stata eseguita so
 Applicare migrazione 003 dopo 002 e distribuire la funzione con `FLYER_GITHUB_TOKEN` persistente. Istruzioni complete in [AGGIORNAMENTO_VOLANTINI.md](AGGIORNAMENTO_VOLANTINI.md). Il token GitHub della sessione non è un segreto runtime persistente; la lettura dei segreti Actions è stata negata (403), non sono stati estratti valori. Non è disponibile accesso amministrativo Supabase. Verifica read-only remota: GET `/functions/v1/refresh-flyers` → HTTP 404; POST read-only `/rest/v1/rpc/shopping_offer_schema_version` → HTTP 404. Entrambi assenti al controllo del 10 dicembre. È stata cercata una fonte alternativa: la pagina pubblica DoveConviene corrisponde all’indirizzo ma non fornisce un’edizione corrente verificabile; Cedigros espone un PDF della stessa insegna senza un collegamento verificato alla sede specifica, quindi non è stato importato. Anche gli URL ufficiali senza www richiedono verifica nel runner. Per sbloccare le fonti serve una sorgente ufficiale accessibile per Ipertriscount oppure la revisione consentita della nuova edizione; per Conad occorre completare associazioni foto/geometrie senza ridurre il controllo esistente.
 
 Il deploy frontend è autorizzato esplicitamente dall’utente. Il processo di release segue `main` → workflow Pages, senza bypass di branch protection. Esiti commit/run e verifica pubblicazione vanno aggiunti nel verbale di deploy.
+
+
+## Verbale di deploy osservato
+
+- Commit funzionale **`a3476870c7692b9c3a68cb95b77f614974431dd5`** su `main`, push riuscito senza force. Nessuna PR: pubblicazione diretta esplicitamente autorizzata dall’utente, branch non protetto.
+- [Run Pages **48594828928**](https://github.com/emanuensi000/spesa-insieme/actions/runs/48594828928): source/build/deploy **SUCCEEDED**, pubblicazione completata il 10 dicembre alle **16:39:17 UTC**. Prima CI: **173 JavaScript, 57 Python, 80 E2E**; altri due test Python di download/Retry-After aggiunti e superati successivamente (59 locali).
+- [App pubblicata](https://emanuensi000.github.io/spesa-insieme/): controllo HTTPS read-only **16:39:38 UTC**, footer `v0.3.9`, assenza del vecchio redirect al workflow; SHA-256 dei cataloghi serviti uguali alle versioni del manifest. 578 offerte Ipertriscount e 348 Conad conservate, **0 attive per ciascuna sede**. [Evidenza JSON](evidence/deployment-0.3.9.json).
+- Tentato **un solo dispatch live** di `flyers.yml` su `main` con UUID univoco. GitHub ha risposto **403 Resource not accessible by integration**. Nessun run di acquisizione avviato da questa sessione, nessun `run_id` da dichiarare per quel tentativo. La credenziale consente push e lettura run ma non Actions: write. Non sono state cercate scorciatoie per aggirare il rifiuto.
+- Il workflow è stato integrato nel branch predefinito e la schedule è configurata. Una futura run schedulata della nuova configurazione non è stata osservata durante questa consegna.
+- La nuova Edge Function e la migrazione 003 **non sono distribuite su Supabase**. Per l’operatività dall’app serve il provisioning iniziale documentato; nessun token persistente è stato generato o salvato da questa sessione.
+- Il verbale e i test aggiuntivi sono consegnati con un successivo commit; il relativo push ripercorre lo stesso deploy Pages. Non cambia la versione applicativa né i cataloghi.

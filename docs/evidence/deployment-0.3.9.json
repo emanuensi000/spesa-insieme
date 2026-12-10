@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-12-10T16:39:38.266417+00:00",
+  "url": "https://emanuensi000.github.io/spesa-insieme/",
+  "code_commit": "a3476870c7692b9c3a68cb95b77f614974431dd5",
+  "pages_run_id": 48594828928,
+  "pages_conclusion": "success",
+  "version_0_3_9_visible": true,
+  "github_refresh_redirect_present": false,
+  "stores": [
+    {
+      "store": "ipertriscount",
+      "sha256": "fed7d69800bd5e49c92623f2962eada0daa6d92b543b84e2a6a46fead32261fb",
+      "manifest_version_matches": true,
+      "offers": 578,
+      "active": 0
+    },
+    {
+      "store": "conad",
+      "sha256": "7542b4fc00edf0fbd3a3835fbc22896826d4f035bb056f2ef6070d03fc6285af",
+      "manifest_version_matches": true,
+      "offers": 348,
+      "active": 0
+    }
+  ],
+  "manual_dispatch": {
+    "status": "BLOCKED",
+    "http_status": 403,
+    "reason": "Resource not accessible by integration"
+  },
+  "supabase_provisioning": "BLOCKED: Edge function and schema version RPC returned HTTP 404"
+}
