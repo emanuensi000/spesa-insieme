@@ -1,6 +1,8 @@
 # OrganAIzer
 
-**Release 0.3.8 (29 novembre 2026).** Foto Conad separate dai prezzi e touch su prodotto e prezzo ([dettagli](docs/CONAD_FOTO_TOUCH.md)). Offerte in righe cliccabili e [prodotti consigliati](docs/PRODOTTI_CONSIGLIATI.md) dallo storico delle spese. Due negozi: Ipertriscount Casal Bertone (578 offerte revisionate, 20 pagine) e Spazio Conad Via Alberto Pollio 50 (348 offerte lette automaticamente, 40 pagine). Controllo quotidiano alle 08:00 italiane. Guida alla pubblicazione: [DEPLOY_GITHUB.md](DEPLOY_GITHUB.md); cronologia: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+**Release 0.3.9 (10 dicembre 2026).** Lista unica raggruppata per supermercato, snapshot delle offerte, trigger autenticato dall’app e cataloghi rivalidati anche nella PWA. Controlli alle 00:17, 06:17, 12:17 e 18:17 Europe/Rome (orari indicativi). [Architettura, provisioning e limiti live](docs/AGGIORNAMENTO_VOLANTINI.md) · [Report requisiti e test](docs/REPORT_VOLANTINI_0.3.9.md).
+
+**Stato reale:** cataloghi inclusi nei sorgenti scaduti (578 voci Ipertriscount e 348 Conad, zero offerte valide al 10 dicembre). Ipertriscount richiede verifica del visitatore; la nuova edizione Conad richiede revisione delle geometrie. Migrazione 003 e deploy della Edge Function con segreto runtime sono necessari per l’attivazione condivisa. La pubblicazione Pages da sola non li configura.
 
 Checklist di prodotto: [1.000 requisiti spuntabili](docs/REQUISITI_1000.md), divisi in funzionalità, UX/UI e robustezza. Verifiche e copertura effettiva: [piano test, regressioni e collaudo grafico](docs/PIANO_TEST_APP.md). La checklist comprende anche sviluppi futuri; il piano distingue i test già automatici dai collaudi browser ancora manuali.
 

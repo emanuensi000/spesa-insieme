@@ -1,9 +1,19 @@
-## Aggiornamento manuale volantini
+## Nota storica: precedente aggiornamento manuale volantini
 
 - Aggiunto «Aggiorna volantini» nel modulo Spesa e nelle offerte: apre il workflow GitHub da avviare con «Run workflow» sul branch main, con un account autorizzato.
 - Invariato il controllo automatico quotidiano delle 08:00 (Europe/Rome).
 
 # OrganAIzer — cronologia delle versioni
+
+## 0.3.9 — 10 dicembre 2026
+
+- Lista unica in sezioni per sede, selezione manuale, cambio negozio con invalidazione del vecchio prezzo e snapshot persistiti tramite migrazione additiva 003.
+- Pulsante Aggiorna volantini senza redirect GitHub: funzione server autenticata per owner/admin, registro durevole, cooldown, correlazione UUID, polling ed esiti verificati sui cataloghi pubblicati. Richiede provisioning Supabase separato.
+- Controlli quattro volte al giorno, risultato per sede indipendente, manifest pubblico con hash/versioni, errori e freschezza. Network-first dei JSON pubblici con fallback offline.
+- Gate prudenziale su copertura, prezzi/date e perdita di prodotti; conservazione dello snapshot precedente in caso di errore.
+- Limiti live espliciti: fonte Ipertriscount bloccata dalla verifica del visitatore; nuova edizione Conad non pubblicata per geometrie non verificate. Nessuna nuova offerta reale dichiarata importata.
+- Dettagli e stato QA: docs/REPORT_VOLANTINI_0.3.9.md.
+
 
 ## 0.3.8 — 29 novembre 2026
 
@@ -80,3 +90,10 @@
 
 - Gestione gruppi, accesso, attività, turni, appuntamenti, pagamenti condivisi, modulo Spesa, riepiloghi, offline e sincronizzazione Supabase predisposte.
 - Il funzionamento remoto dipende dalle migrazioni e dai provider Supabase attivati; vedere README e documenti di attivazione.
+
+### Ricerca volantini dalle liste della spesa
+
+- Nuovo comando «Cerca nuovi volantini» accanto ad «Apri spesa e volantino» e nella schermata offerte.
+- Ricerca e download delle edizioni ufficiali di Spazio Conad via Pollio 50 e Ipertriscount Casal Bertone, con scelta del negozio e dell'edizione, navigazione per pagine e aggiunta manuale dei prodotti dalle nuove pagine.
+- Corretto il riconoscimento del raggruppamento nella nuova pagina Ipertriscount. Le nuove edizioni conservano le offerte precedenti nello storico senza riutilizzarne prezzi o zone cliccabili.
+- L'avvio dall'app richiede la funzione Supabase `refresh-flyers` e un segreto GitHub server. Istruzioni in `docs/AGGIORNAMENTO_VOLANTINI.md`; il deploy Pages non attiva la funzione.

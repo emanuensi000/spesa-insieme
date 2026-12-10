@@ -65,3 +65,15 @@ class PublishFlyerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 publish(archive, public)
             self.assertEqual((public / 'data/offers.json').read_bytes(), before)
+
+    def test_conad_cannot_contaminate_iper_catalog(self):
+        # Conad has its own adapter and catalog; this legacy publisher is Iper-only.
+        from conad_flyers import STORE
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);archive=root/'archive';public=root/'public'
+            archive.mkdir();(public/'data').mkdir(parents=True)
+            offers.write_catalog({'offers':[{'id':'iper-product'}]},public/'data/offers.json')
+            before=(public/'data/offers.json').read_bytes()
+            offers.write_catalog({'target_store':STORE,'flyers':[{'id':'conad'}]},archive/'manifest.json')
+            with self.assertRaises(ValueError):publish(archive,public)
+            self.assertEqual((public/'data/offers.json').read_bytes(),before)

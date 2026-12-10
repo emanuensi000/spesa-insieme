@@ -156,7 +156,7 @@ test('FUN-286 FUN-295 FUN-296 FUN-297 — raggruppamento e stima mostrati nel ca
   const base=[{name:'Pane',price:.1,checked:true},{name:'Pane',price:.1,checked:true},{name:'Sale',price:.2,checked:false},{name:'Extra',price:null,checked:true}].map((p,i)=>({...p,id:crypto.randomUUID(),quantity:'1 kg',note:'',created_at:`2026-11-20T10:00:0${i}Z`}));
   localStorage.setItem('organaizer:v1',JSON.stringify({active:{id,token},lists:{[id]:{name:'Carrello test',base,pending:[],token,loaded:true,created:true,localOnly:true,historyOwner:'organaizer:local'}}}));
  });
- await page.goto('/shopping.html');await expect(page.locator('#items > li')).toHaveCount(3);
+ await page.goto('/shopping.html');await expect(page.locator('#items > li.item')).toHaveCount(3);
  await expect(page.locator('#estimate-total')).toContainText('0,40');
  await expect(page.locator('#estimate-detail')).toContainText('Da acquistare 0,20');await expect(page.locator('#estimate-detail')).toContainText('Già nel carrello 0,20');
  await expect(page.locator('#estimate-note')).toContainText('1 unità senza prezzo esclusa');

@@ -88,10 +88,10 @@ def store_id(value, base=SOURCE):
 
 
 def target_label(node):
-    if node.tag not in {'div', 'p', 'span'}:
+    if node.tag not in {'div', 'p', 'span'} or any(c.tag == 'a' for c in node.walk()):
         return False
     # Solo un nome completo nel campo sede della card, non parole nel testo globale.
-    return 'text-evidence' in node.attrs.get('class', '').split() and any(
+    return ('text-evidence' in node.attrs.get('class','').split() or bool(re.search(r'[-–—]',node.text()))) and any(
         ' '.join(part.casefold().split()) == 'casal bertone'
         for part in re.split(r'\s*[-–—]\s*', node.text()))
 

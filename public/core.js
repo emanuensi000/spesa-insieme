@@ -20,6 +20,7 @@ export function projectItems(base = [], operations = []) {
     const { kind, item_id: id, data } = operation;
     const previous = items.get(id);
     if (kind === 'add' && !previous) items.set(id, { ...data, id, checked: false, deleted: false });
+    if (kind === 'store' && previous && !previous.deleted) Object.assign(previous, {store_id:data.store_id || null,offer_id:null,price:null,valid_from:null,valid_until:null,conditions:null,note:''});
     if (kind === 'check' && previous && !previous.deleted) previous.checked = data.checked;
     if (kind === 'delete' && previous) previous.deleted = true;
   }
@@ -62,7 +63,7 @@ export function safeSourceUrl(value) {
 export function groupItems(items) {
   const groups = new Map();
   for (const item of items) {
-    const key = JSON.stringify([item.name,item.quantity,item.note,item.price,item.checked]);
+    const key = JSON.stringify([item.store_id,item.offer_id,item.name,item.quantity,item.note,item.price,item.checked]);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
   }
@@ -71,7 +72,7 @@ export function groupItems(items) {
 
 export function matchesOffer(item, offer) {
   const date = value => value.split('-').reverse().join('/');
-  return item.name === [offer.brand, offer.name].filter(Boolean).join(' ').trim().slice(0,160)
+  return (!item.store_id || item.store_id === offerStore(offer)) && (!item.offer_id || item.offer_id === offer.id) && item.name === [offer.brand, offer.name].filter(Boolean).join(' ').trim().slice(0,160)
     && item.price === (offer.price ?? null)
     && (item.note || '').startsWith(`Offerta dal ${date(offer.valid_from)} al ${date(offer.valid_until)} · pag. ${offer.page}`)
     && new RegExp(` · pag\\. ${offer.page}(?: ·|$)`).test(item.note || '');
@@ -85,4 +86,20 @@ export function cartEstimate(items) {
     checked: total(items.filter(item => item.checked)),
     unpriced: items.filter(item => !Number.isFinite(item.price)).length
   };
+}
+
+export const STORES = {
+  'ipertriscount-17': 'Ipertriscount · Casal Bertone, via di Portonaccio 72',
+  'conad-010154': 'Spazio Conad · via Alberto Pollio 50'
+};
+export function offerStore(offer) {
+  return offer?.store_id || (offer?.store_group?.startsWith('Spazio Conad') ? 'conad-010154' : offer?.store_group?.includes('Casal Bertone') ? 'ipertriscount-17' : null);
+}
+export function storeSections(items) {
+  const keys = [...new Set(items.map(i => i.store_id || ''))].sort((a,b) => {
+    const order = ['ipertriscount-17','conad-010154'];
+    const rank = k => order.includes(k) ? order.indexOf(k) : k ? 2 : 3;
+    return rank(a)-rank(b) || a.localeCompare(b);
+  });
+  return keys.map(id => ({id, name: STORES[id] || (id ? `Supermercato · ${id}` : 'Senza supermercato'), items: items.filter(i => (i.store_id || '') === id)}));
 }

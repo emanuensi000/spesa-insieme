@@ -44,7 +44,7 @@ def download_flyers(output):
                     flyer['url'] = known['url']
                     break
             flyer['store_group'] = label
-            if len(flyer['pages']) > 100:
+            if len(flyer['pages']) > 99:
                 raise ValueError('Numero di pagine anomalo: verifica manuale richiesta.')
             folder = Path(temporary) / flyer['id']
             folder.mkdir()

@@ -3,6 +3,9 @@ import hashlib
 import json
 import re
 import shutil
+import time
+from urllib.error import HTTPError, URLError
+from email.utils import parsedate_to_datetime
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,12 +13,14 @@ from urllib.parse import urlparse, parse_qs
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from catalog_quality import validate_candidate
+from store_config import STORES
 import offers
 from automatic_products import extract_pdf,ReviewRequired
 from conad_geometry import VERSION as GEOMETRY_VERSION
 
 STORE='Spazio Conad · Via Alberto Pollio 50, Roma'
-STORE_URL='https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154'
+STORE_URL=STORES['conad-010154']['landing_url']
 REQUESTED='Spazio-Conad-Fascia3-Bis'
 
 
@@ -24,13 +29,32 @@ def get(url, accept='text/html', limit=50_000_000):
     if parsed.scheme!='https' or parsed.hostname!='www.conad.it' or parsed.username or parsed.password:
         raise ValueError('Fonte Conad non consentita.')
     request=Request(url,headers={'Accept':accept,'User-Agent':'OrganAIzer/0.3 (+https://github.com/emanuensi000/spesa-insieme)'})
-    with urlopen(request,timeout=60) as response:
-        if urlparse(response.url).hostname!='www.conad.it':
-            raise ValueError('Reindirizzamento Conad fuori dominio.')
-        data=response.read(limit+1)
-    if len(data)>limit:
-        raise ValueError('Risorsa Conad troppo grande.')
-    return data
+    for attempt in range(3):
+        delay=2**attempt
+        try:
+            with urlopen(request,timeout=35) as response:
+                final=urlparse(response.url)
+                if final.hostname!='www.conad.it' or final.scheme!='https':
+                    raise ValueError('Reindirizzamento Conad fuori dominio HTTPS.')
+                content_type=response.headers.get('Content-Type','').split(';')[0].lower()
+                if accept=='application/pdf' and content_type not in {'application/pdf','application/octet-stream'}:
+                    raise ValueError('Content-Type Conad inatteso: non è un PDF.')
+                data=response.read(limit+1)
+                expected=response.headers.get('Content-Length')
+                if len(data)>limit or (expected and int(expected)!=len(data)):
+                    raise ValueError('Risorsa Conad troppo grande o incompleta.')
+                return data
+        except HTTPError as error:
+            if error.code not in {429,500,502,503,504} or attempt==2:raise
+            retry=error.headers.get('Retry-After') if error.headers else None
+            if retry:
+                try:delay=max(delay,int(retry))
+                except ValueError:delay=max(delay,(parsedate_to_datetime(retry)-datetime.now(ZoneInfo('UTC'))).total_seconds())
+                if delay>60:raise
+        except (URLError,TimeoutError,ConnectionError):
+            if attempt==2:raise
+        time.sleep(delay)
+    raise ValueError('Download Conad non completato.')
 
 
 def date_at(value):
@@ -88,6 +112,7 @@ def sync(public, *, html=None, pdf=None, today=None):
             'valid_from':data['valid_from'],'valid_until':data['valid_until'],'pages':pages,
             'local_pages':[f'{prefix}/page-{n:02d}.jpg' for n in range(1,len(document)+1)],'local_pdf':prefix+'/volantino.pdf'}
         products=extract_pdf(document,flyer)
+        quality=validate_candidate(products,flyer,previous.get('offers',[]))
         if not products:
             raise ReviewRequired('Nessun prodotto Conad riconosciuto: catalogo precedente conservato.')
         if any(not p.get('photo_region') or not p.get('touch_regions') for p in products):
@@ -102,7 +127,7 @@ def sync(public, *, html=None, pdf=None, today=None):
             destination=public/'flyers'/folder
             shutil.copytree(staging,destination,dirs_exist_ok=True)
         catalog={'schema_version':1,'target_store':STORE,'store_group':STORE,'source_revision':revision,'geometry_version':GEOMETRY_VERSION,'discovered_at':offers.now(),
-            'flyers':[flyer],'offers':products,'completeness':'automatic','reviewed_pages':[], 'promotions':[]}
+            'quality':quality,'flyers':[flyer],'offers':products,'completeness':'automatic','reviewed_pages':[], 'promotions':[]}
         archive_previous(previous,public,products if same_edition else None)
         offers.write_catalog(catalog,path)
     print(f'Conad 010154: {len(products)} prodotti letti automaticamente, {len(pages)} pagine.')

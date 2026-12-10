@@ -37,3 +37,13 @@ test('no-store, private e redirect non vengono memorizzati neppure per risorse s
   const w=await worker(options);await w.get('app.js');assert.deepEqual(w.writes,[]);
  }
 });
+
+test('cataloghi pubblici rivalidati anche con cache presente; fallback offline senza query casuali',async()=>{
+ const old={version:'old'};
+ for(const path of ['data/offers.json','data/conad-offers.json','data/refresh-status.json']){
+  const w=await worker({entries:[[origin+path,old]]});
+  assert.notEqual(await w.get(path),old);await w.get(path);
+  assert.deepEqual(w.requests,[origin+path,origin+path]);
+  const offline=await worker({offline:true,entries:[[origin+path,old]]});assert.equal(await offline.get(path),old);
+ }
+});

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "stores": [
+    {"store_id":"ipertriscount-17","brand":"Ipertriscount","name":"Casal Bertone","address":"Via di Portonaccio 72, 00159 Roma","source_id":"17","landing_url":"https://www.ipertriscount.it/punti-vendita/17-casal-bertone-via-di-portonaccio-72","listing_url":"https://www.ipertriscount.it/volantini","timezone":"Europe/Rome","enabled":true,"source_priority":["official_store","official_listing"]},
+    {"store_id":"conad-010154","brand":"Spazio Conad","name":"Via Alberto Pollio","address":"Via Alberto Pollio 50, 00159 Roma","source_id":"010154","landing_url":"https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154","timezone":"Europe/Rome","enabled":true,"source_priority":["official_store","official_linked_pdf"]}
+  ]
+}

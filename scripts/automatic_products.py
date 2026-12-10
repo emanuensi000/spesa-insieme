@@ -47,8 +47,9 @@ def extract_blocks(blocks, width, height, flyer, number):
         y0=max(0,min(price[1],description[1])-height*.012)
         x1=min(width,max(price[2],description[2])+width*.012)
         y1=min(height,max(price[3],description[3])+height*.012)
-        identity=f"{flyer['url']}|{number}|{index}|{name}|{price[5]}"
+        identity=f"{flyer['url']}|{number}|{index}|{name}"
         result.append({'id':hashlib.sha256(identity.encode()).hexdigest()[:24],
+            'store_id':flyer.get('store_id','ipertriscount-17'),'flyer_id':flyer.get('id'),'evidence':{'description':description[4],'price':price[4]},'confidence':None,
             'name':name,'brand':'','size':'','category':'Dal volantino','price':price[5],
             'unit_price':'','conditions':'Lettura automatica parziale: verifica prezzo, date, carta fedeltà e condizioni sulla pagina originale.',
             'valid_from':flyer['valid_from'],'valid_until':flyer['valid_until'],
@@ -58,7 +59,7 @@ def extract_blocks(blocks, width, height, flyer, number):
             'text_region':[x0/width,y0/height,(x1-x0)/width,(y1-y0)/height],
             'price_region':[price[0]/width,price[1]/height,(price[2]-price[0])/width,(price[3]-price[1])/height],
             'description_region':[description[0]/width,description[1]/height,(description[2]-description[0])/width,(description[3]-description[1])/height],
-            'extraction':'automatic'})
+            'revision':hashlib.sha256((name+'|'+price[4]+'|'+description[4]).encode()).hexdigest(),'extraction':'automatic'})
     return result
 
 

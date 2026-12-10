@@ -10,6 +10,7 @@ import * as recommendations from '../public/shopping-recommendations.js';
 // Exercise real event handlers and offline persistence with a minimal DOM adapter.
 class Element {
   constructor(tag='div') { this.tagName=tag; this.children=[]; this.style={}; this.dataset={}; this.value=''; this.open=false; this.listeners={}; this.classList={toggle(){}}; }
+  insertBefore(child,target) { this.children.splice(this.children.indexOf(target),0,child); }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children=children; }
   setAttribute(name,value) { this[name]=value; }
@@ -34,7 +35,7 @@ async function startApp({legacy=false, both=false, full=false}={}) {
   const memory=new Map([[legacy ? 'spesa-insieme:v1' : 'organaizer:v1',original]]);
   if(both) memory.set('spesa-insieme:v1',JSON.stringify({...stored,active:null,lists:{}}));
   let failStorage=full;
-  const context=vm.createContext({...core,...shoppingHistory,...recommendations,config:{},crypto:webcrypto,URLSearchParams,Intl,AbortSignal,
+  const context=vm.createContext({bindFlyerRefresh(){},Option:class extends Element {constructor(text,value){super('option');this.textContent=text;this.value=value;}},...core,...shoppingHistory,...recommendations,config:{},crypto:webcrypto,URLSearchParams,Intl,AbortSignal,
     document:{querySelector:selector=>nodes.get(selector),querySelectorAll:()=>[],createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text}),addEventListener(){}},
     navigator:{onLine:false},location:{hash:'',protocol:'http:',hostname:'test'},window:{addEventListener(){},visualViewport:{scale:1,addEventListener(){}}},
     localStorage:{getItem:key=>memory.get(key) ?? null,setItem:(key,value)=>{if(failStorage) throw Error('Full');memory.set(key,value);}},
@@ -54,20 +55,20 @@ test('tap sul volantino, quantità, acquisto, rimozione e riaggiunta mantengono 
   nodes.get('#page-hotspots').children[0].onclick();
   assert.equal(run('itemsNow().length'),1);
   assert.equal(nodes.get('#estimate-total').textContent,core.money(.75));
-  let controls=nodes.get('#items').children[0].children.find(n=>n.className==='item-meta').children[0];
+  let controls=nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='item-meta').children[0];
   controls.children[2].onclick();
   assert.equal(run('itemsNow().length'),2);
   assert.equal(nodes.get('#estimate-total').textContent,core.money(1.50));
-  controls=nodes.get('#items').children[0].children.find(n=>n.className==='item-meta').children[0];
+  controls=nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='item-meta').children[0];
   controls.children[1].value='4';controls.children[1].onchange();
   assert.equal(run('itemsNow().length'),4);
   assert.equal(nodes.get('#estimate-total').textContent,core.money(3.00));
-  nodes.get('#items').children[0].children.find(n=>n.className==='check').onclick();
-  assert.equal(nodes.get('#items').children.length,1);
-  assert.ok(nodes.get('#items').children[0].className.includes('collapsed'));
+  nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='check').onclick();
+  assert.equal(nodes.get('#items').children.filter(row=>row.dataset.itemId).length,1);
+  assert.ok(nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].className.includes('collapsed'));
   assert.equal(nodes.get('#done-items').children.length,0);
-  nodes.get('#items').children[0].children.find(n=>n.className==='item-info').children.find(n=>n.className==='item-toggle').onclick();
-  assert.ok(!nodes.get('#items').children[0].className.includes('collapsed'));
+  nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='item-info').children.find(n=>n.className==='item-toggle').onclick();
+  assert.ok(!nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].className.includes('collapsed'));
   assert.equal(run('itemsNow().filter(i=>i.checked).length'),4);
   assert.equal(nodes.get('#estimate-total').textContent,core.money(3.00));
   assert.equal(nodes.get('#page-hotspots').children[0]['aria-pressed'],'true');
@@ -159,7 +160,7 @@ test('la modifica di quantità viene annullata interamente se il salvataggio fal
   const {nodes,run,fail}=await startApp();
   nodes.get('#open-flyer').onclick();nodes.get('#page-hotspots').children[0].onclick();
   fail();
-  const controls=nodes.get('#items').children[0].children.find(n=>n.className==='item-meta').children[0];
+  const controls=nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='item-meta').children[0];
   controls.children[1].value='5';controls.children[1].onchange();
   assert.equal(run('itemsNow().length'),1);
   assert.equal(controls.children[1].value,1);
@@ -191,7 +192,7 @@ test('memoria piena durante la migrazione conserva intatta la coda precedente',a
 test('chiusura salva totale scontrino e foto, blocca le modifiche e permette una nuova lista',async()=>{
   const app=await startApp(),{nodes,run}=app;
   nodes.get('#open-flyer').onclick();nodes.get('#page-hotspots').children[0].onclick();
-  nodes.get('#items').children[0].children.find(n=>n.className==='check').onclick();
+  nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='check').onclick();
   nodes.get('#close-shopping').onclick();assert.equal(nodes.get('#checkout-amount').value,'0.75');
   nodes.get('#checkout-amount').value='0,70';
   await nodes.get('#checkout-form').onsubmit({preventDefault(){}});
@@ -246,7 +247,7 @@ test('i prodotti della precedente edizione conservano la propria foto, anche nel
   const date=d=>d.split('-').reverse().join('/');
   const item={id:'88888888-8888-4888-8888-888888888888',name:[old.brand,old.name].filter(Boolean).join(' '),quantity:old.size,price:old.price,checked:true,created_at:'2026-11-11T10:00:00Z',note:`Offerta dal ${date(old.valid_from)} al ${date(old.valid_until)} · pag. ${old.page}`};
   run(`state.base=[${JSON.stringify(item)}];state.pending=[];render();`);
-  const frame=nodes.get('#items').children[0].children.find(n=>n.className==='product-photo');
+  const frame=nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='product-photo');
   assert.equal(frame.children[0].src,old.local_page);
   nodes.get('#close-shopping').onclick();await nodes.get('#checkout-form').onsubmit({preventDefault(){}});
   assert.equal(app.snapshot().closure.receipt.items[0].photo.path,old.local_page);
@@ -255,7 +256,7 @@ test('i prodotti della precedente edizione conservano la propria foto, anche nel
 test('chiusura con memoria piena lascia la lista aperta e tutti i prodotti intatti',async()=>{
   const app=await startApp(),{nodes,fail,run}=app;
   nodes.get('#open-flyer').onclick();nodes.get('#page-hotspots').children[0].onclick();
-  nodes.get('#items').children[0].children.find(n=>n.className==='check').onclick();
+  nodes.get('#items').children.filter(row=>row.dataset.itemId)[0].children.find(n=>n.className==='check').onclick();
   nodes.get('#close-shopping').onclick();fail();
   await nodes.get('#checkout-form').onsubmit({preventDefault(){}});
   assert.equal(run('!!state.closure'),false);assert.equal(run('itemsNow().length'),1);
@@ -266,7 +267,7 @@ test('chiusura con memoria piena lascia la lista aperta e tutti i prodotti intat
 test('i prodotti spuntati vanno in fondo e tornano tra quelli da acquistare togliendo la spunta',async()=>{
   const {nodes,run}=await startApp();
   run("addItem('Latte'); addItem('Pane'); addItem('Uova');");
-  const rows=()=>nodes.get('#items').children;
+  const rows=()=>nodes.get('#items').children.filter(row=>row.dataset.itemId);
   const names=()=>rows().map(row=>row.children.find(n=>n.className==='item-info').children[0].textContent);
   const check=row=>row.children.find(n=>n.className==='check').onclick();
   check(rows()[0]);
@@ -282,9 +283,9 @@ test('i prodotti spuntati vanno in fondo e tornano tra quelli da acquistare togl
 test('la spunta è immediatamente salvata senza dissolvenze o attese prima del riordino',async()=>{
   const {nodes,run}=await startApp();
   run("addItem('Latte'); addItem('Pane');");
-  const row=nodes.get('#items').children[0];
+  const row=nodes.get('#items').children.filter(row=>row.dataset.itemId)[0];
   row.animate=()=>{throw Error('Non deve esserci una fase di sparizione prima del salvataggio');};
   row.children.find(n=>n.className==='check').onclick();
   assert.equal(run('itemsNow().filter(i=>i.checked).length'),1);
-  assert.ok(nodes.get('#items').children.at(-1).className.includes('collapsed'));
+  assert.ok(nodes.get('#items').children.filter(row=>row.dataset.itemId).at(-1).className.includes('collapsed'));
 });

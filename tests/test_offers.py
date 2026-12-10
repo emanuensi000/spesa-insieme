@@ -40,8 +40,9 @@ class OffersTests(unittest.TestCase):
             result = offers.read_catalog(catalog)
             self.assertEqual(result['flyers'][0]['store_group'], offers.GROUP)
             self.assertEqual(result['offers'], [])
+        self.assertEqual(offers.flyer_links(listing.replace(offers.GROUP, offers.GROUP + ' - Viterbo')), [URL])
         with self.assertRaises(ValueError):
-            offers.flyer_links(listing.replace(offers.GROUP, offers.GROUP + ' - Viterbo'))
+            offers.flyer_links(listing.replace(offers.GROUP, 'Viterbo - Altre sedi'))
 
     def test_csv_validation_and_atomic_failure(self):
         flyer = {'url': URL, 'pages': ['https://www.ipertriscount.it/page1.jpg']}

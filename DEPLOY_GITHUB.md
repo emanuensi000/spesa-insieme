@@ -1,3 +1,5 @@
+> Release 0.3.9: per attivare refresh autenticato e metadati negozio applicare anche la migrazione 003 e pubblicare la Edge Function. [Guida corrente](docs/AGGIORNAMENTO_VOLANTINI.md). Pages non configura Supabase.
+
 # Pubblicare OrganAIzer da un repository GitHub
 
 ## Stato del progetto collegato — verifica del 16 novembre 2026
@@ -43,3 +45,7 @@ L'app sarà su `http://127.0.0.1:4173`. La build pubblicabile è `dist/` (genera
 - Non sono stati eseguiti in questa consegna test end-to-end multi-dispositivo o un penetration test sul database remoto.
 - Occorrono privacy policy, informativa cookie adeguata al deployment, procedure GDPR (cancellazione/esportazione e conservazione), monitoraggio errori e test accessibilità, prima di vendere il servizio.
 - Il backup/ripristino della versione 0.3.0 copre gruppi e attività locali; lo storico della Spesa NON viene ripristinato, e i backup contenenti link condivisi vanno trattati come riservati.
+
+## Pulsante di aggiornamento volantini
+
+La ricerca su richiesta di Spazio Conad via Pollio e Ipertriscount Casal Bertone richiede anche la Edge Function `refresh-flyers` e il segreto server `FLYER_GITHUB_TOKEN`. Il deploy Pages non li configura. Seguire [attivazione e verifica](./docs/AGGIORNAMENTO_VOLANTINI.md). Il codice mantiene esplicito l’errore finché il servizio non è attivo.

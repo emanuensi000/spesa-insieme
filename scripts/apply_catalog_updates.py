@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 import offers
 
-DATA={'data/offers.json','data/conad-offers.json','data/archived-offers.json'}
+DATA={'data/offers.json','data/conad-offers.json','data/archived-offers.json','data/refresh-status.json'}
 
 
 def seal(root):
@@ -30,7 +30,7 @@ def apply(snapshot,public):
             raise ValueError('Percorso snapshot non consentito.')
         if hashlib.sha256((snapshot/name).read_bytes()).hexdigest()!=digest:
             raise ValueError('Checksum snapshot non valido.')
-    for name in DATA-{'data/archived-offers.json'}:
+    for name in DATA-{'data/archived-offers.json','data/refresh-status.json'}:
         if name not in files:continue
         new=offers.read_catalog(snapshot/name);old=offers.read_catalog(public/name)
         if name=='data/conad-offers.json' and new.get('geometry_version',0)<old.get('geometry_version',0):continue
@@ -44,6 +44,8 @@ def apply(snapshot,public):
         if any(p.get('photo_path') and p['photo_path'].removeprefix('./') not in files for p in new.get('offers',[])):
             raise ValueError('Snapshot privo di una foto prodotto.')
         offers.write_catalog(new,public/name)
+    if 'data/refresh-status.json' in files:
+        shutil.copy2(snapshot/'data/refresh-status.json', public/'data/refresh-status.json')
     history='data/archived-offers.json'
     if history in files:
         old=offers.read_catalog(public/history);new=offers.read_catalog(snapshot/history)

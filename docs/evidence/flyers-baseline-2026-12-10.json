@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-12-10T16:19:32.213125+00:00",
+  "request_id": "",
+  "run_id": null,
+  "status": "FAILED",
+  "stores": [
+    {
+      "store": "ipertriscount",
+      "status": "deferred",
+      "reason": "Ipertriscount richiede una verifica del visitatore. Controllo rinviato; catalogo precedente conservato.",
+      "version": "fed7d69800bd5e49c92623f2962eada0daa6d92b543b84e2a6a46fead32261fb",
+      "validated": 578,
+      "visible": 0,
+      "last_attempt": "2026-12-10T16:19:32.213125+00:00",
+      "last_successful_check": null,
+      "last_content_update": null
+    },
+    {
+      "store": "conad",
+      "status": "needs_review",
+      "reason": "Immagini Conad non tutte associate ai prodotti: nuova edizione da revisionare, senza ritagli dei soli prezzi.",
+      "version": "7542b4fc00edf0fbd3a3835fbc22896826d4f035bb056f2ef6070d03fc6285af",
+      "validated": 348,
+      "visible": 0,
+      "last_attempt": "2026-12-10T16:19:32.213125+00:00",
+      "last_successful_check": null,
+      "last_content_update": null
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> Aggiornato dalla release 0.3.9: vedere [configurazione corrente, orari e limiti](AGGIORNAMENTO_VOLANTINI.md). Il seguito documenta la precedente configurazione quotidiana.
+
 # Volantini e controllo quotidiano
 
 La schedule è `0 8 * * *` con `timezone: Europe/Rome`: ogni giorno alle 08:00 italiane, anche con ora legale. GitHub può ritardare l'avvio. Il nome storico del workflow resta **Scarica volantini Casal Bertone**, ma vengono controllati entrambi i negozi.

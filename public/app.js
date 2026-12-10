@@ -1,7 +1,8 @@
+import {bindFlyerRefresh} from './flyer-refresh.js';
 import config from './config.js';
 import {auth} from './auth.js';
 import {groupShoppingReferences,publishGroupList} from './shopping-groups.js';
-import { createSecret, parseLink, projectItems, activeOffers, availableOffers, romeDate, money, offerPrice, safeSourceUrl, safeLocalFlyer, groupItems, matchesOffer, cartEstimate } from './core.js';
+import { createSecret, parseLink, projectItems, activeOffers, availableOffers, romeDate, money, offerPrice, safeSourceUrl, safeLocalFlyer, groupItems, matchesOffer, cartEstimate, offerStore, storeSections, STORES } from './core.js';
 import {shoppingOwner, shoppingReceipts, validPhoto, shoppingFingerprint, createReceipt} from './shopping-history.js';
 import {recurringOffers} from './shopping-recommendations.js';
 
@@ -16,6 +17,7 @@ let toastTimer, blocked = false;
 let offerLimit = 24, openPage = null;
 let archivedOffers = [], closing = false;
 const storeCatalogs=new Map();
+let refreshReport=null;
 let selectedStore='ipertriscount';
 const expandedItems = new Set();
 function itemsNow() { return state ? projectItems(state.base, state.pending) : []; }
@@ -238,12 +240,13 @@ function render() {
 
 }
 function renderItems(container, items) {
-  const signature = JSON.stringify([items.map(i=>[i.id,i.name,i.quantity,i.note,i.price,i.checked]),[...expandedItems],!!state.closure,catalog.offers.length]);
+  const signature = JSON.stringify([romeDate(),items.map(i=>[i.id,i.store_id,i.offer_id,i.name,i.quantity,i.note,i.price,i.checked]),[...expandedItems],!!state.closure,catalog.offers.length]);
   if (container.dataset.renderSignature === signature) return;
   container.dataset.renderSignature = signature;
-  const previous = new Map(Array.from(container.children, row => [row.dataset.itemId, {rect:row.getBoundingClientRect?.(), checked:row.dataset.checked, moving:row.dataset.moving === 'true'}]));
+  const previous = new Map(Array.from(container.children).filter(row=>row.dataset.itemId).map(row => [row.dataset.itemId, {rect:row.getBoundingClientRect?.(), checked:row.dataset.checked, moving:row.dataset.moving === 'true'}]));
   const focusedId = document.activeElement?.classList?.contains('check') ? document.activeElement.closest('.item')?.dataset.itemId : null;
-  const groups = groupItems(items).sort((a,b) => Number(a[0].checked) - Number(b[0].checked));
+  const sections = storeSections(items);
+  const groups = sections.flatMap(section => groupItems(section.items).sort((a,b) => Number(a[0].checked) - Number(b[0].checked)));
   const reordered = groups.some(group => previous.has(group[0].id) && previous.get(group[0].id).checked !== String(group[0].checked));
   const animateReorder = reordered && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   container.replaceChildren(...groups.map(group => {
@@ -261,12 +264,20 @@ function renderItems(container, items) {
     check.onclick = () => { expandedItems.delete(item.id); enqueueMany(group.map(unit => ({kind:'check',item_id:unit.id,data:{checked:!item.checked}}))); };
     const info = document.createElement('div'); info.className = 'item-info';
     const name = document.createElement('span'); name.className = 'item-name'; name.textContent = item.name; info.append(name);
-    const detail = document.createElement('span'); detail.className = 'item-detail'; detail.textContent = [item.quantity, item.price != null ? `${money(item.price)} per ${itemOffer(item)?.size === 'al kg' ? 'kg' : itemOffer(item)?.size === '100 g' ? 'etto' : 'pezzo'}` : '', item.note].filter(Boolean).join(' · '); info.append(detail);
+    const detail = document.createElement('span'); detail.className = 'item-detail'; detail.textContent = [item.quantity, item.price != null ? `${money(item.price)} per ${itemOffer(item)?.size === 'al kg' ? 'kg' : itemOffer(item)?.size === '100 g' ? 'etto' : 'pezzo'}` : '', item.valid_until && item.valid_until < romeDate() ? 'Offerta scaduta · prezzo non verificato' : '', item.note].filter(Boolean).join(' · '); info.append(detail);
+    if (!state.closure) {
+      const select = document.createElement('select'); select.setAttribute('aria-label', `Supermercato di ${item.name}`);
+      select.append(new Option('Senza supermercato',''), ...Object.entries(STORES).map(([id,label]) => new Option(label,id)));
+      if(item.store_id && !STORES[item.store_id])select.append(new Option(item.store_id,item.store_id));
+      select.value=item.store_id||'';
+      select.onchange=()=>enqueueMany(group.map(unit=>({kind:'store',item_id:unit.id,data:{store_id:select.value||null}})));
+      info.append(select);
+    }
     const savedPhoto=photoFor(item),photo = productPhoto(savedPhoto?{name:item.name,brand:'',local_page:savedPhoto.path,region:savedPhoto.region}:itemOffer(item)); if (photo) li.append(photo); else { const placeholder = document.createElement('span'); placeholder.className = 'item-placeholder'; placeholder.textContent = '✳'; placeholder.setAttribute('aria-hidden','true'); li.append(placeholder); } li.append(info);
     const controls = document.createElement('div'); controls.className = 'quantity-controls';
     const minus = document.createElement('button'); minus.textContent = '−'; minus.setAttribute('aria-label', `Diminuisci quantità di ${item.name}`); minus.disabled = group.length <= 1; minus.onclick = () => enqueue('delete', group.at(-1).id, {});
     const amount = document.createElement('input'); amount.type = 'number'; amount.min = '1'; amount.max = '99'; amount.step = '1'; amount.value = group.length; amount.inputMode = 'numeric'; amount.setAttribute('aria-label', `Quantità di ${item.name}`);
-    const copyUnit = () => { const id = crypto.randomUUID(); return [{kind:'add',item_id:id,data:{name:item.name,quantity:item.quantity,note:item.note,price:item.price,created_at:new Date().toISOString()}}, ...(item.checked ? [{kind:'check',item_id:id,data:{checked:true}}] : [])]; };
+    const copyUnit = () => { const id = crypto.randomUUID(); return [{kind:'add',item_id:id,data:{...item,created_at:new Date().toISOString()}}, ...(item.checked ? [{kind:'check',item_id:id,data:{checked:true}}] : [])]; };
     const setAmount = value => {
       if (!Number.isInteger(value) || value < 1 || value > 99) { amount.value = group.length; toast('Inserisci una quantità intera da 1 a 99.'); return; }
       const operations = value < group.length ? group.slice(value).map(unit => ({kind:'delete',item_id:unit.id,data:{}})) : Array.from({length:value-group.length},copyUnit).flat();
@@ -288,7 +299,18 @@ function renderItems(container, items) {
     li.append(check);
     return li;
   }));
+  for (const section of sections) {
+    const first = groups.find(g => (g[0].store_id || '') === section.id)?.[0];
+    const target = [...container.children].find(row => row.dataset.itemId === first?.id);
+    if (!target) continue;
+    const header = document.createElement('li'); header.className = 'store-section';
+    const remaining = section.items.filter(i => !i.checked).length;
+    const estimate = cartEstimate(section.items);
+    header.textContent = `${section.name} · ${remaining} da acquistare / ${section.items.length} totali · stima ${money(estimate.total)}${estimate.unpriced ? ` (${estimate.unpriced} senza prezzo)` : ''}`;
+    container.insertBefore(header, target);
+  }
   for (const row of container.children) {
+    if(!row.dataset.itemId)continue;
     const old = previous.get(row.dataset.itemId), before = old?.rect;
     if (!before || !row.animate || !(animateReorder || old?.moving)) continue;
     const after = row.getBoundingClientRect();
@@ -333,7 +355,7 @@ function addItem(name, quantity = '', offer = null) {
   const date = value => value.split('-').reverse().join('/');
   const title = offer ? [offer.brand, name].filter(Boolean).join(' ') : name;
   const note = offer ? `Offerta dal ${date(offer.valid_from)} al ${date(offer.valid_until)} · pag. ${offer.page}${offer.discount_percent ? ` · sconto ${offer.discount_percent}%` : ''}${offer.conditions ? ` · ${offer.conditions}` : ''}` : '';
-  return enqueue('add', crypto.randomUUID(), { name: title.trim().slice(0,160), quantity: quantity.trim(), note: note.slice(0,500), price: offer?.price ?? null, created_at: new Date().toISOString() });
+  return enqueue('add', crypto.randomUUID(), { name: title.trim().slice(0,160), quantity: quantity.trim(), note: note.slice(0,500), price: offer?.price ?? null, store_id: offer ? offerStore(offer) : ($('#manual-store')?.value || null), offer_id: offer?.id ?? null, valid_from: offer?.valid_from ?? null, valid_until: offer?.valid_until ?? null, conditions: offer?.conditions ?? null, created_at: new Date().toISOString() });
 }
 async function sync(target=link) {
   const list=target&&database.lists[target.id];
@@ -354,6 +376,10 @@ async function sync(target=link) {
     if (!list.loaded) {
       const snapshot = await rpc('read_shared_list', credentials);
       receiveSnapshot(snapshot,list); list.created = true; list.loaded = true; persist();
+    }
+    if(list.pending.some(op=>op.kind==='store'||(op.kind==='add'&&op.data.store_id))){
+      try{if(await rpc('shopping_offer_schema_version',{})!==3)throw Error();}
+      catch{throw Error('Per sincronizzare il supermercato occorre applicare la migrazione 003 sul server. Le modifiche restano in coda, senza invio.');}
     }
     let count = 0;
     while (list.pending.length && count++ < 50) {
@@ -515,6 +541,7 @@ async function loadCatalog() {
     if (!response.ok) throw new Error(); catalog = await response.json();storeCatalogs.set('ipertriscount',catalog);
     try{const conad=await fetch('./data/conad-offers.json',{cache:'no-cache'});if(conad.ok)storeCatalogs.set('conad',await conad.json());}catch{}
     try{const archive=await fetch('./data/archived-offers.json');if(archive.ok)archivedOffers=(await archive.json()).offers||[];}catch{}
+    try {const status=await fetch('./data/refresh-status.json',{cache:'no-cache'});if(status.ok)refreshReport=await status.json();} catch {}
     configureCatalog();
   } catch { $('#catalog-status').textContent = 'Impossibile caricare le offerte. Riprova quando torna la connessione.'; $('#flyer-note').textContent = 'Il volantino è disponibile sul sito ufficiale.'; }
 }
@@ -525,6 +552,7 @@ function configureCatalog(){
     $('#offer-category').replaceChildren(new Option('Tutti i reparti',''));
     $('#offer-page').replaceChildren(new Option('Tutte le pagine',''));$('#page-jump').replaceChildren();
     $('#flyer-pages').replaceChildren();$('#promotions').replaceChildren();$('#pdf-link').hidden=true;$('#flyer-link').hidden=true;$('#open-flyer').disabled=true;
+    renderFreshness();
     const categories = [...new Set((catalog.offers ?? []).map(o => o.category))].sort();
     for (const category of categories) { const option = document.createElement('option'); option.value = category; option.textContent = category; $('#offer-category').append(option); }
     renderOffers(); render();
@@ -648,7 +676,7 @@ for (const close of document.querySelectorAll('dialog .close')) close.onclick = 
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; $('#install').hidden = false; });
 $('#install').onclick = async () => { if (installPrompt) { await installPrompt.prompt(); installPrompt = null; $('#install').hidden = true; } };
 window.addEventListener('online', () => { render(); void refreshLists(); }); window.addEventListener('offline', render);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderOffers(); void refreshLists(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderOffers(); void refreshLists(); void loadCatalog(); } });
 // Ogni scheda ha un solo writer della propria coda. Evita che due schede si sovrascrivano.
 window.addEventListener('storage', event => { if (event.key === cacheKey || event.key === legacyCacheKey) { notice('La lista è stata aggiornata in un’altra scheda. Ricarica questa pagina per continuare.', true); blocked = true; render(); } });
 window.addEventListener('hashchange', () => { try { const next = parseLink(location.hash); if (next && (next.id !== link?.id || next.token !== link?.token)) location.reload(); } catch (error) { notice(error.message, true); } });
@@ -675,3 +703,21 @@ setInterval(() => { if (!document.hidden&&!closing) void refreshLists(); }, 3000
 import './pwa-update.js';
 
 void refreshLists();
+
+bindFlyerRefresh(document.querySelector('#refresh-flyers'), document.querySelector('#refresh-status'), () => void loadCatalog());
+
+function renderFreshness(){
+ const box=document.querySelector('#store-freshness');if(!box)return;
+ const format=value=>value?new Date(value).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'non disponibile';
+ const summary=[...storeCatalogs.entries()].map(([key,c])=>{
+  const row=refreshReport?.stores?.find(r=>r.store===key);
+  return `${key==='conad'?'Spazio Conad · Pollio':'Ipertriscount · Casal Bertone'}: ${activeOffers(c.offers||[]).length} offerte valide; ultima verifica ${format(row?.last_attempt)}; ultimo controllo riuscito ${format(row?.last_successful_check)}; ultimo aggiornamento contenuti ${format(row?.last_content_update)}${row?.reason?' · '+row.reason:''}`;
+ });
+ let next=new Date(Math.ceil(Date.now()/60000)*60000);
+ for(let n=0;n<26*60;n++,next=new Date(+next+60000)){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(next);
+  if(['00:17','06:17','12:17','18:17'].includes(parts))break;
+ }
+ const stale=!refreshReport?.checked_at||Date.now()-Date.parse(refreshReport.checked_at)>12*3600000;
+ box.textContent=summary.join(' · ') + (stale?' · Attenzione: nessun controllo recente.':'') + ` · Prossima finestra indicativa ${format(next)} (Europe/Rome); possibili ritardi GitHub.` + (navigator.onLine===false?' · Offline: catalogo salvato sul dispositivo.':'');
+}
