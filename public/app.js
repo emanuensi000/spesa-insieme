@@ -351,6 +351,7 @@ function enqueueMany(operations) {
 }
 
 function addItem(name, quantity = '', offer = null) {
+  if(offer?.valid_from > romeDate()){toast('Questa offerta non è ancora valida: potrai aggiungerla dalla data di inizio.');return false;}
   if(typeof name!=='string'||!name.trim()||(!offer&&name.trim().length>160)){toast('Inserisci un nome prodotto da 1 a 160 caratteri.');return false;}
   const date = value => value.split('-').reverse().join('/');
   const title = offer ? [offer.brand, name].filter(Boolean).join(' ') : name;

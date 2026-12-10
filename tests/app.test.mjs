@@ -289,3 +289,10 @@ test('la spunta è immediatamente salvata senza dissolvenze o attese prima del r
   assert.equal(run('itemsNow().filter(i=>i.checked).length'),1);
   assert.ok(nodes.get('#items').children.filter(row=>row.dataset.itemId).at(-1).className.includes('collapsed'));
 });
+
+
+test('una offerta futura è consultabile ma non aggiungibile come acquisto corrente',async()=>{
+ const app=await startApp();
+ assert.equal(app.run("addItem('Prodotto futuro','',{...catalog.offers[0],valid_from:'2099-01-01',valid_until:'2099-01-07'})"),false);
+ assert.equal(app.run('itemsNow().length'),0);
+});

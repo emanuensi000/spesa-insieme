@@ -71,7 +71,7 @@ PASS indica implementazione e prova locale ove specificato; BLOCKED indica dipen
 | T13 | PASS | Quantità/check/rimozione e chiusure nella regressione; nuova sede, prezzo invalidato e reload nei test nuovi |
 | T14 | PASS locale / BLOCKED remoto | Migrazione 003 ripetuta su PGlite; token errato e accesso registro negati, test gruppi esistenti; due account remoti non utilizzati |
 | T15 | PASS locale | Nuovi casi desktop/mobile, screenshot per tre esiti e grouping; 360 px nel caso mobile; prima regressione 77/80, due assert intestazioni corretti, un crash Chromium; ricontrollo 66/66 e regressione completa successiva 80/80 |
-| T16 | PASS locale | 173 JavaScript, 59 Python locali (57 nella prima CI), build; nessun lint/typecheck configurato nel progetto. CI e deploy Pages riusciti, run 48594828928 |
+| T16 | PASS locale | 174 JavaScript finali (173 nella prima CI), 59 Python locali (57 nella prima CI), build; nessun lint/typecheck configurato nel progetto. CI e deploy Pages riusciti, run 48594828928 |
 | T17 | PASS deploy / BLOCKED app completa | Pages verificato con hash/versioni. Dispatch tentato una volta e negato 403; Edge e migrazione assenti (404). Nessuna modifica di produzione Supabase o liste utente |
 
 I test mock non attestano un import live. La migrazione 003 è stata eseguita solo sul PostgreSQL locale dei test; nessuna modifica al database remoto. Nessun nuovo PDF/immagine della fonte committato. Gli screenshot di QA usano prodotti sintetici e restano in `test-results/` ignorato da Git; la CI conserva quelli di errore.
@@ -92,3 +92,5 @@ Il deploy frontend è autorizzato esplicitamente dall’utente. Il processo di r
 - Il workflow è stato integrato nel branch predefinito e la schedule è configurata. Una futura run schedulata della nuova configurazione non è stata osservata durante questa consegna.
 - La nuova Edge Function e la migrazione 003 **non sono distribuite su Supabase**. Per l’operatività dall’app serve il provisioning iniziale documentato; nessun token persistente è stato generato o salvato da questa sessione.
 - Il verbale e i test aggiuntivi sono consegnati con un successivo commit; il relativo push ripercorre lo stesso deploy Pages. Non cambia la versione applicativa né i cataloghi.
+
+Revisione finale: l’aggiunta di offerte future viene rifiutata fino alla data iniziale, anche nel viewer o con filtro esplicito; test del gestore reale aggiunto. Nessuna modifica alle offerte già salvate.
