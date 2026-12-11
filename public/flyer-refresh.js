@@ -13,11 +13,23 @@ async function api(method, id) {
   if (!config.supabaseUrl) throw Error('Il servizio di aggiornamento volantini non è configurato.');
   const token=await auth.token();
   if(!token)throw Error('Accedi con un account amministratore per aggiornare i volantini.');
-  const response = await fetch(`${config.supabaseUrl.replace(/\/$/, '')}/functions/v1/refresh-flyers${id ? '?id=' + encodeURIComponent(id) : ''}`, {
-    method, headers: {apikey: config.supabasePublishableKey, Authorization: 'Bearer '+token}, cache: 'no-store', signal: AbortSignal.timeout(30000),
-  });
+  const endpoint=`${config.supabaseUrl.replace(/\/$/, '')}/functions/v1/refresh-flyers`;
+  const unavailable='Il servizio di aggiornamento volantini deve essere attivato su Supabase.';
+  let response;
+  try {
+    response=await fetch(endpoint+(id?'?id='+encodeURIComponent(id):''),{
+      method,headers:{apikey:config.supabasePublishableKey,Authorization:'Bearer '+token},
+      cache:'no-store',signal:AbortSignal.timeout(30000),
+    });
+  } catch {
+    // An absent function fails the browser's authenticated CORS preflight.
+    if(navigator.onLine===false)throw Error('Serve una connessione per cercare nuovi volantini.');
+    const probe=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(5000)}).catch(()=>null);
+    if(probe?.status===404)throw Error(unavailable);
+    throw Error('Il servizio di aggiornamento non risponde. Riprova tra poco.');
+  }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error || (response.status === 404 ? 'Il servizio di aggiornamento volantini deve essere attivato sul server.' : 'Aggiornamento non disponibile. Riprova più tardi.'));
+  if (!response.ok) throw Error(data.error || (response.status === 404 ? unavailable : 'Aggiornamento non disponibile. Riprova più tardi.'));
   return data;
 }
 async function follow(pending) {

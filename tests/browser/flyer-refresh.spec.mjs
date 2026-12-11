@@ -52,6 +52,23 @@ test('lista unica: tre sezioni, quantità, cambio negozio e reload persistiti',a
 test('modulo Spesa avvia il refresh senza link obbligatori a GitHub',async({page})=>{
  await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:'export default {};'}));
  await page.goto('/');await page.getByRole('button',{name:'Continua senza account'}).click();await page.locator('#dashboard .dashboard-card').first().click();
- await page.locator('#module-tools').getByRole('button',{name:'Aggiorna volantini'}).click();
+ const tools=page.locator('#module-tools');
+ const refresh=tools.getByRole('button',{name:'Aggiorna volantini'});
+ const [openBox,refreshBox]=await Promise.all([tools.getByRole('link',{name:/Apri spesa/}).boundingBox(),refresh.boundingBox()]);
+ expect(refreshBox.y).toBe(openBox.y);
+ expect(refreshBox.x).toBeGreaterThan(openBox.x+openBox.width);
+ await refresh.click();
  await expect(page.locator('#module-tools')).toContainText('non è configurato');await expect(page.locator('#module-tools a[href*="github.com"]')).toHaveCount(0);
+});
+
+test('un errore di rete del refresh diagnostica una Edge Function assente',async({page})=>{
+ await setup(page);
+ await page.route('https://test.supabase.co/functions/v1/refresh-flyers',route=>
+  route.request().method()==='POST'?route.abort('failed'):route.fulfill({
+   status:404,headers:{'access-control-allow-origin':'*'},json:{message:'Function not found'}
+  })
+ );
+ await page.locator('[data-tab=offers]').click();
+ await page.getByRole('button',{name:'Aggiorna volantini',exact:true}).click();
+ await expect(page.locator('#refresh-status')).toContainText('deve essere attivato su Supabase');
 });

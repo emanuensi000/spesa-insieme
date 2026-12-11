@@ -81,7 +81,7 @@ function listChoices(){
     else if(!accountUser&&(list.historyOwner||'organaizer:local')===accountOwner)choices.set(id,{id,name:list.name});
   }
   if(link&&!choices.has(link.id))choices.set(link.id,{id:link.id,name:'Da link · '+state.name});
-  return [...choices.values()];
+  return [...choices.values()].filter(choice=>!database.lists[choice.id]?.closure);
 }
 function renderListPicker(){
   const slider=$('#shopping-lists'),choices=listChoices(),signature=JSON.stringify(choices);
@@ -150,9 +150,11 @@ async function groupLists(){
         if(!savedList.groupPublication)savedList.name=ref.title;
       }
       groupReady=true;persist();
+      await hydrateRecommendationHistory();
       const pendingHere=!!state?.groupPublication&&state.groupPublication.groupId===sharedGroup?.id;
       if(!busy&&!closing&&!draftList&&!explicitLink&&(!link||(!groupRows.some(ref=>ref.id===link.id)&&!pendingHere))){
-        if(groupRows.length)setLink({id:groupRows[0].id,token:groupRows[0].token});else if(link)clearActiveList();
+        const next=groupRows.find(ref=>!database.lists[ref.id]?.closure);
+        if(next)setLink({id:next.id,token:next.token});else if(link)clearActiveList();
       }
     }finally{groupLoading=false;render();}
   })().finally(()=>{groupPromise=null;});
@@ -173,7 +175,7 @@ async function refreshLists(){
   })().finally(()=>{cyclePromise=null;});
   return cyclePromise;
 }
-function chooseList(id){if(busy||closing||groupLoading||creating)return;if(!database.lists[id])return;explicitLink=!groupRows.some(ref=>ref.id===id);setLink({id,token:database.lists[id].token});void sync();}
+function chooseList(id){if(busy||closing||groupLoading||creating)return;if(!database.lists[id]||database.lists[id].closure)return;explicitLink=!groupRows.some(ref=>ref.id===id);setLink({id,token:database.lists[id].token});void sync();}
 $('#shopping-group').onchange=event=>{
   if(busy||closing||groupLoading||creating){renderListPicker();return;}
   const chosen=event.target.value;if(!availableGroups.some(group=>group.id===chosen))return;
@@ -474,7 +476,7 @@ async function hydrateRecommendationHistory(){
         }catch{if(current())recommendationHistoryIncomplete=true;}
       }
     }));
-    if(current()){persist();renderRecommendations();}
+    if(current()){persist();renderListPicker();renderRecommendations();}
   })().catch(()=>{if(current())recommendationHistoryIncomplete=true;}).finally(()=>{recommendationHistoryPromise=null;});
   return recommendationHistoryPromise;
 }

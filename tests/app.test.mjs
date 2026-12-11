@@ -200,6 +200,7 @@ test('chiusura salva totale scontrino e foto, blocca le modifiche e permette una
   assert.equal(receipt.amount_cents,70);assert.equal(receipt.estimate_cents,75);
   assert.equal(receipt.items.length,1);assert.ok(receipt.items[0].photo.path.includes('20001-20261112'));
   assert.equal(app.snapshot().closure.pending,false);
+  assert.ok(!nodes.get('#shopping-lists').children.some(chip=>chip.dataset.listId===receipt.id));
   assert.equal(nodes.get('#add-form').hidden,true);
   const operations=app.snapshot().pending.length;
   nodes.get('#page-hotspots').children[0].onclick();
