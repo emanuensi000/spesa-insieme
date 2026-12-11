@@ -322,3 +322,28 @@ test('la pagina e la lista distinguono due volantini con la stessa offerta sulla
   assert.equal(run('itemsNow().length'),1);
   assert.equal(run('isSelected(catalog.offers[0])'),true);
 });
+
+test('il volantino automatico apre la prima pagina utile e richiede conferma prima di cambiare la lista',async()=>{
+  const {nodes,run}=await startApp();
+  run(`
+    catalog.flyers[0].extraction_version=3;
+    const product=catalog.offers.find(offer=>offer.page===2);
+    catalog.offers=[{...product,extraction:'automatic',geometry_status:'pdf_images_and_text',
+      region:[0,0,1,1],touch_regions:[[0,0,1,1]],price_region:[.4,.4,.06,.04],
+      description_region:[.3,.4,.08,.04],valid_from:'2020-01-01',valid_until:'2099-12-31'}];
+  `);
+  nodes.get('#open-flyer').onclick();
+  assert.equal(nodes.get('#page-position').textContent,'2 / 20');
+  const hotspots=nodes.get('#page-hotspots').children;
+  assert.equal(hotspots.length,2);
+  assert.equal(hotspots[1].style.width,'6%');
+  hotspots[1].onclick();
+  assert.equal(run('itemsNow().length'),0);
+  assert.equal(nodes.get('#page-selection').hidden,false);
+  assert.match(nodes.get('#page-selection-actions').children[0].textContent,/Aggiungi/);
+  nodes.get('#page-selection-actions').children[0].onclick();
+  assert.equal(run('itemsNow().length'),1);
+  assert.equal(nodes.get('#page-selection').hidden,true);
+  nodes.get('#previous-page').onclick();
+  assert.equal(nodes.get('#page-hotspots').children.length,0);
+});

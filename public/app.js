@@ -30,8 +30,8 @@ function itemOffer(item) { return [...Array.from(storeCatalogs.values()).flatMap
 function photoFor(item) { const offer=itemOffer(item);return validPhoto(offer?.photo_path&&{path:offer.photo_path,region:[0,0,1,1]})||validPhoto(offer?.photo_region&&{path:offer.local_page,region:offer.photo_region})||validPhoto(item.photo)||validPhoto(offer&&{path:offer.local_page,region:offer.region}); }
 function toggleOffer(offer) {
   const existing = offerItems(offer);
-  if (existing.length) { enqueueMany(existing.map(item => ({kind:'delete', item_id:item.id, data:{}}))); }
-  else if (!addItem(offer.name,offer.size,offer)) return;
+  if (existing.length) return enqueueMany(existing.map(item => ({kind:'delete', item_id:item.id, data:{}})));
+  return addItem(offer.name,offer.size,offer);
 }
 function productPhoto(offer) {
   if ((!offer?.region&&!offer?.photo_region) || offer.geometry_status==='ocr_text') return null;
@@ -514,18 +514,61 @@ function showPage(page) {
   $('#page-image').onerror=()=>{$('#page-hotspots').hidden=true;};
   $('#page-image').src = source; $('#page-image').alt = `Pagina originale ${page}`;
   if($('#page-image').complete&&$('#page-image').naturalWidth)$('#page-hotspots').hidden=false;
+  $('#page-selection').hidden=true;
   renderPageProducts();
   $('#page-dialog').scrollTop = 0;
   if (!$('#page-dialog').open) $('#page-dialog').showModal();
 }
+function offersOnPage() {
+  return (catalog.offers ?? []).filter(o => o.page === openPage && belongsTo(o,currentFlyer()));
+}
+
+function needsTapConfirmation(offer) {
+  return currentFlyer()?.extraction_version && offer.extraction==='automatic' &&
+    offer.geometry_status!=='visually_verified_pdf';
+}
+
+function pageRegions(offer) {
+  if (!needsTapConfirmation(offer)) return offer.touch_regions || [offer.region];
+  const clean = [offer.description_region, offer.price_region].filter(region =>
+    region?.length===4 && region.every(Number.isFinite) && region[2]>0 && region[3]>0 &&
+    region[2]<=.3 && region[3]<=.18);
+  return clean;
+}
+
+function confirmPageOffer(offers) {
+  const panel=$('#page-selection');
+  const message=$('#page-selection-title');
+  message.textContent=offers.length ? 'Conferma il prodotto e il prezzo' : 'Nessuna offerta riconosciuta in questo punto';
+  const actions=offers.map(offer=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='secondary';
+    button.textContent=`${isSelected(offer)?'Rimuovi':'Aggiungi'} ? ${[offer.brand,offer.name].filter(Boolean).join(' ')} ? ${offerPrice(offer)}`;
+    button.onclick=()=>{
+      if(toggleOffer(offer)){
+        panel.hidden=true;
+        $('#page-products-heading').focus({preventScroll:true});
+      }
+    };
+    return button;
+  });
+  const list=document.createElement('button');
+  list.type='button';list.className='quiet';list.textContent='Vai ai prodotti della pagina';
+  list.onclick=()=>$('#page-products-heading').focus();
+  $('#page-selection-actions').replaceChildren(...actions,list);
+  panel.hidden=false;
+  message.focus();
+}
+
 function renderPageProducts() {
-  const products = (catalog.offers ?? []).filter(o => o.page === openPage && belongsTo(o,currentFlyer()));
-  $('#page-hotspots').replaceChildren(...products.filter(o => o.region).sort((a,b)=>(a.touch_priority||0)-(b.touch_priority||0)).flatMap(offer => (offer.touch_regions||[offer.region]).map((region,index) => {
+  const products = offersOnPage();
+  $('#page-hotspots').replaceChildren(...products.filter(o => o.region).sort((a,b)=>(a.touch_priority||0)-(b.touch_priority||0)).flatMap(offer => pageRegions(offer).map((region,index) => {
     const button = document.createElement('button'); button.className = `product-hotspot${isSelected(offer) ? ' selected' : ''}`;
     const [x,y,w,h] = region; Object.assign(button.style,{left:`${x*100}%`,top:`${y*100}%`,width:`${w*100}%`,height:`${h*100}%`});
     button.dataset.offerId=offer.id;button.dataset.zone=String(index);
     button.setAttribute('aria-label',`${isSelected(offer) ? 'Rimuovi' : 'Aggiungi'} ${offer.brand} ${offer.name} · ${offerPrice(offer)}${offer.touch_regions?index?' · prezzo':' · prodotto':''}`); button.setAttribute('aria-pressed',String(isSelected(offer)));
-    button.title = `${offer.brand} ${offer.name} · ${offerPrice(offer)}`; button.textContent = isSelected(offer) ? '✓' : '+'; button.onclick = () => toggleOffer(offer); return button;
+    button.title = `${offer.brand} ${offer.name} · ${offerPrice(offer)}`; button.textContent = isSelected(offer) ? '✓' : '+'; button.onclick = () => needsTapConfirmation(offer) ? confirmPageOffer([offer]) : toggleOffer(offer); return button;
   })));
   $('#page-products').replaceChildren(...products.map(offer => {
     const label = document.createElement('label'); label.className = 'page-product';
@@ -643,7 +686,12 @@ $('#more-offers').onclick = () => { offerLimit += 24; renderOffers(); };
 $('#previous-page').onclick = () => showPage(openPage-1);
 $('#next-page').onclick = () => showPage(openPage+1);
 $('#page-jump').onchange = event => showPage(Number(event.target.value));
-$('#open-flyer').onclick = () => showPage(openPage || 1);
+$('#open-flyer').onclick = () => {
+  const flyer=currentFlyer();
+  const firstProductPage=flyer?.extraction_version
+    ? (catalog.offers ?? []).find(offer=>belongsTo(offer,flyer))?.page : null;
+  showPage(openPage || firstProductPage || 1);
+};
 $('#page-dialog').addEventListener('keydown', event => { if (!event.target.closest('input,select,textarea') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); showPage(openPage + (event.key === 'ArrowLeft' ? -1 : 1)); } });
 const pageCanvas = $('#page-canvas');
 let pageTouch = null, blockPageTap = false;
@@ -681,7 +729,17 @@ pageCanvas.addEventListener('contextmenu', event => { event.preventDefault(); bl
 pageCanvas.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') blockPageTap = false; });
 pageCanvas.addEventListener('click', event => {
   // I click da tastiera e tecnologie assistive rimangono disponibili.
-  if (event.detail !== 0 && blockPageTap) { event.preventDefault(); event.stopImmediatePropagation(); }
+  if (event.detail !== 0 && blockPageTap) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+  if (event.target!==$('#page-image') || !currentFlyer()?.extraction_version) return;
+  const bounds=event.target.getBoundingClientRect();
+  const x=(event.clientX-bounds.left)/bounds.width;
+  const y=(event.clientY-bounds.top)/bounds.height;
+  const nearby=offersOnPage().filter(needsTapConfirmation).map(offer=>{
+    const distance=Math.min(...pageRegions(offer).map(([a,b,w,h])=>
+      Math.hypot(Math.max(a-x,x-a-w,0),Math.max(b-y,y-b-h,0))));
+    return {offer,distance};
+  }).filter(candidate=>candidate.distance<=.13).sort((a,b)=>a.distance-b.distance);
+  confirmPageOffer(nearby.slice(0,3).map(candidate=>candidate.offer));
 }, true);
 $('#share').onclick = () => { $('#share-url').value = location.href; $('#native-share').hidden = !navigator.share; $('#share-dialog').showModal(); };
 $('#copy-link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Link copiato'); } catch { $('#share-url').select(); toast('Seleziona e copia il link'); } };
