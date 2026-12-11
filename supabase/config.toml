@@ -1,3 +1,5 @@
 [functions.refresh-flyers]
 # JWT is validated by /auth/v1/user inside the function; supports publishable API keys.
 verify_jwt = false
+enabled = true
+entrypoint = './functions/refresh-flyers/index.ts'
