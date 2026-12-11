@@ -1,4 +1,3 @@
-import {bindFlyerRefresh} from './flyer-refresh.js';
 import config from './config.js';
 import {auth} from './auth.js';
 import {groupShoppingReferences,publishGroupList} from './shopping-groups.js';
@@ -779,7 +778,6 @@ import './pwa-update.js';
 
 void refreshLists();
 
-bindFlyerRefresh(document.querySelector('#refresh-flyers'), document.querySelector('#refresh-status'), () => void loadCatalog());
 
 function renderFreshness(){
  const box=document.querySelector('#store-freshness');if(!box)return;
