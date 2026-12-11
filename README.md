@@ -1,8 +1,8 @@
 # OrganAIzer
 
-**Release 0.3.9 (10 dicembre 2026).** Lista unica raggruppata per supermercato, snapshot delle offerte, trigger autenticato dall’app e cataloghi rivalidati anche nella PWA. Controlli alle 00:17, 06:17, 12:17 e 18:17 Europe/Rome (orari indicativi). [Architettura, provisioning e limiti live](docs/AGGIORNAMENTO_VOLANTINI.md) · [Report requisiti e test](docs/REPORT_VOLANTINI_0.3.9.md).
+**Release 0.3.10 (11 dicembre 2026).** Importazione di edizioni concomitanti e scadenze per gruppi di prodotti. La lista unica resta raggruppata per punto vendita. [Architettura, provisioning e limiti live](docs/AGGIORNAMENTO_VOLANTINI.md) ? [Baseline e matrice della release 0.3.9](docs/REPORT_VOLANTINI_0.3.9.md).
 
-**Stato reale:** cataloghi inclusi nei sorgenti scaduti (578 voci Ipertriscount e 348 Conad, zero offerte valide al 10 dicembre). Ipertriscount richiede verifica del visitatore; la nuova edizione Conad richiede revisione delle geometrie. Migrazione 003 e deploy della Edge Function con segreto runtime sono necessari per l’attivazione condivisa. La pubblicazione Pages da sola non li configura.
+I controlli girano alle 00:17, 06:17, 12:17 e 18:17 Europe/Rome (orari indicativi). Il manifesto di freschezza mostra i cataloghi realmente serviti dalla PWA. L?attivazione del refresh autenticato e dei metadati negozio condivisi richiede la migrazione 003 e la funzione Supabase con il segreto runtime.
 
 Checklist di prodotto: [1.000 requisiti spuntabili](docs/REQUISITI_1000.md), divisi in funzionalità, UX/UI e robustezza. Verifiche e copertura effettiva: [piano test, regressioni e collaudo grafico](docs/PIANO_TEST_APP.md). La checklist comprende anche sviluppi futuri; il piano distingue i test già automatici dai collaudi browser ancora manuali.
 
@@ -10,9 +10,7 @@ OrganAIzer è una PWA in italiano pensata per organizzare impegni, attività e s
 
 **Stato implementato:** nuova schermata di accesso, home a quattro card, barra flottante Home / Profilo / Impostazioni, modalità locale, attività ricorrenti, agenda, spese con quote/rimborsi e collegamento alla Spesa. Il backend additivo e i flussi di login sono nel repository; la disponibilità condivisa richiede l’applicazione della migrazione e l’abilitazione dei provider nel progetto Supabase. Vedere [funzioni e attivazione](docs/IMPLEMENTAZIONE.md) per stato e limiti.
 
-Il modulo Spesa conserva il catalogo Ipertriscount di **Casal Bertone**, nell'edizione corrente insieme a Fonte Nuova, Guidonia e Viterbo, con aggiunta immediata dal volantino e condivisione tramite link privato. I prezzi e le foto delle edizioni precedenti restano nello storico. I requisiti della base sono in [docs/REQUISITI_SPESA.md](docs/REQUISITI_SPESA.md).
-
-Il download giornaliero acquisisce le immagini, ma non riconosce automaticamente nomi e prezzi. Il deploy ora verifica il catalogo risultante **dopo** l'integrazione dello scarico: una nuova edizione senza prodotti e aree revisionate viene bloccata, mantenendo il sito già pubblicato. La trascrizione di questa edizione è in `data/catalogo-946-20261121.txt`, le aree in `data/flyer-boxes-946-20261121.json`, il compilatore in `scripts/compile_catalog_946_20261121.py`. Il controllo non trasforma le successive edizioni in cataloghi automaticamente.
+Il modulo Spesa importa esclusivamente dalle pagine ufficiali di Ipertriscount Casal Bertone e Spazio Conad Via Alberto Pollio. Puoi scegliere un volantino fra le edizioni disponibili e aggiungere i prodotti alla stessa lista privata. Prezzi e riferimenti delle voci gi? aggiunte restano nello storico. I requisiti della base sono in [docs/REQUISITI_SPESA.md](docs/REQUISITI_SPESA.md).
 
 Frontend statico senza dipendenze runtime, pubblicabile su GitHub Pages. Database Supabase con funzioni PostgreSQL. Volantino scaricato e trascritto visivamente, senza API a pagamento.
 

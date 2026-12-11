@@ -20,6 +20,24 @@ def seal(root):
     offers.write_catalog({'files':files},root/'snapshot.json')
 
 
+def same_editions(old,new,public,files):
+    old_flyers,new_flyers=old.get('flyers',[]),new.get('flyers',[])
+    if len(old_flyers)!=len(new_flyers):
+        return False
+    for previous,current in zip(old_flyers,new_flyers):
+        if previous.get('pages')!=current.get('pages'):
+            return False
+        previous_assets,current_assets=previous.get('local_pages',[]),current.get('local_pages',[])
+        if len(previous_assets)!=len(current_assets):
+            return False
+        for before,after in zip(previous_assets,current_assets):
+            path=public/before
+            after_hash=files.get(after.removeprefix('./'))
+            if not after_hash or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=after_hash:
+                return False
+    return True
+
+
 def apply(snapshot,public):
     snapshot,public=Path(snapshot),Path(public)
     manifest=snapshot/'snapshot.json'
@@ -34,8 +52,8 @@ def apply(snapshot,public):
         if name not in files:continue
         new=offers.read_catalog(snapshot/name);old=offers.read_catalog(public/name)
         if name=='data/conad-offers.json' and new.get('geometry_version',0)<old.get('geometry_version',0):continue
-        same=[f.get('pages') for f in new.get('flyers',[])]==[f.get('pages') for f in old.get('flyers',[])]
-        if same and old.get('completeness')=='reviewed':continue
+        if old.get('completeness')=='reviewed' and same_editions(old,new,public,files):
+            continue
         if old.get('discovered_at','')>new.get('discovered_at',''):continue
         for flyer in new.get('flyers',[]):
             for asset in [*flyer.get('local_pages',[]),*([flyer['local_pdf']] if flyer.get('local_pdf') else [])]:

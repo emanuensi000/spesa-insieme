@@ -296,3 +296,29 @@ test('una offerta futura è consultabile ma non aggiungibile come acquisto corre
  assert.equal(app.run("addItem('Prodotto futuro','',{...catalog.offers[0],valid_from:'2099-01-01',valid_until:'2099-01-07'})"),false);
  assert.equal(app.run('itemsNow().length'),0);
 });
+
+test('la pagina e la lista distinguono due volantini con la stessa offerta sulla stessa pagina',async()=>{
+  const {nodes,run}=await startApp();
+  run(`
+    const first = catalog.flyers[0];
+    const original = catalog.offers.find(offer => offer.page === 1);
+    const second = {...first,id:'seconda',title:'Seconda edizione',url:first.url+'?edition=2',local_pages:first.local_pages.map(asset=>asset.replace(/flyers\\/[^/]+/,'flyers/seconda'))};
+    catalog.flyers=[first,second];
+    catalog.offers=[original,{...original,id:'seconda-offerta',flyer_url:second.url,local_page:second.local_pages[0]}];
+    catalog.offers= catalog.offers.map(offer=>({...offer,valid_from:'2020-01-01',valid_until:'2099-12-31'}));
+    configureCatalog();
+  `);
+  assert.equal(nodes.get('#flyer-edition').children.length,2);
+  nodes.get('#open-flyer').onclick();
+  assert.equal(nodes.get('#page-hotspots').children.length,1);
+  nodes.get('#page-hotspots').children[0].onclick();
+  nodes.get('#flyer-edition').onchange({target:{value:'seconda'}});
+  nodes.get('#open-flyer').onclick();
+  assert.equal(nodes.get('#page-hotspots').children.length,1);
+  assert.equal(nodes.get('#page-hotspots').children[0]['aria-pressed'],'false');
+  nodes.get('#page-hotspots').children[0].onclick();
+  assert.equal(run('itemsNow().length'),2);
+  nodes.get('#page-hotspots').children[0].onclick();
+  assert.equal(run('itemsNow().length'),1);
+  assert.equal(run('isSelected(catalog.offers[0])'),true);
+});

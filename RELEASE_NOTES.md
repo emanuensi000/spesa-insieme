@@ -1,3 +1,10 @@
+## 0.3.10 ? 11 dicembre 2026
+
+- Importazione di pi? edizioni ufficiali per Ipertriscount Casal Bertone e Spazio Conad Via Alberto Pollio, con selettore del volantino.
+- Lettura delle date per pagina e riquadro, dei prezzi Conad impaginati in blocchi separati e dei prezzi in rosso nei volantini raster Ipertriscount.
+- Le edizioni che non superano i controlli restano consultabili da Conad con un avviso; le loro righe dubbie non entrano nella ricerca prodotti.
+- Verifiche e stato di attivazione nella [documentazione volantini](docs/AGGIORNAMENTO_VOLANTINI.md).
+
 ## Nota storica: precedente aggiornamento manuale volantini
 
 - Aggiunto «Aggiorna volantini» nel modulo Spesa e nelle offerte: apre il workflow GitHub da avviare con «Run workflow» sul branch main, con un account autorizzato.

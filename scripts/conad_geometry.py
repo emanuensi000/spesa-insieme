@@ -68,14 +68,20 @@ def without_text(rect,texts):
     return rect
 
 
-def map_page(page,products):
-    if not products:return
+def product_panels(page):
     w,h=page.rect.width,page.rect.height;bounds=(0,0,w,h)
     panels=[]
     for drawing in page.get_drawings():
         fill=drawing.get('fill');rect=intersection(tuple(drawing['rect']),bounds)
         if fill and min(fill)>.95 and .015*w*h<area(rect)<.65*w*h and rect[2]-rect[0]>75 and rect[3]-rect[1]>65:
             panels.append(rect)
+    return panels
+
+
+def map_page(page,products,panels=None):
+    if not products:return
+    w,h=page.rect.width,page.rect.height;bounds=(0,0,w,h)
+    if panels is None:panels=product_panels(page)
     images=[]
     for image in page.get_image_info():
         rect=intersection(tuple(image['bbox']),bounds)
@@ -120,11 +126,16 @@ def map_page(page,products):
         product['geometry_status']='pdf_images_and_panel' if panel else 'pdf_images_and_text'
 
 
-def apply_reviewed(flyer,products):
-    import json
+def reviewed_path(flyer):
     from pathlib import Path
     digest=flyer.get('pdf_sha256','')
-    path=Path(__file__).resolve().parents[1]/'data'/f'conad-geometry-{digest[:16]}.json'
+    return Path(__file__).resolve().parents[1]/'data'/f'conad-geometry-{digest[:16]}.json'
+
+
+def apply_reviewed(flyer,products):
+    import json
+    digest=flyer.get('pdf_sha256','')
+    path=reviewed_path(flyer)
     if not path.exists():return
     data=json.loads(path.read_text(encoding='utf-8'))
     if data['pdf_sha256']!=digest:raise ValueError('Le mappe Conad non corrispondono al PDF.')

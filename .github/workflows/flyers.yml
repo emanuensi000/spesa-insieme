@@ -19,7 +19,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,7 +47,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ steps.previous.outputs.run_id }}
       - run: python -m pip install -r scripts/requirements-flyers.txt
-      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ita
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ita tesseract-ocr-eng
       - name: Verifica parser e archivio
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Controlla Ipertriscount Casal Bertone e Conad Via Alberto Pollio
@@ -55,6 +55,7 @@ jobs:
         run: python scripts/sync_flyers.py
         env:
           REFRESH_REQUEST_ID: ${{ inputs.request_id }}
+          OMP_THREAD_LIMIT: "1"
           TESSDATA_PREFIX: /usr/share/tesseract-ocr/5/tessdata
       - uses: actions/upload-artifact@v4
         if: steps.download.outputs.downloaded == 'true'

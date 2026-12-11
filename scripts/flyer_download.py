@@ -1,5 +1,6 @@
 """Archivio scaricabile della sede Casal Bertone; non modifica il catalogo revisionato."""
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -52,8 +53,14 @@ def download_flyers(output):
             for index, source in enumerate(flyer['pages'], 1):
                 data = offers.fetch_bytes(source, limit=10_000_000, accept='image/*')
                 extension = image_extension(data)
-                path = folder / f'page-{index:02d}{extension}'
-                path.write_bytes(data)
+                path = folder / f'page-{index:02d}.jpg'
+                if extension == '.jpg':
+                    path.write_bytes(data)
+                else:
+                    from PIL import Image
+                    with Image.open(BytesIO(data),formats=('PNG','WEBP')) as image:
+                        image.convert('RGB').save(path,quality=92)
+                    data = path.read_bytes()
                 pages.append(path)
                 files.append({'path': path.name, 'source_url': source, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
             pdf = None

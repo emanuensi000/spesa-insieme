@@ -9,12 +9,8 @@ from pathlib import Path
 import offers
 
 
-def publish(archive, public):
-    archive, public = Path(archive), Path(public)
-    manifest = json.loads((archive / 'manifest.json').read_text())
-    if manifest['target_store'] != offers.TARGET_STORE or len(manifest['flyers']) != 1:
-        raise ValueError('La pubblicazione richiede un solo volantino verificato di Casal Bertone.')
-    flyer = dict(manifest['flyers'][0])
+def install_flyer(archive, public, flyer):
+    flyer = dict(flyer)
     folder = flyer['archive_folder']
     if not re.fullmatch(r'\d+-[a-f0-9]{16}', folder):
         raise ValueError('Cartella edizione non valida.')
@@ -30,6 +26,17 @@ def publish(archive, public):
         raise ValueError('Archivio incompleto.')
     if 'volantino.pdf' in files:
         flyer['local_pdf'] = prefix + '/volantino.pdf'
+    destination = public / 'flyers' / folder
+    shutil.copytree(archive / folder, destination, dirs_exist_ok=True)
+    return flyer
+
+
+def publish(archive, public):
+    archive, public = Path(archive), Path(public)
+    manifest = json.loads((archive / 'manifest.json').read_text())
+    if manifest['target_store'] != offers.TARGET_STORE or len(manifest['flyers']) != 1:
+        raise ValueError('La pubblicazione richiede un solo volantino verificato di Casal Bertone.')
+    flyer = install_flyer(archive, public, manifest['flyers'][0])
     catalog_path = public / 'data/offers.json'
     catalog = offers.read_catalog(catalog_path)
     previous = catalog.get('flyers', [])
@@ -57,8 +64,6 @@ def publish(archive, public):
         for product in catalog.get('offers', []):
             product['local_page'] = flyer['local_pages'][product['page'] - 1]
             product['store_group'] = flyer['store_group']
-    destination = public / 'flyers' / folder
-    shutil.copytree(archive / folder, destination, dirs_exist_ok=True)
     catalog.update(flyers=[flyer], store_group=flyer['store_group'], discovered_at=manifest['downloaded_at'])
     offers.write_catalog(catalog, catalog_path)
     print(f"Volantino pubblicato nella build: {flyer['title']} ({len(flyer['pages'])} pagine).")

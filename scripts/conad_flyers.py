@@ -16,8 +16,9 @@ from zoneinfo import ZoneInfo
 from catalog_quality import validate_candidate
 from store_config import STORES
 import offers
-from automatic_products import extract_pdf,ReviewRequired
+from automatic_products import extract_pdf,ReviewRequired,EXTRACTION_VERSION
 from conad_geometry import VERSION as GEOMETRY_VERSION
+from verify_interactive_catalog import write_verified
 
 STORE='Spazio Conad · Via Alberto Pollio 50, Roma'
 STORE_URL=STORES['conad-010154']['landing_url']
@@ -61,7 +62,7 @@ def date_at(value):
     return datetime.fromtimestamp(value/1000,ZoneInfo('Europe/Rome')).date().isoformat()
 
 
-def store_flyers(html, today=None):
+def store_flyers(html, today=None, *, all_editions=False):
     offers.require_accessible_page(html)
     today=today or datetime.now(ZoneInfo('Europe/Rome')).date().isoformat()
     tree=offers.Tree(html);candidates=[]
@@ -72,31 +73,71 @@ def store_flyers(html, today=None):
             url=flyer.get('link',{}).get('href','');parsed=urlparse(url)
             if parsed.hostname!='www.conad.it' or parsed.scheme!='https' or parse_qs(parsed.query).get('anacanId')!=['010154']:
                 continue
-            if flyer.get('promotions')!='promozioni-nazionali' or flyer.get('flyerFormat')!='pdf':
+            if flyer.get('flyerFormat')!='pdf' or not flyer.get('pdfUrl') and all_editions:
                 continue
             start,end=date_at(flyer['validFrom']),date_at(flyer['validTo'])
             if end < today:
                 continue
             candidates.append({**flyer,'valid_from':start,'valid_until':end,'url':url})
     if not candidates:
-        raise offers.FlyerNotFound('Nessun volantino nazionale corrente o in arrivo per Conad 010154.')
+        raise offers.FlyerNotFound('Nessun volantino corrente o in arrivo per Conad 010154.')
     # Prima quello corrente; in caso di sovrapposizione conserva quello richiesto.
-    candidates.sort(key=lambda f:(f['valid_from']>today,f['slug']!=REQUESTED,f['valid_from']))
-    return candidates[0]
+    candidates.sort(key=lambda f:(f['valid_from']>today,f.get('promotions')!='promozioni-nazionali',f.get('slug')!=REQUESTED,-int(f['valid_from'].replace('-',''))))
+    if not all_editions:
+        return candidates[0]
+    seen=set()
+    editions=[]
+    for flyer in candidates:
+        if flyer['pdfUrl'] not in seen:
+            seen.add(flyer['pdfUrl'])
+            editions.append(flyer)
+    return editions
+
+
+def source_revision(data):
+    return hashlib.sha256((data['pdfUrl']+str(data.get('lastModified'))).encode()).hexdigest()
 
 
 def sync(public, *, html=None, pdf=None, today=None):
     public=Path(public);path=public/'data/conad-offers.json'
-    data=store_flyers(html if html is not None else get(STORE_URL).decode('utf-8'),today)
+    entries=store_flyers(html if html is not None else get(STORE_URL).decode('utf-8'),today,all_editions=True)
     previous=offers.read_catalog(path)
-    revision=hashlib.sha256((data['pdfUrl']+str(data.get('lastModified'))).encode()).hexdigest()
-    same_edition=previous.get('source_revision')==revision
-    if same_edition and previous.get('geometry_version')==GEOMETRY_VERSION:
-        print('Conad 010154: edizione già acquisita; nessun PDF riscaricato.')
+    old=previous.get('flyers',[])
+    current,products,problems=[],[],[]
+    for entry in entries:
+        revision=source_revision(entry)
+        prior=next((flyer for flyer in old if flyer.get('source_revision',previous.get('source_revision') if len(old)==1 else None)==revision
+                    and flyer['valid_from']==entry['valid_from'] and flyer['valid_until']==entry['valid_until']),None)
+        if prior and previous.get('geometry_version')==GEOMETRY_VERSION and prior.get('extraction_version')==EXTRACTION_VERSION:
+            current.append(prior)
+            products.extend(p for p in previous.get('offers',[]) if p.get('flyer_url')==prior['url'])
+            continue
+        try:
+            stored_pdf=prior and prior.get('local_pdf','')
+            reusable=public/stored_pdf if stored_pdf and re.fullmatch(r'\./flyers/[a-z0-9-]+/volantino\.pdf',stored_pdf) else None
+            binary=pdf if pdf is not None else reusable.read_bytes() if reusable and reusable.exists() else get(entry['pdfUrl'],'application/pdf')
+            flyer,extracted=extract_edition(public,entry,binary,revision)
+        except (ValueError,OSError) as error:
+            problems.append(str(error))
+            continue
+        current.append(flyer)
+        products.extend(extracted)
+    if problems:
+        print('::warning::Conad: '+'; '.join(problems))
+    today=today or datetime.now(ZoneInfo('Europe/Rome')).date().isoformat()
+    keep_active_editions(previous,current,products,today)
+    if not products or (problems and current==old):
+        raise ReviewRequired('; '.join(problems) or 'Nessuna edizione Conad acquisita.')
+    if current==old:
         return False
-    stored_pdf=previous.get('flyers',[{}])[0].get('local_pdf','')
-    reusable=public/stored_pdf if re.fullmatch(r'\./flyers/[a-z0-9-]+/volantino\.pdf',stored_pdf) else None
-    binary=pdf if pdf is not None else reusable.read_bytes() if same_edition and reusable and reusable.exists() else get(data['pdfUrl'],'application/pdf')
+    catalog={'schema_version':1,'target_store':STORE,'store_group':STORE,'geometry_version':GEOMETRY_VERSION,
+             'discovered_at':offers.now(),'flyers':current,'offers':products,'completeness':'automatic','reviewed_pages':[],'promotions':[]}
+    write_verified(catalog,path)
+    archive_previous(previous,public,products)
+    return True
+
+
+def extract_edition(public,data,binary,revision):
     if not binary.startswith(b'%PDF-'):
         offers.require_accessible_page(binary.decode('utf-8',errors='replace'))
         raise ValueError('Conad non ha restituito un PDF valido.')
@@ -109,16 +150,19 @@ def sync(public, *, html=None, pdf=None, today=None):
         prefix='./flyers/'+folder
         pages=[f"{data['url']}#pagina-{n}" for n in range(1,len(document)+1)]
         flyer={'id':folder,'title':data['title'],'url':data['url'],'store_group':STORE,'store_id':'conad-010154','pdf_sha256':pdf_sha256,
+            'source_revision':revision,'extraction_version':EXTRACTION_VERSION,
             'valid_from':data['valid_from'],'valid_until':data['valid_until'],'pages':pages,
             'local_pages':[f'{prefix}/page-{n:02d}.jpg' for n in range(1,len(document)+1)],'local_pdf':prefix+'/volantino.pdf'}
-        products=extract_pdf(document,flyer)
-        quality=validate_candidate(products,flyer,previous.get('offers',[]))
-        if not products:
-            raise ReviewRequired('Nessun prodotto Conad riconosciuto: catalogo precedente conservato.')
-        if any(not p.get('photo_region') or not p.get('touch_regions') for p in products):
-            raise ReviewRequired('Immagini Conad non tutte associate ai prodotti: nuova edizione da revisionare, senza ritagli dei soli prezzi.')
+        products=[p for p in extract_pdf(document,flyer,ocr=True)
+                  if (p.get('photo_region') and p.get('touch_regions')) or p.get('geometry_status')=='ocr_text']
+        try:
+            flyer['quality']=validate_candidate(products,flyer)
+        except ReviewRequired as error:
+            flyer['products_status']='needs_review'
+            flyer['review_reason']=str(error)
+            products=[]
         from conad_geometry import write_product_photos
-        write_product_photos(document,products,public,pdf_sha256)
+        write_product_photos(document,[p for p in products if p.get('photo_region')],public,pdf_sha256)
         with TemporaryDirectory() as temp:
             staging=Path(temp)/folder;staging.mkdir()
             (staging/'volantino.pdf').write_bytes(binary)
@@ -126,12 +170,20 @@ def sync(public, *, html=None, pdf=None, today=None):
                 page.get_pixmap(matrix=fitz.Matrix(1200/page.rect.width,1200/page.rect.width),alpha=False).save(staging/f'page-{index+1:02d}.jpg',jpg_quality=85)
             destination=public/'flyers'/folder
             shutil.copytree(staging,destination,dirs_exist_ok=True)
-        catalog={'schema_version':1,'target_store':STORE,'store_group':STORE,'source_revision':revision,'geometry_version':GEOMETRY_VERSION,'discovered_at':offers.now(),
-            'quality':quality,'flyers':[flyer],'offers':products,'completeness':'automatic','reviewed_pages':[], 'promotions':[]}
-        archive_previous(previous,public,products if same_edition else None)
-        offers.write_catalog(catalog,path)
     print(f'Conad 010154: {len(products)} prodotti letti automaticamente, {len(pages)} pagine.')
-    return True
+    return flyer,products
+
+
+def keep_active_editions(previous, flyers, products, today):
+    represented = {flyer['url'] for flyer in flyers}
+    for flyer in previous.get('flyers',[]):
+        if flyer['url'] in represented:
+            continue
+        pages = set(flyer.get('local_pages',[]))
+        previous_products = [item for item in previous.get('offers',[]) if item.get('local_page') in pages]
+        if previous_products and any(item['valid_until'] >= today for item in previous_products):
+            flyers.append(flyer)
+            products.extend(previous_products)
 
 
 def archive_previous(previous,public,geometry=None):
@@ -140,17 +192,17 @@ def archive_previous(previous,public,geometry=None):
     signature=lambda p:json.dumps(p,sort_keys=True)
     seen={signature(p) for p in history['offers']}
     history['offers'].extend(p for p in previous.get('offers',[]) if signature(p) not in seen)
-    corrected={p['id']:p for p in geometry or []}
+    corrected={(p['id'],p.get('local_page')):p for p in geometry or []}
     for product in history['offers']:
-        new=corrected.get(product.get('id'))
-        if new and product.get('local_page')==new.get('local_page'):
+        new=corrected.get((product.get('id'),product.get('local_page')))
+        if new and new.get('photo_path'):
             for key in ['photo_path','photo_region']:product[key]=new[key]
     if geometry:
         def identity(p):return tuple(json.dumps(p.get(k),sort_keys=True) for k in ['id','name','brand','size','price','valid_from','valid_until','conditions','local_page'])
         live={identity(p) for p in geometry};unique=set();kept=[]
         for product in history['offers']:
             new=corrected.get(product.get('id'))
-            if new and product.get('local_page')==new.get('local_page'):
+            if new:
                 key=identity(product)
                 if key in live or key in unique:continue
                 unique.add(key)

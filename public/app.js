@@ -12,6 +12,9 @@ const cacheKey = 'organaizer:v1';
 // Compatibilità con le liste e la coda offline salvate prima della rinomina.
 const legacyCacheKey = 'spesa-insieme:v1';
 let database = { active: null, lists: {} }, link = null, state = null;
+let selectedFlyerId='';
+const currentFlyer=()=>catalog.flyers.find(flyer=>flyer.id===selectedFlyerId)||catalog.flyers[0];
+const belongsTo=(offer,flyer)=>!!flyer && offer.flyer_url===flyer.url && (!offer.local_page || offer.local_page===flyer.local_pages?.[offer.page-1]);
 let busy = false, catalog = { offers: [], flyers: [] }, currentTab = 'list', installPrompt = null;
 let toastTimer, blocked = false;
 let offerLimit = 24, openPage = null;
@@ -31,9 +34,9 @@ function toggleOffer(offer) {
   else if (!addItem(offer.name,offer.size,offer)) return;
 }
 function productPhoto(offer) {
-  if (!offer?.region&&!offer?.photo_region) return null;
+  if ((!offer?.region&&!offer?.photo_region) || offer.geometry_status==='ocr_text') return null;
   const photoSource=safeLocalFlyer(offer.photo_path);
-  const source = photoSource || safeLocalFlyer(offer.local_page) || safeLocalFlyer(catalog.flyers?.[0]?.local_pages?.[offer.page-1]);
+  const source = photoSource || safeLocalFlyer(offer.local_page) || safeLocalFlyer(catalog.flyers.find(f=>belongsTo(offer,f))?.local_pages?.[offer.page-1]);
   if (!source) return null;
   const frame = document.createElement('span'); frame.className = 'product-photo';
   const img = document.createElement('img'); img.src = source; img.alt = `${offer.brand} ${offer.name}`; img.loading = 'lazy';
@@ -481,7 +484,7 @@ function renderOffers() {
   const query = $('#offer-search').value.trim().toLocaleLowerCase('it');
   const category = $('#offer-category').value;
   const page = $('#offer-page').value;
-  const filtered = pool.filter(o => (!category || o.category === category) && (!page || o.page === Number(page)) && `${o.name} ${o.brand} ${o.size}`.toLocaleLowerCase('it').includes(query));
+  const filtered = pool.filter(o => (!category || o.category === category) && (!page || (belongsTo(o,currentFlyer()) && o.page === Number(page))) && `${o.name} ${o.brand} ${o.size}`.toLocaleLowerCase('it').includes(query));
   const focused=document.activeElement?.closest?.('#offers .offer-row')?.dataset.offerId;
   $('#offers').replaceChildren(...filtered.slice(0,offerLimit).map(offer=>offerRow(offer)));
   if(focused)Array.from($('#offers').children).find(row=>row.dataset.offerId===focused)?.focus({preventScroll:true});
@@ -496,13 +499,13 @@ function renderOffers() {
 }
 
 function showPage(page) {
-  const total = catalog.flyers?.[0]?.pages?.length || 0;
+  const total = currentFlyer()?.pages?.length || 0;
   if (page < 1 || page > total) return;
   openPage = page;
   $('#previous-page').disabled = page === 1; $('#next-page').disabled = page === total;
   $('#page-position').textContent = `${page} / ${total}`;
   $('#page-jump').value = String(page);
-  const flyer = catalog.flyers?.[0];
+  const flyer = currentFlyer();
   const source = safeLocalFlyer(flyer?.local_pages?.[page-1]) || safeSourceUrl(flyer?.pages?.[page-1]);
   if (!source) return;
   $('#page-title').textContent = `Volantino · pagina ${page}`;
@@ -516,7 +519,7 @@ function showPage(page) {
   if (!$('#page-dialog').open) $('#page-dialog').showModal();
 }
 function renderPageProducts() {
-  const products = (catalog.offers ?? []).filter(o => o.page === openPage);
+  const products = (catalog.offers ?? []).filter(o => o.page === openPage && belongsTo(o,currentFlyer()));
   $('#page-hotspots').replaceChildren(...products.filter(o => o.region).sort((a,b)=>(a.touch_priority||0)-(b.touch_priority||0)).flatMap(offer => (offer.touch_regions||[offer.region]).map((region,index) => {
     const button = document.createElement('button'); button.className = `product-hotspot${isSelected(offer) ? ' selected' : ''}`;
     const [x,y,w,h] = region; Object.assign(button.style,{left:`${x*100}%`,top:`${y*100}%`,width:`${w*100}%`,height:`${h*100}%`});
@@ -549,6 +552,15 @@ async function loadCatalog() {
 function configureCatalog(){
     catalog=storeCatalogs.get(selectedStore)||{offers:[],flyers:[]};offerLimit=24;openPage=null;
     if($('#page-dialog').open)$('#page-dialog').close();
+    const editions=$('#flyer-edition');
+    editions.replaceChildren(...catalog.flyers.map(flyer=>{
+      const option=document.createElement('option');
+      option.value=flyer.id;
+      option.textContent=[flyer.title,flyer.valid_until?.split('-').reverse().join('/')].filter(Boolean).join(' ? ');
+      return option;
+    }));
+    editions.value=currentFlyer()?.id||'';
+    $('#flyer-edition-label').hidden=catalog.flyers.length<2;
     $('#offer-search').value='';
     $('#offer-category').replaceChildren(new Option('Tutti i reparti',''));
     $('#offer-page').replaceChildren(new Option('Tutte le pagine',''));$('#page-jump').replaceChildren();
@@ -557,10 +569,10 @@ function configureCatalog(){
     const categories = [...new Set((catalog.offers ?? []).map(o => o.category))].sort();
     for (const category of categories) { const option = document.createElement('option'); option.value = category; option.textContent = category; $('#offer-category').append(option); }
     renderOffers(); render();
-    const flyer = catalog.flyers?.[0];
+    const flyer = currentFlyer();
     if (!flyer) { $('#flyer-note').textContent = 'Volantino non ancora acquisito. Usa il collegamento al sito ufficiale.'; return; }
     $('#open-flyer').disabled = false;
-    $('#flyer-note').textContent = `${flyer.pages.length} pagine${flyer.local_pages ? ' scaricate nel progetto e disponibili offline' : ''} · ${flyer.valid_from ? `validità ${flyer.valid_from.split('-').reverse().join('/')} – ${flyer.valid_until.split('-').reverse().join('/')}` : 'verifica la validità sulla copertina'}. Tocca una pagina per aprirla e scegliere i prodotti.`;
+    $('#flyer-note').textContent = `${flyer.products_status==='needs_review'?'Prodotti da verificare. ':''}${flyer.pages.length} pagine${flyer.local_pages ? ' scaricate nel progetto e disponibili offline' : ''} · ${flyer.valid_from ? `validità ${flyer.valid_from.split('-').reverse().join('/')} – ${flyer.valid_until.split('-').reverse().join('/')}` : 'verifica la validità sulla copertina'}. Tocca una pagina per aprirla e scegliere i prodotti.`;
     $('#flyer-link').href = safeSourceUrl(flyer.url) || 'https://www.ipertriscount.it/volantini'; $('#flyer-link').hidden = false;
     const pdf = safeLocalFlyer(flyer.local_pdf); if (pdf) { $('#pdf-link').href = pdf; $('#pdf-link').hidden = false; }
     $('#flyer-pages').replaceChildren(...flyer.pages.map((url, index) => {
@@ -571,7 +583,7 @@ function configureCatalog(){
       const img = document.createElement('img'); img.src = source; img.alt = `Volantino originale, pagina ${index + 1}`; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
       const label = document.createElement('span'); label.textContent = `Pagina ${index + 1} · scegli prodotti`; a.append(img, label); return a;
     }));
-    $('#promotions').replaceChildren(...(catalog.promotions ?? []).map(promotion => {
+    $('#promotions').replaceChildren(...(catalog.promotions ?? []).filter(p=>p.flyer_url?p.flyer_url===flyer.url:flyer===catalog.flyers[0]).map(promotion => {
       const article = document.createElement('article'); article.className = 'promotion';
       const title = document.createElement('h3'); title.textContent = promotion.title;
       const text = document.createElement('p'); text.textContent = promotion.text;
@@ -579,7 +591,9 @@ function configureCatalog(){
       article.append(title,text,button); return article;
     }));
 }
-$('#offer-store').onchange=event=>{selectedStore=event.target.value;configureCatalog();};
+$('#offer-store').onchange=event=>{selectedStore=event.target.value;selectedFlyerId='';configureCatalog();};
+
+$('#flyer-edition').onchange=event=>{selectedFlyerId=event.target.value;configureCatalog();};
 
 $('#create-form').onsubmit=async event=>{
   event.preventDefault();const name=$('#list-name').value.trim();if(!name||creating||busy||closing||groupLoading)return;

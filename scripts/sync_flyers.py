@@ -1,8 +1,10 @@
 """Controllo indipendente delle due sedi, snapshot persistente senza push automatici."""
-import os
 import hashlib
 import json
 import re
+from catalog_quality import validate_candidate
+from store_config import STORES
+import os
 import shutil
 from datetime import date,datetime
 from pathlib import Path
@@ -10,60 +12,94 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
-from catalog_quality import validate_candidate
-from store_config import STORES
 import offers
 import conad_flyers
-from automatic_products import extract_pdf,page_blocks,ReviewRequired
+from automatic_products import extract_pdf,page_blocks,printed_periods,ReviewRequired,EXTRACTION_VERSION,PERIOD,DAY
 from flyer_download import download_flyers
-from publish_flyer import publish
+from publish_flyer import install_flyer
 from scheduled_flyers import append_env
-from verify_interactive_catalog import verify
+from verify_interactive_catalog import verify,write_verified
 from apply_catalog_updates import apply,seal
+from ipertriscount_ocr import apply_reviewed_periods
 
 
 def validity(text, year=None):
-    months='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split()
-    found=re.findall(r'\b(\d{1,2})\s+('+'|'.join(months)+r')(?:\s+(20\d{2}))?\b',text.casefold())
-    found=list(dict.fromkeys(found))
-    if len(found)!=2 or (year is None and not any(y for _,_,y in found)):
-        raise ReviewRequired('Date o anno della nuova edizione mancanti o ambigui.')
-    (d1,m1,y1),(d2,m2,y2)=found
-    n1,n2=months.index(m1)+1,months.index(m2)+1
-    start_year=int(y1) if y1 else int(y2)-(n1>n2) if y2 else year
-    end_year=int(y2) if y2 else start_year+(n2<n1)
-    start,end=date(start_year,n1,int(d1)),date(end_year,n2,int(d2))
-    if not 0<=(end-start).days<=62:
-        raise ReviewRequired('Intervallo della nuova edizione non plausibile.')
-    return start.isoformat(),end.isoformat()
+    today=datetime.now(ZoneInfo('Europe/Rome')).date() if year is None else date(year, 7, 1)
+    normalized = " ".join(text.casefold().split())
+    if re.search(DAY, PERIOD.sub("", normalized)):
+        raise ReviewRequired("Date della nuova edizione ambigue.")
+    periods=printed_periods(normalized,today)
+    if year is None and not re.search(r"\b20\d{2}\b",text):
+        raise ReviewRequired("Anno della nuova edizione mancante.")
+    if not periods:
+        raise ReviewRequired('Date della nuova edizione non riconosciute.')
+    return tuple(value.isoformat() for value in min(periods, key=lambda pair: abs((pair[0]-today).days)))
+
+
+def page_hashes(flyer):
+    return [item['sha256'] for item in flyer.get('files',[]) if item['path'].startswith('page-')]
+
+
+def same_images(current, candidate, public):
+    if current['id'] != candidate['id'] or current['pages'] != candidate['pages']:
+        return False
+    known = page_hashes(current) or [hashlib.sha256((public/asset).read_bytes()).hexdigest() for asset in current['local_pages']]
+    return known == page_hashes(candidate)
 
 
 def sync_ipertriscount(public):
-    public=Path(public);previous=offers.read_catalog(public/'data/offers.json')
-    cards=offers.current_flyer_cards(offers.ROOT/'.cache/flyer-diagnostics')
-    current=[offers.parse_flyer(offers.fetch(url),url,group_confirmed=True) for url in cards]
-    old=previous.get('flyers',[])
-    if len(current)==len(old) and all(any(f['id']==p.get('id') and f['pages']==p.get('pages') for p in old) for f in current):
-        print('Ipertriscount: edizione già acquisita; nessuna immagine riscaricata.')
-        return False
+    import fitz
+    public=Path(public);path=public/'data/offers.json'
+    previous=offers.read_catalog(path)
+    current,products,promotions=[],[],[]
+    problems=[]
+    today=datetime.now(ZoneInfo('Europe/Rome')).date().isoformat()
     with TemporaryDirectory() as temp:
-        root=Path(temp);archive=root/'archive';staging=root/'public'
-        (staging/'data').mkdir(parents=True)
-        shutil.copy2(public/'data/offers.json',staging/'data/offers.json')
-        shutil.copy2(public/'data/archived-offers.json',staging/'data/archived-offers.json')
-        download_flyers(archive);publish(archive,staging)
-        catalog=offers.read_catalog(staging/'data/offers.json');flyer=catalog['flyers'][0]
-        import fitz
-        with fitz.open(staging/flyer['local_pdf']) as document:
-            first=' '.join(b[4] for b in page_blocks(document[0],ocr=True))
-            flyer['valid_from'],flyer['valid_until']=validity(first)
-            products=extract_pdf(document,flyer,ocr=True)
-            if not products:raise ReviewRequired('Prodotti Triscount non leggibili: nuova edizione da revisionare.')
-        quality=validate_candidate(products,flyer,previous.get('offers',[]))
-        catalog.update(quality=quality,offers=products,completeness='automatic',reviewed_pages=[])
-        offers.write_catalog(catalog,staging/'data/offers.json');verify(staging/'data/offers.json')
-        shutil.copytree(staging/'flyers',public/'flyers',dirs_exist_ok=True)
-        shutil.copytree(staging/'data',public/'data',dirs_exist_ok=True)
+        archive=Path(temp)/'archive'
+        manifest=download_flyers(archive)
+        for candidate in manifest['flyers']:
+            prior=next((f for f in previous.get('flyers',[]) if same_images(f,candidate,public)),None)
+            if prior and (previous.get('completeness')=='reviewed' or prior.get('extraction_version')==EXTRACTION_VERSION):
+                current.append(prior)
+                products.extend(p for p in previous.get('offers',[]) if p.get('flyer_url')==prior['url'])
+                promotions.extend(p for p in previous.get('promotions',[]) if p.get('flyer_url',previous['flyers'][0]['url'])==prior['url'])
+                continue
+            try:
+                flyer=install_flyer(archive,public,candidate)
+                from flyer_pdf import image_pdf
+                # Extract coordinates from the same images that users tap in the app.
+                image_document=bytes(image_pdf([public/p for p in flyer['local_pages']]))
+                with fitz.open(stream=image_document,filetype='pdf') as document:
+                    try:
+                        flyer['valid_from'],flyer['valid_until']=validity(candidate['store_group'])
+                    except ReviewRequired:
+                        cover=' '.join(b[4] for b in page_blocks(document[0],ocr=True))
+                        flyer['valid_from'],flyer['valid_until']=validity(cover)
+                    flyer['store_group']=offers.TARGET_STORE
+                    flyer['store_id']='ipertriscount-17'
+                    flyer['extraction_version']=EXTRACTION_VERSION
+                    if flyer['valid_until'] < today:
+                        continue
+                    extracted=extract_pdf(document,flyer,ocr=True)
+                apply_reviewed_periods(flyer,extracted)
+                flyer['quality']=validate_candidate(extracted,flyer)
+                current.append(flyer)
+                products.extend(extracted)
+            except (ValueError,OSError) as error:
+                problems.append(str(error))
+        if problems:
+            print('::warning::Ipertriscount: '+'; '.join(problems))
+        conad_flyers.keep_active_editions(previous,current,products,today)
+        if not current:
+            raise ReviewRequired('; '.join(problems) or 'Nessuna edizione corrente acquisita.')
+        if current==previous.get('flyers'):
+            if problems:
+                raise ReviewRequired('; '.join(problems))
+            return False
+        catalog={**previous,'flyers':current,'offers':products,'promotions':promotions,'discovered_at':manifest['downloaded_at'],
+                 'completeness':'automatic','reviewed_pages':[]}
+        write_verified(catalog,path)
+        conad_flyers.archive_previous(previous,public)
     return True
 
 
