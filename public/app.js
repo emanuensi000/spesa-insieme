@@ -502,6 +502,41 @@ function renderOffers() {
   $('#catalog-status').textContent = total ? `${total} offerte · ${todayOffers.length} valide oggi${upcoming ? ` · ${upcoming} in arrivo` : ''}. ${catalog.completeness === 'reviewed' ? 'Catalogo revisionato; varianti della stessa offerta raggruppate.' : 'Lettura automatica parziale: verifica nomi, prezzi, date e condizioni sulla pagina originale. Alcuni prodotti possono mancare.'}` : 'Nessun prodotto acquisito per questa edizione. Consulta il volantino originale.';
 }
 
+// Scans can include a white binding margin on alternating sides. Only
+// compensate for narrow blank strips; never infer alignment from page parity.
+const pageOffsets = new Map();
+function pageOffset(image) {
+  const key=image.currentSrc || image.src;
+  if (pageOffsets.has(key)) return pageOffsets.get(key);
+  if (!key.startsWith(location.origin+'/')) return 0;
+  const sample=document.createElement('canvas');
+  const width=sample.width=Math.min(image.naturalWidth,1100);
+  const height=sample.height=96;
+  const ctx=sample.getContext('2d');
+  if (!ctx || !width) return 0;
+  ctx.drawImage(image,0,0,width,height);
+  const pixels=ctx.getImageData(0,0,width,height).data;
+  function margin(reverse) {
+    let edge=null;
+    for(let i=0;i<width*.07;i++){
+      const x=reverse?width-1-i:i;
+      let ink=0;
+      for(let y=0;y<height;y++){
+        const p=4*(y*width+x);
+        if(pixels[p+3]>100 && pixels[p]+pixels[p+1]+pixels[p+2]<710) ink++;
+      }
+      if(ink>=2 && edge===null)edge=i;
+      // JPEG compression can soften the first few pixels of a solid border.
+      if(ink>=height*.25)return i-edge<=8 ? i : null;
+    }
+    return null;
+  }
+  const left=margin(false),right=margin(true);
+  const offset=left===null || right===null ? 0 : (right-left)*50/width;
+  pageOffsets.set(key,offset);
+  return offset;
+}
+
 function showPage(page) {
   const total = currentFlyer()?.pages?.length || 0;
   if (page < 1 || page > total) return;
@@ -513,11 +548,18 @@ function showPage(page) {
   const source = safeLocalFlyer(flyer?.local_pages?.[page-1]) || safeSourceUrl(flyer?.pages?.[page-1]);
   if (!source) return;
   $('#page-title').textContent = `Volantino · pagina ${page}`;
-  $('#page-hotspots').hidden=true;
-  $('#page-image').onload=()=>{$('#page-hotspots').hidden=false;};
-  $('#page-image').onerror=()=>{$('#page-hotspots').hidden=true;};
-  $('#page-image').src = source; $('#page-image').alt = `Pagina originale ${page}`;
-  if($('#page-image').complete&&$('#page-image').naturalWidth)$('#page-hotspots').hidden=false;
+  const image=$('#page-image'), zones=$('#page-hotspots');
+  zones.hidden=true;
+  image.onload=()=>{
+    let shift=0;
+    try { shift=pageOffset(image); } catch { /* A cross-origin image can still be displayed. */ }
+    image.style.transform=zones.style.transform='translateX('+shift+'%)';
+    zones.hidden=false;
+  };
+  image.onerror=()=>{zones.hidden=true;};
+  image.src=source;
+  image.alt=`Pagina originale ${page}`;
+  if(image.complete && image.naturalWidth)image.onload();
   renderPageProducts();
   $('#page-dialog').scrollTop = 0;
   if (!$('#page-dialog').open) $('#page-dialog').showModal();

@@ -121,3 +121,42 @@ test('Triscount: primo tocco senza passare dalla lista, prodotti vicini e pagine
   await page.locator('[data-tab=list]').click();
   await expect(page.locator('#items .item-name')).toHaveText(['Bauli Cioccotop panettone','Muscolo di bovino']);
 });
+
+test('Sfogliare avanti e indietro mantiene centrati stampa e bersagli touch',async({page},info)=>{
+  await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:'export default {};'}));
+  await page.route(/\/flyers\/.*page-\d+\.jpg/,r=>{
+    const n=Number(r.request().url().match(/page-(\d+)/)[1]);
+    const x=n===3?20:n%2?0:40;
+    const body='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900"><rect width="1000" height="900" fill="white"/><rect x="'+x+'" width="960" height="900" fill="red"/></svg>';
+    return r.fulfill({contentType:'image/svg+xml',body});
+  });
+  await page.clock.install({time:new Date('2026-11-29T12:00:00Z')});
+  await page.goto('/shopping.html');
+  await page.getByRole('button',{name:'Crea la lista',exact:true}).click();
+  await page.locator('[data-tab=offers]').click();
+  await page.locator('#open-flyer').click();
+  const session=await page.context().newCDPSession(page);
+  let top,previous=1;
+  for(const n of [1,2,3,2,1]){
+    if(top!==undefined){
+      const forward=n>previous;
+      if(info.project.name==='mobile'){
+        const [start,end]=forward?[260,120]:[120,260];
+        for(const [type,x] of [['touchStart',start],['touchMove',end],['touchEnd',0]])
+          await session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:top+70}]:[]});
+      }else await page.keyboard.press(forward?'ArrowRight':'ArrowLeft');
+    }
+    await expect(page.locator('#page-jump')).toHaveValue(String(n));
+    await page.locator('#page-image').evaluate(img=>img.decode());
+    await expect(page.locator('#page-hotspots')).toBeVisible();
+    const image=await page.locator('#page-image').boundingBox();
+    const zones=await page.locator('#page-hotspots').boundingBox();
+    const printCenter=image.x+image.width*(n===3 ? .5 : n===1 ? .48 : .52);
+    expect(Math.abs(printCenter-page.viewportSize().width/2)).toBeLessThan(1);
+    expect(zones).toEqual(image);
+    top??=image.y;
+    expect(image.y).toBe(top);
+    await expect(page.locator('.product-hotspot.selected')).toHaveCount(0);
+    previous=n;
+  }
+});
