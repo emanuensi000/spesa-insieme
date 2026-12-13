@@ -49,6 +49,7 @@ Deno.serve(async request => {
   const id=new URL(request.url).searchParams.get('id');
   if(!id||! /^[a-f0-9-]{36}$/.test(id))return reply({error:'Richiesta non valida.'},400);
   const saved=await state(id);if(!saved)return reply({error:'Richiesta non trovata.'},404);
+  if(['SUCCEEDED','NO_CHANGES','PARTIAL_SUCCESS','FAILED','CANCELLED','TIMED_OUT'].includes(saved.status))return reply({status:saved.status,run_id:saved.run_id});
   const runs=(await github(`actions/workflows/${workflow}/runs?branch=main&event=workflow_dispatch&per_page=100`)).workflow_runs;
   const run=runs.find((r:any)=>r.display_title===`Aggiorna volantini ${id}`&&Date.parse(r.created_at)>=Date.parse(saved.requested_at)-5000);
   let status='QUEUED';
@@ -65,7 +66,7 @@ Deno.serve(async request => {
     if(response.ok){
      const manifest=await response.json();
      if(manifest.request_id===id && ['SUCCEEDED','NO_CHANGES','PARTIAL_SUCCESS','FAILED'].includes(manifest.status)){
-      let verified=Array.isArray(manifest.stores)&&manifest.stores.length===2;
+      let verified=Array.isArray(manifest.stores)&&manifest.stores.length===2&&new Set(manifest.stores.map((row:any)=>row.store)).size===2;
       for(const row of manifest.stores||[]){
        if(!['conad','ipertriscount'].includes(row.store)){verified=false;break;}
        const catalog=await fetch(publicBase+'data/'+(row.store==='conad'?'conad-offers':'offers')+'.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});

@@ -1,3 +1,10 @@
+## 0.3.11 — 11 dicembre 2026
+
+- Ripristino del pulsante di aggiornamento manuale senza redirect.
+- Cataloghi indipendenti, aggiornamento in foreground, verifica di pubblicazione e snapshot più robusti.
+- Fallback testuale Conad senza foto non verificata; PDF da revisionare sfogliabile.
+- Test e limiti nel report REPORT_TEST.md. Configurazione Supabase da verificare prima del rilascio.
+
 ## 0.3.10 ? 11 dicembre 2026
 
 - Importazione di pi? edizioni ufficiali per Ipertriscount Casal Bertone e Spazio Conad Via Alberto Pollio, con selettore del volantino.

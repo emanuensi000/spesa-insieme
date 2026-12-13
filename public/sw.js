@@ -31,6 +31,8 @@ self.addEventListener('fetch',event=>{
   }));return;
  }
  if(!staticPaths.has(url.pathname)||url.search)return;
+ // A verification request must never validate an offline cached manifest or digest.
+ if(request.cache==='no-store'&&url.pathname.startsWith(new URL('data/',scope).pathname))return;
  event.respondWith((async()=>{
   const cache=await caches.open(VERSION);
   const cached=await cache.match(new URL(url.pathname,scope));

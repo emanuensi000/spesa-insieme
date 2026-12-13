@@ -47,3 +47,9 @@ test('cataloghi pubblici rivalidati anche con cache presente; fallback offline s
   const offline=await worker({offline:true,entries:[[origin+path,old]]});assert.equal(await offline.get(path),old);
  }
 });
+
+test('la verifica hash no-store non può usare il fallback offline',async()=>{
+ const path='data/refresh-status.json',w=await worker({offline:true,entries:[[origin+path,{old:true}]]});
+ assert.equal(await w.get(path,{cache:'no-store'}),undefined);
+ assert.deepEqual(w.requests,[]);
+});

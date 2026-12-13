@@ -98,7 +98,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare r spesa_private.flyer_refresh%rowtype;
 begin
  perform pg_catalog.pg_advisory_xact_lock(76130945);
- select * into r from spesa_private.flyer_refresh where requested_at > now()-interval '35 minutes'
+ select * into r from spesa_private.flyer_refresh where requested_at > now()-interval '95 minutes'
  and status in ('REQUESTED','QUEUED','RUNNING','PUBLISHING','UNKNOWN') order by requested_at desc limit 1;
  if found then return to_jsonb(r)||'{"reused":true}'::jsonb; end if;
  select * into r from spesa_private.flyer_refresh where requested_at > now()-pg_catalog.make_interval(secs=>greatest(60,least(3600,p_cooldown))) order by requested_at desc limit 1;

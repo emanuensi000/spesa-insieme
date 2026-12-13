@@ -1,6 +1,6 @@
 # OrganAIzer
 
-**Release 0.3.10 (11 dicembre 2026).** Importazione di edizioni concomitanti e scadenze per gruppi di prodotti. La lista unica resta raggruppata per punto vendita. [Architettura, provisioning e limiti live](docs/AGGIORNAMENTO_VOLANTINI.md) ? [Baseline e matrice della release 0.3.9](docs/REPORT_VOLANTINI_0.3.9.md).
+**Release 0.3.11 (11 dicembre 2026).** Correzione del refresh manuale e della pipeline volantini. [Report QA](REPORT_TEST.md) · [Deploy](DEPLOY.md) · [Changelog](CHANGELOG.md).
 
 I controlli girano alle 00:17, 06:17, 12:17 e 18:17 Europe/Rome (orari indicativi). Il manifesto di freschezza mostra i cataloghi realmente serviti dalla PWA. L?attivazione del refresh autenticato e dei metadati negozio condivisi richiede la migrazione 003 e la funzione Supabase con il segreto runtime.
 

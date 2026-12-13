@@ -5,6 +5,8 @@ import json
 import re
 import shutil
 from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import offers
 
 DATA={'data/offers.json','data/conad-offers.json','data/archived-offers.json','data/refresh-status.json'}
@@ -48,6 +50,7 @@ def apply(snapshot,public):
             raise ValueError('Percorso snapshot non consentito.')
         if hashlib.sha256((snapshot/name).read_bytes()).hexdigest()!=digest:
             raise ValueError('Checksum snapshot non valido.')
+    prior_report=offers.read_catalog(public/'data/refresh-status.json')
     for name in DATA-{'data/archived-offers.json','data/refresh-status.json'}:
         if name not in files:continue
         new=offers.read_catalog(snapshot/name);old=offers.read_catalog(public/name)
@@ -61,9 +64,32 @@ def apply(snapshot,public):
                     raise ValueError('Snapshot privo di una risorsa del catalogo.')
         if any(p.get('photo_path') and p['photo_path'].removeprefix('./') not in files for p in new.get('offers',[])):
             raise ValueError('Snapshot privo di una foto prodotto.')
-        offers.write_catalog(new,public/name)
+        shutil.copy2(snapshot/name,public/name)
     if 'data/refresh-status.json' in files:
-        shutil.copy2(snapshot/'data/refresh-status.json', public/'data/refresh-status.json')
+        report=offers.read_catalog(snapshot/'data/refresh-status.json')
+        if prior_report.get('checked_at','')>report.get('checked_at',''):
+            report=prior_report
+        today=datetime.now(ZoneInfo('Europe/Rome')).date().isoformat()
+        for row in report.get('stores',[]):
+            if row.get('store') not in {'ipertriscount','conad'}:continue
+            name='data/conad-offers.json' if row['store']=='conad' else 'data/offers.json'
+            path=public/name
+            if not path.exists():continue
+            digest=hashlib.sha256(path.read_bytes()).hexdigest()
+            if row.get('version')!=digest:
+                # A reviewed/newer source catalog took precedence. Never publish a
+                # successful request with a digest for bytes that were not installed.
+                old=next((r for r in prior_report.get('stores',[]) if r.get('store')==row['store']),{})
+                row.update(status='needs_review',reason='Snapshot non applicato: conservato il catalogo più recente o revisionato.',
+                           version=digest,last_successful_check=old.get('last_successful_check'),last_content_update=old.get('last_content_update'),
+                           added=None,modified=None,discarded=None)
+            data=offers.read_catalog(path).get('offers',[])
+            row.update(validated=len(data),visible=sum(p.get('valid_from','')<=today<=p.get('valid_until','') for p in data),
+                       expired=sum(p.get('valid_until','')<today for p in data),future=sum(p.get('valid_from','')>today for p in data))
+        if report.get('stores'):
+            good=[r for r in report['stores'] if r.get('status') in {'updated','unchanged'}]
+            report['status']='FAILED' if not good else 'PARTIAL_SUCCESS' if len(good)<len(report['stores']) else 'SUCCEEDED' if any(r['status']=='updated' for r in good) else 'NO_CHANGES'
+        offers.write_catalog(report,public/'data/refresh-status.json')
     history='data/archived-offers.json'
     if history in files:
         old=offers.read_catalog(public/history);new=offers.read_catalog(snapshot/history)

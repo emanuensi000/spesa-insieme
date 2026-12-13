@@ -104,13 +104,15 @@ def sync(public, *, html=None, pdf=None, today=None):
     previous=offers.read_catalog(path)
     old=previous.get('flyers',[])
     current,products,problems=[],[],[]
+    verified_editions=0
     for entry in entries:
         revision=source_revision(entry)
         prior=next((flyer for flyer in old if flyer.get('source_revision',previous.get('source_revision') if len(old)==1 else None)==revision
                     and flyer['valid_from']==entry['valid_from'] and flyer['valid_until']==entry['valid_until']),None)
-        if prior and previous.get('geometry_version')==GEOMETRY_VERSION and prior.get('extraction_version')==EXTRACTION_VERSION:
+        if prior and previous.get('geometry_version')==GEOMETRY_VERSION and prior.get('extraction_version')==EXTRACTION_VERSION and prior.get('products_status')!='needs_review':
             current.append(prior)
-            products.extend(p for p in previous.get('offers',[]) if p.get('flyer_url')==prior['url'])
+            products.extend(p for p in previous.get('offers',[]) if p.get('flyer_url')==prior['url'] and (not prior.get('local_pages') or p.get('local_page') in prior['local_pages']))
+            verified_editions+=1
             continue
         try:
             stored_pdf=prior and prior.get('local_pdf','')
@@ -122,11 +124,17 @@ def sync(public, *, html=None, pdf=None, today=None):
             continue
         current.append(flyer)
         products.extend(extracted)
+        if flyer.get('products_status')=='needs_review':
+            problems.append(flyer.get('review_reason','Edizione da revisionare.'))
+        elif extracted:
+            verified_editions+=1
     if problems:
         print('::warning::Conad: '+'; '.join(problems))
     today=today or datetime.now(ZoneInfo('Europe/Rome')).date().isoformat()
     keep_active_editions(previous,current,products,today)
-    if not products or (problems and current==old):
+    # A verified official PDF can remain browsable even if extraction failed.
+    # Never report it as a product refresh; previous offers remain in the archive.
+    if not current or (problems and current==old) or (not products and not all(f.get('products_status')=='needs_review' for f in current)):
         raise ReviewRequired('; '.join(problems) or 'Nessuna edizione Conad acquisita.')
     if current==old:
         return False
@@ -134,7 +142,32 @@ def sync(public, *, html=None, pdf=None, today=None):
              'discovered_at':offers.now(),'flyers':current,'offers':products,'completeness':'automatic','reviewed_pages':[],'promotions':[]}
     write_verified(catalog,path)
     archive_previous(previous,public,products)
-    return True
+    return 'needs_review' if not verified_editions else True
+
+
+def text_or_photo_products(products):
+    """Keep independently extracted price+description even if a photo cannot be mapped.
+
+    Text-only offers use the same explicit confirmation flow as raster OCR.
+    No guessed photo or photo crop may be published for such offers.
+    """
+    import math
+    def valid(region):
+        return (isinstance(region,(list,tuple)) and len(region)==4 and
+                all(isinstance(v,(int,float)) and math.isfinite(v) for v in region) and
+                region[0]>=0 and region[1]>=0 and region[2]>0 and region[3]>0 and
+                region[0]+region[2]<=1.000001 and region[1]+region[3]<=1.000001)
+    selected=[]
+    for product in products:
+        photo,price=product.get('photo_region'),product.get('price_region')
+        if valid(photo) and valid(price) and photo!=price and len(product.get('touch_regions',[]))>=2 and all(valid(z) for z in product['touch_regions']):
+            selected.append(product)
+        elif valid(product.get('description_region')) and valid(price):
+            text=dict(product,geometry_status='ocr_text')
+            for field in ('photo_path','photo_region','touch_regions'):
+                text.pop(field,None)
+            selected.append(text)
+    return selected
 
 
 def extract_edition(public,data,binary,revision):
@@ -153,8 +186,7 @@ def extract_edition(public,data,binary,revision):
             'source_revision':revision,'extraction_version':EXTRACTION_VERSION,
             'valid_from':data['valid_from'],'valid_until':data['valid_until'],'pages':pages,
             'local_pages':[f'{prefix}/page-{n:02d}.jpg' for n in range(1,len(document)+1)],'local_pdf':prefix+'/volantino.pdf'}
-        products=[p for p in extract_pdf(document,flyer,ocr=True)
-                  if (p.get('photo_region') and p.get('touch_regions')) or p.get('geometry_status')=='ocr_text']
+        products=text_or_photo_products(extract_pdf(document,flyer,ocr=True))
         try:
             flyer['quality']=validate_candidate(products,flyer)
         except ReviewRequired as error:

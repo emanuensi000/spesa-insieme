@@ -84,3 +84,5 @@
 .page-selection h3{margin:0 0 8px}
 #page-selection-actions{display:grid;gap:6px}
 #page-selection-actions button{min-height:44px;white-space:normal;text-align:left}
+
+.flyer-refresh-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0}.flyer-refresh-controls button{min-height:44px}.flyer-refresh-controls p{margin:0;flex:1 1 200px;overflow-wrap:anywhere}.flyer-refresh-controls p:empty{display:none}

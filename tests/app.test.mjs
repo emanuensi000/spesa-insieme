@@ -10,6 +10,7 @@ import * as recommendations from '../public/shopping-recommendations.js';
 // Exercise real event handlers and offline persistence with a minimal DOM adapter.
 class Element {
   constructor(tag='div') { this.tagName=tag; this.children=[]; this.style={}; this.dataset={}; this.value=''; this.open=false; this.listeners={}; this.classList={toggle(){}}; }
+  get options() { return this.children; }
   insertBefore(child,target) { this.children.splice(this.children.indexOf(target),0,child); }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children=children; }
@@ -347,4 +348,17 @@ test('il volantino automatico apre la prima pagina utile e richiede conferma pri
   assert.equal(nodes.get('#page-selection').hidden,true);
   nodes.get('#previous-page').onclick();
   assert.equal(nodes.get('#page-hotspots').children.length,0);
+});
+
+test('un errore Ipertriscount non impedisce di caricare Conad e non cancella il catalogo precedente',async()=>{
+ const {context,run,nodes}=await startApp();
+ const before=run("storeCatalogs.get('ipertriscount').offers.length");
+ const original=JSON.parse(await readFile(new URL('../public/data/conad-offers.json',import.meta.url),'utf8'));
+ context.fetch=async path=>({ok:!path.endsWith('/offers.json'),json:async()=>path.includes('conad-offers')?original:{offers:[],stores:[]}});
+ await run('loadCatalog({force:true})');
+ assert.equal(run("storeCatalogs.get('ipertriscount').offers.length"),before);
+ assert.equal(run("storeCatalogs.get('conad').offers.length"),original.offers.length);
+ assert.equal(run("catalogFailures.has('ipertriscount')"),true);
+ nodes.get('#offer-store').onchange({target:{value:'conad'}});
+ assert.equal(run('catalog.offers.length'),original.offers.length);
 });

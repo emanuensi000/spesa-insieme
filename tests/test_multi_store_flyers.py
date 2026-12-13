@@ -113,3 +113,27 @@ class MultiStoreFlyerTests(unittest.TestCase):
             offers.write_catalog({'files':{'../escape':'hash'}},snapshot/'snapshot.json')
             with self.assertRaisesRegex(ValueError,'Percorso'):apply(snapshot,public)
         self.assertEqual(sync_flyers.validity("Dal 2 all'11 Dicembre 2026",2026),('2026-12-02','2026-12-11'))
+
+    def test_conad_geometry_failure_preserves_text_but_not_fake_photo(self):
+        from conad_flyers import text_or_photo_products
+        row={'name':'Pane','price':1.2,'description_region':[.1,.1,.2,.05],'price_region':[.1,.2,.1,.05], 'geometry_status':'needs_review','photo_path':'bad','photo_region':[.1,.2,.1,.05]}
+        result=text_or_photo_products([row,{**row,'description_region':None}])
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]['geometry_status'],'ocr_text')
+        self.assertNotIn('photo_path',result[0]);self.assertNotIn('photo_region',result[0])
+        self.assertEqual(result[0]['price'],1.2)
+
+    def test_report_hash_matches_catalog_when_reviewed_snapshot_wins(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);snapshot=root/'snapshot';public=root/'public'
+            for path in [snapshot,public]:(path/'data').mkdir(parents=True)
+            old={'flyers':[{'pages':['image']}],'offers':[{'id':'reviewed','valid_from':'2026-01-01','valid_until':'2026-12-31'}],'completeness':'reviewed'}
+            new={**old,'offers':[{'id':'automatic','valid_from':'2026-01-01','valid_until':'2026-12-31'}],'completeness':'automatic'}
+            offers.write_catalog(old,public/'data/offers.json');offers.write_catalog(new,snapshot/'data/offers.json')
+            manifest={'checked_at':'2026-12-11T12:00:00Z','request_id':'test','status':'SUCCEEDED','stores':[{'store':'ipertriscount','status':'updated','version':hashlib.sha256((snapshot/'data/offers.json').read_bytes()).hexdigest()}]}
+            offers.write_catalog(manifest,snapshot/'data/refresh-status.json');seal(snapshot);apply(snapshot,public)
+            report=offers.read_catalog(public/'data/refresh-status.json')
+            self.assertEqual(report['status'],'FAILED')
+            self.assertEqual(report['stores'][0]['version'],hashlib.sha256((public/'data/offers.json').read_bytes()).hexdigest())
+            self.assertEqual(offers.read_catalog(public/'data/offers.json')['offers'],old['offers'])

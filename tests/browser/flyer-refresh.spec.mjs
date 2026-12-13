@@ -25,7 +25,7 @@ test('lista unica: tre sezioni, quantità, cambio negozio e reload persistiti',a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
  await page.screenshot({path:info.outputPath('store-sections.png'),fullPage:true});
 });
-test('i volantini si aprono dal modulo Spesa e si aggiornano solo in automatico',async({page})=>{
+test('i volantini si aprono dal modulo Spesa e il pulsante manuale non reindirizza a GitHub',async({page})=>{
  await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:'export default {};'}));
  await page.goto('/');
  await page.getByRole('button',{name:'Continua senza account'}).click();
@@ -36,6 +36,9 @@ test('i volantini si aprono dal modulo Spesa e si aggiornano solo in automatico'
 
  await setup(page);
  await page.locator('[data-tab=offers]').click();
- await expect(page.getByRole('button',{name:'Aggiorna volantini'})).toHaveCount(0);
+ const url=page.url();
+ await page.getByRole('button',{name:'Aggiorna volantini'}).click();
+ await expect(page.locator('#flyer-refresh-status')).toContainText('non è configurato');
+ expect(page.url()).toBe(url);
  await expect(page.locator('#store-freshness')).toBeAttached();
 });

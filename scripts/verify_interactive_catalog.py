@@ -11,13 +11,16 @@ def verify(path):
     catalog = json.loads(Path(path).read_text(encoding='utf-8'))
     products = catalog.get('offers', [])
     flyers = catalog.get('flyers', [])
-    if catalog.get('completeness') not in {'reviewed','automatic'} or not products or not flyers:
+    browse_only=(catalog.get('completeness')=='automatic' and flyers and all(f.get('store_id')=='conad-010154' and f.get('products_status')=='needs_review' and f.get('review_reason') for f in flyers))
+    if catalog.get('completeness') not in {'reviewed','automatic'} or (not products and not browse_only) or not flyers:
         raise ValueError('La nuova edizione non ha ancora un catalogo prodotti revisionato e touch. Deploy interrotto: trascrivere e mappare prima i prodotti; il sito precedente resta pubblicato.')
     by_page = {}
     for flyer in flyers:
         pages, local = flyer.get('pages', []), flyer.get('local_pages', [])
         if not pages or len(local) != len(pages):
             raise ValueError('Pagine locali mancanti nel catalogo interattivo.')
+        if browse_only and any(not isinstance(asset,str) or not re.fullmatch(r'\./flyers/[a-z0-9-]+/page-\d{2}\.jpg',asset) or not (Path(path).parent.parent/asset).is_file() for asset in local):
+            raise ValueError('Edizione da revisionare: pagine locali mancanti.')
         for page, asset in enumerate(local, 1):
             by_page[(flyer.get('url'),page,asset)] = (flyer,pages[page-1])
     seen = set()

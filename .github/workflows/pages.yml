@@ -74,14 +74,14 @@ jobs:
           path: .cache/flyer-sync-output
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
-      - name: Cerca l'ultimo snapshot distribuito se manca la cache
+      - name: Cerca l'ultimo snapshot persistente
         id: previous
-        if: github.event_name != 'workflow_run' && hashFiles('.cache/flyer-sync-output/snapshot.json') == ''
+        if: github.event_name != 'workflow_run'
         uses: actions/github-script@v7
         with:
           script: |
             const {data} = await github.request('GET /repos/{owner}/{repo}/actions/artifacts', {...context.repo, name: 'volantini-casal-bertone', per_page: 100});
-            const snapshot = data.artifacts.find(a => a.name === 'volantini-casal-bertone' && !a.expired && a.workflow_run?.head_branch === 'main');
+            const snapshot = data.artifacts.filter(a => a.name === 'volantini-casal-bertone' && !a.expired && a.workflow_run?.head_branch === 'main').sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at))[0];
             if (snapshot) core.setOutput('run_id', String(snapshot.workflow_run.id));
       - uses: actions/download-artifact@v4
         if: steps.previous.outputs.run_id != ''

@@ -61,7 +61,7 @@ def sync_ipertriscount(public):
             prior=next((f for f in previous.get('flyers',[]) if same_images(f,candidate,public)),None)
             if prior and (previous.get('completeness')=='reviewed' or prior.get('extraction_version')==EXTRACTION_VERSION):
                 current.append(prior)
-                products.extend(p for p in previous.get('offers',[]) if p.get('flyer_url')==prior['url'])
+                products.extend(p for p in previous.get('offers',[]) if p.get('flyer_url')==prior['url'] and (not prior.get('local_pages') or p.get('local_page') in prior['local_pages']))
                 promotions.extend(p for p in previous.get('promotions',[]) if p.get('flyer_url',previous['flyers'][0]['url'])==prior['url'])
                 continue
             try:
@@ -121,7 +121,10 @@ def main():
                     report.append({'store':key,'status':'disabled'})
                     continue
                 changed=sync(public)
-                report.append({'store':key,'status':'updated' if changed else 'unchanged'})
+                if changed=='needs_review':
+                    report.append({'store':key,'status':'needs_review','reason':'Nuovo PDF ufficiale scaricato e sfogliabile; estrazione prodotti insufficiente. Nessun prezzo inventato.'})
+                else:
+                    report.append({'store':key,'status':'updated' if changed else 'unchanged'})
             except ReviewRequired as error:
                 report.append({'store':key,'status':'needs_review','reason':str(error)})
                 print(f'::warning::{key}: nuova edizione da revisionare; catalogo precedente conservato.')

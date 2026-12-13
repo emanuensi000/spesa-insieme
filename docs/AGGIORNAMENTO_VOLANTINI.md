@@ -1,3 +1,5 @@
+> Aggiornamento 0.3.11: pulsante ripristinato in Offerte; controllo artefatti anche con cache presente; fallback testuale Conad; edizione senza prodotti verificati segnalata come da revisionare. Vedere `REPORT_TEST.md` e `DEPLOY.md` nella radice.
+
 # Volantini, cataloghi e lista unica — 0.3.9
 
 ## Architettura e fonti
@@ -31,7 +33,7 @@ Richiede amministrazione Supabase, non disponibile in questa sessione. GitHub Pa
 4. Pubblicare con CLI amministrativa autenticata: `supabase functions deploy refresh-flyers --project-ref ydmwbftnaksqiwbljtlg --no-verify-jwt`. Il gateway non verifica il formato JWT, ma **la funzione valida ogni sessione con `/auth/v1/user` e verifica tramite RPC il ruolo owner/admin** prima di usare GitHub. Origine consentita non è autenticazione. Nessun bypass locale.
 5. Pubblicare il frontend/workflow su `main` secondo il processo Pages esistente. Provare il pulsante da un account owner/admin. Utenti locali e membri senza ruolo ricevono un errore esplicito, non un redirect GitHub.
 
-Il click fa una POST autenticata alla funzione, claim durevole, dispatch server-side del solo workflow `flyers.yml` sul solo `main`, UUID in `run-name` e manifest. GET riconcilia la richiesta esatta, mai l’ultimo run. Timeout ambiguo conserva UNKNOWN prima di qualsiasi nuovo invio. La funzione distingue rifiuti 401/403/404/422/429, limita il cooldown e non accetta owner/repo/ref dal browser. Il browser riprende la richiesta dopo reload e verifica hash dei due cataloghi pubblicati prima di mostrare l’esito. Polling ogni 15 secondi, limite 30 minuti; non si interrompe il job cambiando pagina. Un dispatch accettato non è una prova di pubblicazione.
+Il click fa una POST autenticata alla funzione, claim durevole, dispatch server-side del solo workflow `flyers.yml` sul solo `main`, UUID in `run-name` e manifest. GET riconcilia la richiesta esatta, mai l’ultimo run. Timeout ambiguo conserva UNKNOWN prima di qualsiasi nuovo invio. La funzione distingue rifiuti 401/403/404/422/429, limita il cooldown e non accetta owner/repo/ref dal browser. Il browser riprende la richiesta dopo reload e verifica hash dei due cataloghi pubblicati prima di mostrare l’esito. Polling ogni 15 secondi, limite 90 minuti; non si interrompe il job cambiando pagina. Un dispatch accettato non è una prova di pubblicazione.
 
 ## Liste e compatibilità
 

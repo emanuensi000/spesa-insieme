@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 const source=stripTypeScriptTypes(await readFile(new URL('../supabase/functions/refresh-flyers/index.ts',import.meta.url),'utf8'));
 const id='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',origin='https://emanuensi000.github.io';
-async function server({role='admin',reused=false,runs=[],failDispatch=false,dispatchStatus=204,dispatchResult=null}={}){
+async function server({role='admin',reused=false,runs=[],failDispatch=false,dispatchStatus=204,dispatchResult=null,savedStatus=null}={}){
  let handler;const calls=[];
  const claim={id,requested_at:new Date().toISOString(),reused};
  vm.runInNewContext(source,{Deno:{env:{get:n=>({FLYER_GITHUB_TOKEN:'server-only-secret',SUPABASE_URL:'https://test.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'private-key'}[n])},serve:v=>handler=v},URL,Date,Set,Response,AbortSignal,crypto:webcrypto,
@@ -14,7 +14,7 @@ async function server({role='admin',reused=false,runs=[],failDispatch=false,disp
  if(url.endsWith('/auth/v1/user'))return Response.json({id:'user'});
  if(url.endsWith('/organizer_groups'))return Response.json([{role}]);
  if(url.endsWith('/flyer_refresh_claim'))return Response.json(claim);
- if(url.endsWith('/flyer_refresh_state'))return Response.json(claim);
+ if(url.endsWith('/flyer_refresh_state'))return Response.json({...claim,...(savedStatus?{status:savedStatus,run_id:123}:{})});
  if(url.endsWith('/dispatches'))return dispatchResult?Response.json(dispatchResult):new Response(null,{status:failDispatch?503:dispatchStatus});
  return Response.json({workflow_runs:runs});}});
  return {calls,request:(method='POST',auth=true,requestOrigin=origin)=>handler(new Request('https://test.supabase.co/functions/v1/refresh-flyers?id='+id,{method,headers:{Origin:requestOrigin,...(auth?{Authorization:'Bearer user-jwt'}:{})}}))};
@@ -57,4 +57,10 @@ test('un dispatch che restituisce run ID lo conserva per la riconciliazione',asy
  const app=await server({dispatchResult:{workflow_run_id:456}});await app.request();
  const update=app.calls.find(c=>c.url.endsWith('/flyer_refresh_state'));
  assert.equal(JSON.parse(update.options.body).p_run,456);
+});
+
+test('un esito terminale già verificato non torna in coda se un altro run pubblica',async()=>{
+ const app=await server({savedStatus:'SUCCEEDED'});
+ const body=await (await app.request('GET')).json();assert.equal(body.status,'SUCCEEDED');
+ assert.equal(app.calls.some(c=>c.url.includes('api.github.com')),false);
 });
