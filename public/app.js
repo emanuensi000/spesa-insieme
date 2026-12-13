@@ -2,10 +2,9 @@ import {mapTriscount} from './triscount-map.js';
 import config from './config.js';
 import {auth} from './auth.js';
 import {groupShoppingReferences,publishGroupList} from './shopping-groups.js';
-import { createSecret, parseLink, projectItems, activeOffers, availableOffers, romeDate, money, offerPrice, safeSourceUrl, safeLocalFlyer, groupItems, matchesOffer, cartEstimate, offerStore, storeSections, STORES } from './core.js';
+import { createSecret, parseLink, projectItems, availableOffers, romeDate, money, offerPrice, safeSourceUrl, safeLocalFlyer, groupItems, matchesOffer, cartEstimate, offerStore, storeSections, STORES } from './core.js';
 import {shoppingOwner, shoppingReceipts, validPhoto, shoppingFingerprint, createReceipt} from './shopping-history.js';
 import {recurringOffers} from './shopping-recommendations.js';
-import {bindFlyerRefresh} from './flyer-refresh.js';
 
 const $ = selector => document.querySelector(selector);
 const configured = Boolean(config.supabaseUrl && config.supabasePublishableKey);
@@ -21,8 +20,8 @@ let toastTimer, blocked = false;
 let offerLimit = 24, openPage = null;
 let archivedOffers = [], closing = false;
 const storeCatalogs=new Map();
-let refreshReport=null, catalogGeneration=0, catalogRevision=0, catalogLoad=null;
 const catalogFailures=new Set();
+let catalogGeneration=0, catalogRevision=0, catalogLoad=null;
 let selectedStore='ipertriscount';
 const expandedItems = new Set();
 function itemsNow() { return state ? projectItems(state.base, state.pending) : []; }
@@ -483,7 +482,6 @@ async function hydrateRecommendationHistory(){
   return recommendationHistoryPromise;
 }
 function renderOffers() {
-  const todayOffers = activeOffers(catalog.offers ?? []);
   const pool = availableOffers((catalog.offers ?? []).filter(o=>!selectedFlyerId||belongsTo(o,currentFlyer())), $('#offer-validity').value);
   const query = $('#offer-search').value.trim().toLocaleLowerCase('it');
   const category = $('#offer-category').value;
@@ -494,12 +492,7 @@ function renderOffers() {
   if(focused)Array.from($('#offers').children).find(row=>row.dataset.offerId===focused)?.focus({preventScroll:true});
   renderRecommendations();
   $('#no-offers').hidden = filtered.length > 0;
-  $('#offer-results').textContent = `${filtered.length} offerte trovate · ${Math.min(offerLimit,filtered.length)} mostrate`;
   $('#more-offers').hidden = filtered.length <= offerLimit;
-
-  const total = catalog.offers?.length || 0;
-  const upcoming = (catalog.offers ?? []).filter(o => o.valid_from > romeDate()).length;
-  $('#catalog-status').textContent = total ? `${total} offerte · ${todayOffers.length} valide oggi${upcoming ? ` · ${upcoming} in arrivo` : ''}. ${catalog.completeness === 'reviewed' ? 'Catalogo revisionato; varianti della stessa offerta raggruppate.' : 'Lettura automatica parziale: verifica nomi, prezzi, date e condizioni sulla pagina originale. Alcuni prodotti possono mancare.'}` : 'Nessun prodotto acquisito per questa edizione. Consulta il volantino originale.';
 }
 
 // Scans can include a white binding margin on alternating sides. Only
@@ -547,7 +540,6 @@ function showPage(page) {
   const flyer = currentFlyer();
   const source = safeLocalFlyer(flyer?.local_pages?.[page-1]) || safeSourceUrl(flyer?.pages?.[page-1]);
   if (!source) return;
-  $('#page-title').textContent = `Volantino · pagina ${page}`;
   const image=$('#page-image'), zones=$('#page-hotspots');
   zones.hidden=true;
   image.onload=()=>{
@@ -649,25 +641,25 @@ async function loadCatalog({force=false}={}) {
     return response.json();
   };
   const task=(async()=>{
-    const names=['offers','conad-offers','archived-offers','refresh-status'];
+    const names=['offers','conad-offers','archived-offers'];
     const results=await Promise.allSettled(names.map(fetchJson));
     if(request!==catalogGeneration)return;
     let changed=false;
     for(const [index,key] of ['ipertriscount','conad'].entries()){
       const result=results[index],value=result.value;
       if(result.status==='fulfilled'&&Array.isArray(value?.offers)&&Array.isArray(value?.flyers)){
+        catalogFailures.delete(key);
         if(key==='ipertriscount')mapTriscount(value);
-        if(JSON.stringify(storeCatalogs.get(key))!==JSON.stringify(value)){storeCatalogs.set(key,value);changed=true;}catalogFailures.delete(key);
+        if(JSON.stringify(storeCatalogs.get(key))!==JSON.stringify(value)){storeCatalogs.set(key,value);changed=true;}
       }else catalogFailures.add(key);
     }
     if(results[2].status==='fulfilled'&&Array.isArray(results[2].value?.offers)&&JSON.stringify(archivedOffers)!==JSON.stringify(results[2].value.offers)){archivedOffers=results[2].value.offers;changed=true;}
     if(changed)catalogRevision++;
-    if(results[3].status==='fulfilled')refreshReport=results[3].value;
     // Do not reset a search, edition or open flyer on a routine focus/reload.
     const next=storeCatalogs.get(selectedStore);
     if(next&&next!==catalog)configureCatalog({preserve:true});
-    else {renderFreshness();renderOffers();render();}
-    if(!next){configureCatalog({preserve:true});$('#catalog-status').textContent='Impossibile caricare le offerte di questa sede. Riprova quando torna la connessione.';}
+    else {renderOffers();render();}
+    if(!next)configureCatalog({preserve:true});
   })();
   catalogLoad=task;
   try{await task;}finally{if(catalogLoad===task)catalogLoad=null;}
@@ -689,13 +681,13 @@ function configureCatalog({preserve=false}={}){
     $('#offer-category').replaceChildren(new Option('Tutti i reparti',''));
     $('#offer-page').replaceChildren(new Option('Tutte le pagine',''));$('#page-jump').replaceChildren();
     $('#flyer-pages').replaceChildren();$('#promotions').replaceChildren();$('#pdf-link').hidden=true;$('#flyer-link').hidden=true;$('#open-flyer').disabled=true;
-    renderFreshness();
+
     const categories = [...new Set((catalog.offers ?? []).map(o => o.category))].sort();
     for (const category of categories) { const option = document.createElement('option'); option.value = category; option.textContent = category; $('#offer-category').append(option); }
     if(filters&&Array.from($('#offer-category').options).some(o=>o.value===filters.category))$('#offer-category').value=filters.category;
     renderOffers(); render();
     const flyer = currentFlyer();
-    if (!flyer) { $('#flyer-note').textContent = 'Volantino non ancora acquisito. Usa il collegamento al sito ufficiale.'; $('#flyer-link').href=selectedStore==='conad'?'https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154':'https://www.ipertriscount.it/volantini';$('#flyer-link').hidden=false;return; }
+    if (!flyer) { $('#flyer-note').textContent = catalogFailures.has(selectedStore)?'Impossibile caricare le offerte di questa sede. Riprova quando torna la connessione.': 'Volantino non ancora acquisito. Usa il collegamento al sito ufficiale.'; $('#flyer-link').href=selectedStore==='conad'?'https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154':'https://www.ipertriscount.it/volantini';$('#flyer-link').hidden=false;return; }
     $('#open-flyer').disabled = false;
     $('#flyer-note').textContent = `${flyer.products_status==='needs_review'?'Prodotti da verificare. ':''}${flyer.valid_until&&flyer.valid_until<romeDate()?'Edizione scaduta · ':flyer.valid_from&&flyer.valid_from>romeDate()?'Edizione in arrivo · ':''}${flyer.pages.length} pagine${flyer.local_pages ? ' scaricate nel progetto e disponibili offline' : ''} · ${flyer.valid_from ? `validità ${flyer.valid_from.split('-').reverse().join('/')} – ${flyer.valid_until.split('-').reverse().join('/')}` : 'verifica la validità sulla copertina'}. Tocca una pagina per aprirla e scegliere i prodotti.`;
     $('#flyer-link').href = safeSourceUrl(flyer.url) || (selectedStore==='conad'?'https://www.conad.it/ricerca-negozi/spazio-conad-via-alberto-pollio-50-00159-roma--010154':'https://www.ipertriscount.it/volantini'); $('#flyer-link').hidden = false;
@@ -868,7 +860,6 @@ try {
   if (next) setLink(next); else render();
   if (!configured) notice('Anteprima locale: la lista resta su questo telefono. Per la condivisione occorre collegare Supabase.');
 } catch (error) { notice(error.message, true); $('#welcome').hidden = false; }
-bindFlyerRefresh($('#refresh-flyers'),$('#flyer-refresh-status'),()=>void loadCatalog({force:true}));
 void loadCatalog();
 setInterval(()=>{if(!document.hidden)void loadCatalog();},5*60000);
 setInterval(() => { if (!document.hidden&&!closing) void refreshLists(); }, 30000);
@@ -876,22 +867,3 @@ setInterval(() => { if (!document.hidden&&!closing) void refreshLists(); }, 3000
 import './pwa-update.js';
 
 void refreshLists();
-
-
-function renderFreshness(){
- const box=document.querySelector('#store-freshness');if(!box)return;
- const format=value=>value?new Date(value).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'non disponibile';
- const summary=['ipertriscount','conad'].map(key=>{
-  const c=storeCatalogs.get(key)||{offers:[]};
-  const row=refreshReport?.stores?.find(r=>r.store===key);
-  return `${key==='conad'?'Spazio Conad · Pollio':'Ipertriscount · Casal Bertone'}: ${activeOffers(c.offers||[]).length} offerte valide; ultima verifica ${format(row?.last_attempt)}; ultimo controllo riuscito ${format(row?.last_successful_check)}; ultimo aggiornamento contenuti ${format(row?.last_content_update)}${row?.reason?' · '+row.reason:''}${catalogFailures.has(key)?' · caricamento non riuscito; dati precedenti se disponibili.':''}`;
- });
- let next=new Date(Math.ceil(Date.now()/60000)*60000);
- const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
- for(let n=0;n<26*60;n++,next=new Date(+next+60000)){
-  const parts=clock.format(next);
-  if(['00:17','06:17','12:17','18:17'].includes(parts))break;
- }
- const stale=!refreshReport?.checked_at||Date.now()-Date.parse(refreshReport.checked_at)>12*3600000;
- box.textContent=summary.join(' · ') + (stale?' · Attenzione: nessun controllo recente.':'') + ` · Prossima finestra indicativa ${format(next)} (Europe/Rome); possibili ritardi GitHub.` + (navigator.onLine===false?' · Offline: catalogo salvato sul dispositivo.':'');
-}

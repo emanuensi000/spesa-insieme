@@ -25,7 +25,7 @@ test('lista unica: tre sezioni, quantità, cambio negozio e reload persistiti',a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
  await page.screenshot({path:info.outputPath('store-sections.png'),fullPage:true});
 });
-test('i volantini si aprono dal modulo Spesa e il pulsante manuale non reindirizza a GitHub',async({page})=>{
+test('i volantini si aprono dal modulo Spesa e la vista resta compatta',async({page})=>{
  await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:'export default {};'}));
  await page.goto('/');
  await page.getByRole('button',{name:'Continua senza account'}).click();
@@ -36,9 +36,14 @@ test('i volantini si aprono dal modulo Spesa e il pulsante manuale non reindiriz
 
  await setup(page);
  await page.locator('[data-tab=offers]').click();
- const url=page.url();
- await page.getByRole('button',{name:'Aggiorna volantini'}).click();
- await expect(page.locator('#flyer-refresh-status')).toContainText('non è configurato');
- expect(page.url()).toBe(url);
- await expect(page.locator('#store-freshness')).toBeAttached();
+ await expect(page.locator('#catalog-status,#offer-results,#store-freshness,#refresh-flyers,#flyer-refresh-status')).toHaveCount(0);
+ await page.locator('#open-flyer').click();
+ const dialog=page.getByRole('dialog',{name:'Volantino'});
+ await expect(dialog).toBeVisible();
+ await expect(dialog.locator('#page-title, :scope > p')).toHaveCount(0);
+ await expect(dialog.locator('#page-image')).toBeVisible();
+ await dialog.locator('#next-page').click();
+ await expect(dialog.locator('#page-jump')).toHaveValue('2');
+ await dialog.getByRole('button',{name:'Chiudi'}).click();
+ await expect(dialog).not.toBeVisible();
 });

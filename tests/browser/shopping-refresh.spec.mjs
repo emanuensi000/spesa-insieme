@@ -33,7 +33,7 @@ test('Conad Pollio: cambio negozio, prodotto touch e conservazione passando a Tr
  await local(page);await page.goto('/shopping.html');await page.getByRole('button',{name:'Crea la lista'}).click();
  await page.locator('[data-tab=offers]').click();await page.locator('#offer-store').selectOption('conad');
  await expect(page.locator('.offer-banner')).toHaveCount(0);await expect(page.locator('#offer-store')).toHaveValue('conad');
- await expect(page.locator('#catalog-status')).toContainText('automatica parziale');
+ await expect(page.locator('#catalog-status,#offer-results,#store-freshness,#refresh-flyers')).toHaveCount(0);
  await page.locator('#open-flyer').click();await expect(page.locator('#page-position')).toHaveText('1 / 40');
  const product=page.locator('.product-hotspot').first();await expect(product).toHaveAccessibleName(/LAVAZZA.*11,29/);
  if(info.project.name==='mobile')await product.tap();else await product.click();

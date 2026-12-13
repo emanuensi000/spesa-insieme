@@ -28,7 +28,10 @@
 .product-hotspot:hover,.product-hotspot:focus-visible{background:#245b451c;border:2px solid var(--green);color:var(--green)}
 .product-hotspot.selected{background:#245b4529;border:3px solid var(--green);color:#fff;text-shadow:0 1px 4px #000;font-weight:900;box-shadow:inset 0 0 0 1px #fff}
 .page-product:has(input:checked){background:#e9eedf;border-color:var(--green)}
-.page-dialog .close{position:sticky;top:0;z-index:4;background:#fff;border-radius:50%}
+.page-navigation .close{float:none;margin:0;flex:0 0 42px;height:42px;padding:0;border-radius:50%}
+.page-navigation select{min-width:0}
+#page-position{white-space:nowrap}
+@media(max-width:420px){.page-navigation{gap:4px}.page-navigation select{padding:8px 4px}}
 @media(max-width:700px){.item{flex-wrap:wrap;gap:8px}.item>.product-photo{width:54px;max-height:85px}.item-info{flex-basis:calc(100% - 110px)}.item>.price-tag{margin-left:auto}.item>.delete{padding:8px}.quantity-controls{gap:3px}.quantity-controls button{width:36px;height:36px}.quantity-controls input{width:46px}.cart-estimate{padding:16px}.cart-estimate strong{font-size:24px}.page-navigation .secondary{padding:10px 14px}.product-hotspot{font-size:14px}.page-dialog{width:calc(100vw - 12px);padding:14px}.offer-card{gap:8px}.offer-card>.product-photo{max-height:180px}}
 
 .offer-card{cursor:pointer}#update-app{display:block;margin:12px 0;width:100%;justify-content:center}.toast{z-index:20}.quantity-controls button{min-width:44px;min-height:44px}.quantity-controls input{margin:0}.quantity-controls{width:max-content;max-width:100%}
@@ -79,6 +82,3 @@
 .add-form > label:not(.sr-only) {grid-column:1 / -1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;}
 .add-form > label select {width:100%;}
 @media(max-width:700px){.add-form{grid-template-columns:minmax(0,1fr) 59px 48px;}}
-
-
-.flyer-refresh-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0}.flyer-refresh-controls button{min-height:44px}.flyer-refresh-controls p{margin:0;flex:1 1 200px;overflow-wrap:anywhere}.flyer-refresh-controls p:empty{display:none}
