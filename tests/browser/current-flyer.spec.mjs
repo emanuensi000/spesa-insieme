@@ -26,3 +26,47 @@ test('volantino corrente: aree su tutte le pagine e tocco con aggiunta/rimozione
  await expect(page.locator('#estimate-total')).toContainText('0,45');
  await page.reload();await expect(page.locator('#items .item-name')).toHaveText('Divella Pasta di semola formati normali');
 });
+
+test('Triscount automatico: foto, prezzo, spazio vuoto e swipe',async({page},info)=>{
+  const data=structuredClone(catalog);
+  data.flyers[0].extraction_version=3;
+  const base=data.offers.find(o=>o.page===2);
+  data.offers=[{...base,store_id:'ipertriscount-17',extraction:'automatic',
+    region:[.041,.176,.148,.085],description_region:[.053,.188,.052,.059],
+    price_region:[.126,.211,.051,.038],photo_region:null,touch_regions:null}];
+  await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:'export default {};'}));
+  await page.route(/\/data\/offers\.json/,r=>r.fulfill({json:data}));
+  await page.clock.install({time:new Date('2026-11-29T12:00:00Z')});
+  await page.goto('/shopping.html');
+  await page.getByRole('button',{name:'Crea la lista',exact:true}).click();
+  await page.locator('[data-tab=offers]').click();
+  await page.locator('#open-flyer').click();
+  const zone=page.locator('.product-hotspot');
+  await expect(zone).toHaveCount(1);
+  await expect(page.locator('#page-selection')).toHaveCount(0);
+  const image=page.locator('#page-image');
+  await image.evaluate(img=>img.decode());
+  await zone.scrollIntoViewIfNeeded();
+  const box=await image.boundingBox();
+  const mobile=info.project.name==='mobile';
+  const tap=(x,y)=>mobile?page.touchscreen.tap(box.x+x*box.width,box.y+y*box.height):
+    page.mouse.click(box.x+x*box.width,box.y+y*box.height);
+  await tap(.11,.15);
+  await expect(zone).toHaveAttribute('aria-pressed','true');
+  await tap(.15,.23);
+  await expect(zone).toHaveAttribute('aria-pressed','false');
+  await tap(.21,.21);
+  await expect(zone).toHaveAttribute('aria-pressed','false');
+  if(mobile){
+    const session=await page.context().newCDPSession(page);
+    const x=box.x+.11*box.width,y=box.y+.15*box.height;
+    for(const [type,dx] of [['touchStart',0],['touchMove',85],['touchEnd',0]])
+      await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+dx,y}]});
+    await expect(page.locator('#page-jump')).toHaveValue('1');
+    await page.locator('#page-jump').selectOption('2');
+    await expect(zone).toHaveAttribute('aria-pressed','false');
+    await image.evaluate(img=>img.decode());
+    await zone.tap();
+    await expect(zone).toHaveAttribute('aria-pressed','true');
+  }
+});

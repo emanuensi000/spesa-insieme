@@ -517,7 +517,6 @@ function showPage(page) {
   $('#page-image').onerror=()=>{$('#page-hotspots').hidden=true;};
   $('#page-image').src = source; $('#page-image').alt = `Pagina originale ${page}`;
   if($('#page-image').complete&&$('#page-image').naturalWidth)$('#page-hotspots').hidden=false;
-  $('#page-selection').hidden=true;
   renderPageProducts();
   $('#page-dialog').scrollTop = 0;
   if (!$('#page-dialog').open) $('#page-dialog').showModal();
@@ -526,43 +525,32 @@ function offersOnPage() {
   return (catalog.offers ?? []).filter(o => o.page === openPage && belongsTo(o,currentFlyer()));
 }
 
-function needsTapConfirmation(offer) {
+function usesAutomaticRegions(offer) {
   return currentFlyer()?.extraction_version && offer.extraction==='automatic' &&
     offer.geometry_status!=='visually_verified_pdf';
 }
 
 function pageRegions(offer) {
-  if (!needsTapConfirmation(offer)) return offer.touch_regions || [offer.region];
+  if (!usesAutomaticRegions(offer)) return offer.touch_regions || [offer.region];
   const clean = [offer.photo_region, offer.description_region, offer.price_region].filter(region =>
     region?.length===4 && region.every(Number.isFinite) && region[2]>0 && region[3]>0 &&
     region[0]>=0&&region[1]>=0&&region[0]+region[2]<=1.000001&&region[1]+region[3]<=1.000001&&
     (region===offer.photo_region||(region[2]<=.3 && region[3]<=.18)));
+  // Ipertriscount: griglia 7 x 6, margine di rilegatura alternato.
+  // Estendi alla confezione solo se prezzo e descrizione sono nella stessa cella.
+  if (offer.store_id==='ipertriscount-17' && !offer.photo_region &&
+      clean.includes(offer.price_region) && clean.includes(offer.description_region)) {
+    const [x,y,w,h]=offer.price_region;
+    const [a,b,c,d]=offer.description_region;
+    const left=offer.page%2 ? .022 : .052;
+    const col=Math.floor((x+w/2-left)/.132), row=Math.floor((y+h/2-.115)/.139);
+    const l=left+col*.132, t=.115+row*.139;
+    if(col>=0 && col<7 && row>=0 && row<6 &&
+       Math.abs(x+w-l-.126)<.013 && Math.abs(y+h-t-.133)<.014 &&
+       a+c/2>=l && a+c/2<l+.132 && b+d/2>=t && b+d/2<t+.139)
+      return [[l,t,.132,.139]];
+  }
   return clean;
-}
-
-function confirmPageOffer(offers) {
-  const panel=$('#page-selection');
-  const message=$('#page-selection-title');
-  message.textContent=offers.length ? 'Conferma il prodotto e il prezzo' : 'Nessuna offerta riconosciuta in questo punto';
-  const actions=offers.map(offer=>{
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='secondary';
-    button.textContent=`${isSelected(offer)?'Rimuovi':'Aggiungi'} · ${[offer.brand,offer.name].filter(Boolean).join(' ')} · ${offerPrice(offer)}`;
-    button.onclick=()=>{
-      if(toggleOffer(offer)){
-        panel.hidden=true;
-        $('#page-products-heading').focus({preventScroll:true});
-      }
-    };
-    return button;
-  });
-  const list=document.createElement('button');
-  list.type='button';list.className='quiet';list.textContent='Vai ai prodotti della pagina';
-  list.onclick=()=>$('#page-products-heading').focus();
-  $('#page-selection-actions').replaceChildren(...actions,list);
-  panel.hidden=false;
-  message.focus();
 }
 
 function renderPageProducts() {
@@ -572,7 +560,7 @@ function renderPageProducts() {
     const [x,y,w,h] = region; Object.assign(button.style,{left:`${x*100}%`,top:`${y*100}%`,width:`${w*100}%`,height:`${h*100}%`});
     button.dataset.offerId=offer.id;button.dataset.zone=String(index);
     button.setAttribute('aria-label',`${isSelected(offer) ? 'Rimuovi' : 'Aggiungi'} ${offer.brand} ${offer.name} · ${offerPrice(offer)}${offer.touch_regions?index?' · prezzo':' · prodotto':''}`); button.setAttribute('aria-pressed',String(isSelected(offer)));
-    button.title = `${offer.brand} ${offer.name} · ${offerPrice(offer)}`; button.textContent = isSelected(offer) ? '✓' : '+'; button.onclick = () => needsTapConfirmation(offer) ? confirmPageOffer([offer]) : toggleOffer(offer); return button;
+    button.title = `${offer.brand} ${offer.name} · ${offerPrice(offer)}`; button.textContent = isSelected(offer) ? '✓' : '+'; button.onclick = () => toggleOffer(offer); return button;
   })));
   $('#page-products').replaceChildren(...products.map(offer => {
     const label = document.createElement('label'); label.className = 'page-product';
@@ -737,6 +725,9 @@ pageCanvas.addEventListener('touchstart', event => {
   if (event.touches.length !== 1) { pageTouch = null; blockPageTap = true; return; }
   const touch = event.touches[0];
   pageTouch = {x:touch.clientX, y:touch.clientY, time:event.timeStamp, canSwipe:!pageIsZoomed()};
+  // Mobile browsers can redirect a near miss to a neighbouring button.
+  const hit = document.elementFromPoint?.(touch.clientX,touch.clientY);
+  pageTouch.button = hit?.closest('.product-hotspot');
   blockPageTap = false;
 }, {passive:true});
 pageCanvas.addEventListener('touchmove', event => {
@@ -752,26 +743,22 @@ pageCanvas.addEventListener('touchend', event => {
   const touch = event.changedTouches[0];
   const dx = touch.clientX-start.x, dy = touch.clientY-start.y;
   if (event.touches.length || event.timeStamp-start.time > 350 || Math.hypot(dx,dy) > 10) blockPageTap = true;
+  if (!blockPageTap && event.cancelable) {
+    // Use the physical contact point once, without waiting for a synthetic click.
+    event.preventDefault();
+    blockPageTap = true;
+    if (pageCanvas.contains(start.button ?? null)) start.button.click();
+  }
   if (!event.touches.length && start.canSwipe && !pageIsZoomed() && Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) {
     blockPageTap = true; showPage(openPage+(dx<0?1:-1));
   }
-}, {passive:true});
+}, {passive:false});
 pageCanvas.addEventListener('touchcancel', () => { pageTouch = null; blockPageTap = true; }, {passive:true});
 pageCanvas.addEventListener('contextmenu', event => { event.preventDefault(); blockPageTap = true; });
 pageCanvas.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') blockPageTap = false; });
 pageCanvas.addEventListener('click', event => {
   // I click da tastiera e tecnologie assistive rimangono disponibili.
   if (event.detail !== 0 && blockPageTap) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-  if (event.target!==$('#page-image') || !currentFlyer()?.extraction_version) return;
-  const bounds=event.target.getBoundingClientRect();
-  const x=(event.clientX-bounds.left)/bounds.width;
-  const y=(event.clientY-bounds.top)/bounds.height;
-  const nearby=offersOnPage().filter(needsTapConfirmation).map(offer=>{
-    const distance=Math.min(...pageRegions(offer).map(([a,b,w,h])=>
-      Math.hypot(Math.max(a-x,x-a-w,0),Math.max(b-y,y-b-h,0))));
-    return {offer,distance};
-  }).filter(candidate=>candidate.distance<=.13).sort((a,b)=>a.distance-b.distance);
-  confirmPageOffer(nearby.slice(0,3).map(candidate=>candidate.offer));
 }, true);
 $('#share').onclick = () => { $('#share-url').value = location.href; $('#native-share').hidden = !navigator.share; $('#share-dialog').showModal(); };
 $('#copy-link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Link copiato'); } catch { $('#share-url').select(); toast('Seleziona e copia il link'); } };

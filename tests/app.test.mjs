@@ -325,7 +325,7 @@ test('la pagina e la lista distinguono due volantini con la stessa offerta sulla
   assert.equal(run('isSelected(catalog.offers[0])'),true);
 });
 
-test('il volantino automatico apre la prima pagina utile e richiede conferma prima di cambiare la lista',async()=>{
+test('il volantino automatico apre la prima pagina utile e alterna la selezione senza conferma',async()=>{
   const {nodes,run}=await startApp();
   run(`
     catalog.flyers[0].extraction_version=3;
@@ -340,12 +340,9 @@ test('il volantino automatico apre la prima pagina utile e richiede conferma pri
   assert.equal(hotspots.length,2);
   assert.equal(hotspots[1].style.width,'6%');
   hotspots[1].onclick();
-  assert.equal(run('itemsNow().length'),0);
-  assert.equal(nodes.get('#page-selection').hidden,false);
-  assert.match(nodes.get('#page-selection-actions').children[0].textContent,/Aggiungi/);
-  nodes.get('#page-selection-actions').children[0].onclick();
   assert.equal(run('itemsNow().length'),1);
-  assert.equal(nodes.get('#page-selection').hidden,true);
+  nodes.get('#page-hotspots').children[0].onclick();
+  assert.equal(run('itemsNow().length'),0);
   nodes.get('#previous-page').onclick();
   assert.equal(nodes.get('#page-hotspots').children.length,0);
 });
