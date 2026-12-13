@@ -72,7 +72,9 @@ export function groupItems(items) {
 
 export function matchesOffer(item, offer) {
   const date = value => value.split('-').reverse().join('/');
-  return (!item.store_id || item.store_id === offerStore(offer)) && (!item.offer_id || item.offer_id === offer.id) && item.name === [offer.brand, offer.name].filter(Boolean).join(' ').trim().slice(0,160)
+  return (!item.store_id || item.store_id === offerStore(offer)) && (!item.offer_id || item.offer_id === offer.id) &&
+    (item.name === [offer.brand, offer.name].filter(Boolean).join(' ').trim().slice(0,160)
+      || (item.offer_id && offer.previousName && item.name===offer.previousName))
     && item.price === (offer.price ?? null)
     && (item.note || '').startsWith(`Offerta dal ${date(offer.valid_from)} al ${date(offer.valid_until)} · pag. ${offer.page}`)
     && new RegExp(` · pag\\. ${offer.page}(?: ·|$)`).test(item.note || '');

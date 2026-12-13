@@ -1,3 +1,4 @@
+import {mapTriscount} from './triscount-map.js';
 import config from './config.js';
 import {auth} from './auth.js';
 import {groupShoppingReferences,publishGroupList} from './shopping-groups.js';
@@ -535,7 +536,7 @@ function pageRegions(offer) {
   const clean = [offer.photo_region, offer.description_region, offer.price_region].filter(region =>
     region?.length===4 && region.every(Number.isFinite) && region[2]>0 && region[3]>0 &&
     region[0]>=0&&region[1]>=0&&region[0]+region[2]<=1.000001&&region[1]+region[3]<=1.000001&&
-    (region===offer.photo_region||(region[2]<=.3 && region[3]<=.18)));
+    (region===offer.photo_region||(region[2]<=(region===offer.price_region && offer.photo_region ? .4 : .3) && region[3]<=.18)));
   // Ipertriscount: griglia 7 x 6, margine di rilegatura alternato.
   // Estendi alla confezione solo se prezzo e descrizione sono nella stessa cella.
   if (offer.store_id==='ipertriscount-17' && !offer.photo_region &&
@@ -551,6 +552,29 @@ function pageRegions(offer) {
       return [[l,t,.132,.139]];
   }
   return clean;
+}
+
+function automaticOfferAt(products,x,y) {
+  let nearest=null, distance=Infinity;
+  for (const offer of products) {
+    for (const [left,top,width,height] of pageRegions(offer)) {
+      if(x<left || x>=left+width || y<top || y>=top+height) continue;
+      const d=Math.hypot(x-left-width/2,y-top-height/2);
+      if(d<distance){nearest=offer;distance=d;}
+    }
+  }
+  return nearest;
+}
+
+function pageTargetId(clientX,clientY,target) {
+  const button=target?.closest?.('.product-hotspot');
+  const products=offersOnPage();
+  if (products.some(usesAutomaticRegions)) {
+    const rect=$('#page-image').getBoundingClientRect();
+    if (!rect.width || !rect.height || $('#page-hotspots').hidden) return;
+    return automaticOfferAt(products,(clientX-rect.left)/rect.width,(clientY-rect.top)/rect.height)?.id;
+  }
+  return button?.dataset.offerId;
 }
 
 function renderPageProducts() {
@@ -590,6 +614,7 @@ async function loadCatalog({force=false}={}) {
     for(const [index,key] of ['ipertriscount','conad'].entries()){
       const result=results[index],value=result.value;
       if(result.status==='fulfilled'&&Array.isArray(value?.offers)&&Array.isArray(value?.flyers)){
+        if(key==='ipertriscount')mapTriscount(value);
         if(JSON.stringify(storeCatalogs.get(key))!==JSON.stringify(value)){storeCatalogs.set(key,value);changed=true;}catalogFailures.delete(key);
       }else catalogFailures.add(key);
     }
@@ -727,7 +752,8 @@ pageCanvas.addEventListener('touchstart', event => {
   pageTouch = {x:touch.clientX, y:touch.clientY, time:event.timeStamp, canSwipe:!pageIsZoomed()};
   // Mobile browsers can redirect a near miss to a neighbouring button.
   const hit = document.elementFromPoint?.(touch.clientX,touch.clientY);
-  pageTouch.button = hit?.closest('.product-hotspot');
+  pageTouch.offerId = pageTargetId(touch.clientX,touch.clientY,hit);
+  pageTouch.page = openPage;
   blockPageTap = false;
 }, {passive:true});
 pageCanvas.addEventListener('touchmove', event => {
@@ -747,7 +773,11 @@ pageCanvas.addEventListener('touchend', event => {
     // Use the physical contact point once, without waiting for a synthetic click.
     event.preventDefault();
     blockPageTap = true;
-    if (pageCanvas.contains(start.button ?? null)) start.button.click();
+    if (start.offerId && start.page===openPage) {
+      // A sync or an image load can replace the buttons between touchstart and touchend.
+      const offer=offersOnPage().find(o=>String(o.id)===start.offerId);
+      if (offer) toggleOffer(offer);
+    }
   }
   if (!event.touches.length && start.canSwipe && !pageIsZoomed() && Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) {
     blockPageTap = true; showPage(openPage+(dx<0?1:-1));
@@ -759,6 +789,13 @@ pageCanvas.addEventListener('pointerdown', event => { if (event.pointerType === 
 pageCanvas.addEventListener('click', event => {
   // I click da tastiera e tecnologie assistive rimangono disponibili.
   if (event.detail !== 0 && blockPageTap) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+  if (event.detail && event.target && offersOnPage().some(usesAutomaticRegions)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const id=pageTargetId(event.clientX,event.clientY,event.target);
+    const offer=offersOnPage().find(o=>o.id===id);
+    if(offer)toggleOffer(offer);
+  }
 }, true);
 $('#share').onclick = () => { $('#share-url').value = location.href; $('#native-share').hidden = !navigator.share; $('#share-dialog').showModal(); };
 $('#copy-link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Link copiato'); } catch { $('#share-url').select(); toast('Seleziona e copia il link'); } };

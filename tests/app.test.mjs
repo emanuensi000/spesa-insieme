@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
+import {mapTriscount} from '../public/triscount-map.js';
 import * as core from '../public/core.js';
 import * as shoppingHistory from '../public/shopping-history.js';
 import * as recommendations from '../public/shopping-recommendations.js';
@@ -36,7 +37,7 @@ async function startApp({legacy=false, both=false, full=false}={}) {
   const memory=new Map([[legacy ? 'spesa-insieme:v1' : 'organaizer:v1',original]]);
   if(both) memory.set('spesa-insieme:v1',JSON.stringify({...stored,active:null,lists:{}}));
   let failStorage=full;
-  const context=vm.createContext({bindFlyerRefresh(){},Option:class extends Element {constructor(text,value){super('option');this.textContent=text;this.value=value;}},...core,...shoppingHistory,...recommendations,config:{},crypto:webcrypto,URLSearchParams,Intl,AbortSignal,
+  const context=vm.createContext({bindFlyerRefresh(){},Option:class extends Element {constructor(text,value){super('option');this.textContent=text;this.value=value;}},...core,mapTriscount,...shoppingHistory,...recommendations,config:{},crypto:webcrypto,URLSearchParams,Intl,AbortSignal,
     document:{querySelector:selector=>nodes.get(selector),querySelectorAll:()=>[],createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text}),addEventListener(){}},
     navigator:{onLine:false},location:{hash:'',protocol:'http:',hostname:'test'},window:{addEventListener(){},visualViewport:{scale:1,addEventListener(){}}},
     localStorage:{getItem:key=>memory.get(key) ?? null,setItem:(key,value)=>{if(failStorage) throw Error('Full');memory.set(key,value);}},
@@ -339,6 +340,12 @@ test('il volantino automatico apre la prima pagina utile e alterna la selezione 
   const hotspots=nodes.get('#page-hotspots').children;
   assert.equal(hotspots.length,2);
   assert.equal(hotspots[1].style.width,'6%');
+  // A larger background photo cannot steal a price or a smaller photo.
+  run(`globalThis.overlap=[{...catalog.offers[0],id:'large',photo_region:[0,0,.8,.8]},
+    {...catalog.offers[0],id:'small',photo_region:[.1,.1,.1,.1],price_region:[.6,.6,.1,.1]}]`);
+  assert.equal(run("automaticOfferAt(overlap,.15,.15).id"),'small');
+  assert.equal(run("automaticOfferAt(overlap,.65,.65).id"),'small');
+  assert.equal(run("automaticOfferAt(overlap,.9,.9)"),null);
   hotspots[1].onclick();
   assert.equal(run('itemsNow().length'),1);
   nodes.get('#page-hotspots').children[0].onclick();
